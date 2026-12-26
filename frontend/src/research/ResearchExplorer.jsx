@@ -8,6 +8,7 @@ import WaterCoolingResearchSection from "./WaterCoolingResearchSection";
 import HardwareResearchSection from "./HardwareResearchSection";
 import CorporateExplorerSection from "./CorporateExplorerSection";
 import TransparencyGovernanceSection from "./TransparencyGovernanceSection";
+import NationalCandidatePreview from "./NationalCandidatePreview";
 
 const GROUPS = ["Explore", "Environment", "Corporate", "Transparency"];
 
@@ -20,7 +21,9 @@ export default function ResearchExplorer({
   onSelectCompany,
 }) {
   const activeSection =
-    RESEARCH_SECTIONS.some((s) => s.key === section) || section === "facility" ? section : "overview";
+    RESEARCH_SECTIONS.some((s) => s.key === section) || section === "facility" || section === "national-v2"
+      ? section
+      : "overview";
 
   const isCorporateSection = ["ownership", "financials", "capex-opex", "debt", "govt-funding"].includes(activeSection);
   const isTransparencySection = ["availability", "sources"].includes(activeSection);
@@ -53,6 +56,13 @@ export default function ResearchExplorer({
               onClick={() => onSelectFacility(selectedFacilityId || "IN-MH-014")}
             >
               Facility Profile ({selectedFacilityId || "IN-MH-014"})
+            </button>
+            <button
+              type="button"
+              className={activeSection === "national-v2" ? "btn" : "btn-secondary"}
+              onClick={() => onChangeSection("national-v2")}
+            >
+              Phase 15C V1.1 National Preview (V2)
             </button>
           </div>
         </div>
@@ -126,6 +136,8 @@ export default function ResearchExplorer({
           onSelectCompany={onSelectCompany}
         />
       )}
+
+      {activeSection === "national-v2" && <NationalCandidatePreview />}
     </div>
   );
 }

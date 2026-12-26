@@ -1,0 +1,62 @@
+[
+  {
+    "test": "backend\\tests\\test_calculation_engine_v4.py",
+    "rc": 0,
+    "passed": true,
+    "tail": [
+      "Ran 20 tests in 0.001s",
+      "",
+      "OK"
+    ]
+  },
+  {
+    "test": "backend\\tests\\test_cgwb_pipeline.py",
+    "rc": 0,
+    "passed": true,
+    "tail": [
+      "Ran 8 tests in 1.323s",
+      "",
+      "OK"
+    ]
+  },
+  {
+    "test": "backend\\tests\\test_research_api_v1_4.py",
+    "rc": 0,
+    "passed": true,
+    "tail": [
+      "Ran 9 tests in 0.524s",
+      "",
+      "OK"
+    ]
+  },
+  {
+    "test": "backend\\tests\\test_research_api_v1_1_adversarial.py",
+    "rc": 0,
+    "passed": true,
+    "tail": [
+      "Ran 6 tests in 0.903s",
+      "",
+      "OK"
+    ]
+  },
+  {
+    "test": "backend\\tests\\test_research_api_v1_2_adversarial.py",
+    "rc": 0,
+    "passed": true,
+    "tail": [
+      "Ran 5 tests in 0.861s",
+      "",
+      "OK"
+    ]
+  },
+  {
+    "test": "backend\\tests\\test_phase14a_hardening.py",
+    "rc": 0,
+    "passed": true,
+    "tail": [
+      "Ran 6 tests in 0.160s",
+      "",
+      "OK"
+    ]
+  }
+]

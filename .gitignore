@@ -8,3 +8,7 @@ data/backups/
 data/staging_phase13c/
 data/phase6_manual_downloads/
 data/*.db
+
+data/candidate_dev/
+frontend/dist/
+

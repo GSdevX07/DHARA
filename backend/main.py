@@ -33,7 +33,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from . import calculation_engine_v4 as ce
-from . import research_router, research_service
+from . import national_v2_router, research_router, research_service
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -155,6 +155,7 @@ app.add_middleware(
 )
 
 app.include_router(research_router.router)
+app.include_router(national_v2_router.router)
 
 
 def get_conn() -> sqlite3.Connection:
