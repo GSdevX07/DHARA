@@ -1,0 +1,2637 @@
+{
+  "metadata": {
+    "source": "IMD Pune 0.25\u00b0 x 0.25\u00b0 Daily Gridded Rainfall NetCDF (Pai et al. 2014)",
+    "years": "2021-2025",
+    "retrieved": "2026-12-16",
+    "note": "Kept strictly separate from NASA POWER 2001-2020 climatology."
+  },
+  "annual_summary": [
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "state": "Telangana",
+      "grid_lat": 17.5,
+      "grid_lon": 78.25,
+      "grid_offset_km": 12.43,
+      "year": 2021,
+      "valid_days": 365,
+      "annual_rainfall_mm": 979.08,
+      "sw_monsoon_jj_as_mm": 764.05,
+      "daily_mean_mm": 2.682,
+      "max_daily_mm": 68.74,
+      "rainy_days_ge_2_5mm": 70,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "state": "Maharashtra",
+      "grid_lat": 19.0,
+      "grid_lon": 73.0,
+      "grid_offset_km": 18.36,
+      "year": 2021,
+      "valid_days": 365,
+      "annual_rainfall_mm": 3936.92,
+      "sw_monsoon_jj_as_mm": 3535.41,
+      "daily_mean_mm": 10.786,
+      "max_daily_mm": 280.74,
+      "rainy_days_ge_2_5mm": 106,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "state": "Maharashtra",
+      "grid_lat": 19.0,
+      "grid_lon": 73.0,
+      "grid_offset_km": 12.41,
+      "year": 2021,
+      "valid_days": 365,
+      "annual_rainfall_mm": 3936.92,
+      "sw_monsoon_jj_as_mm": 3535.41,
+      "daily_mean_mm": 10.786,
+      "max_daily_mm": 280.74,
+      "rainy_days_ge_2_5mm": 106,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "state": "Tamil Nadu",
+      "grid_lat": 12.75,
+      "grid_lon": 80.0,
+      "grid_offset_km": 26.5,
+      "year": 2021,
+      "valid_days": 365,
+      "annual_rainfall_mm": 2179.02,
+      "sw_monsoon_jj_as_mm": 470.1,
+      "daily_mean_mm": 5.97,
+      "max_daily_mm": 182.8,
+      "rainy_days_ge_2_5mm": 68,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "state": "Uttar Pradesh",
+      "grid_lat": 28.5,
+      "grid_lon": 77.5,
+      "grid_offset_km": 2.87,
+      "year": 2021,
+      "valid_days": 365,
+      "annual_rainfall_mm": 598.86,
+      "sw_monsoon_jj_as_mm": 433.83,
+      "daily_mean_mm": 1.641,
+      "max_daily_mm": 66.44,
+      "rainy_days_ge_2_5mm": 38,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "state": "Telangana",
+      "grid_lat": 17.5,
+      "grid_lon": 78.25,
+      "grid_offset_km": 12.43,
+      "year": 2022,
+      "valid_days": 365,
+      "annual_rainfall_mm": 1189.17,
+      "sw_monsoon_jj_as_mm": 903.41,
+      "daily_mean_mm": 3.258,
+      "max_daily_mm": 116.28,
+      "rainy_days_ge_2_5mm": 65,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "state": "Maharashtra",
+      "grid_lat": 19.0,
+      "grid_lon": 73.0,
+      "grid_offset_km": 18.36,
+      "year": 2022,
+      "valid_days": 365,
+      "annual_rainfall_mm": 3286.31,
+      "sw_monsoon_jj_as_mm": 3015.28,
+      "daily_mean_mm": 9.004,
+      "max_daily_mm": 171.79,
+      "rainy_days_ge_2_5mm": 91,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "state": "Maharashtra",
+      "grid_lat": 19.0,
+      "grid_lon": 73.0,
+      "grid_offset_km": 12.41,
+      "year": 2022,
+      "valid_days": 365,
+      "annual_rainfall_mm": 3286.31,
+      "sw_monsoon_jj_as_mm": 3015.28,
+      "daily_mean_mm": 9.004,
+      "max_daily_mm": 171.79,
+      "rainy_days_ge_2_5mm": 91,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "state": "Tamil Nadu",
+      "grid_lat": 12.75,
+      "grid_lon": 80.0,
+      "grid_offset_km": 26.5,
+      "year": 2022,
+      "valid_days": 365,
+      "annual_rainfall_mm": 992.45,
+      "sw_monsoon_jj_as_mm": 296.35,
+      "daily_mean_mm": 2.719,
+      "max_daily_mm": 66.77,
+      "rainy_days_ge_2_5mm": 61,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "state": "Uttar Pradesh",
+      "grid_lat": 28.5,
+      "grid_lon": 77.5,
+      "grid_offset_km": 2.87,
+      "year": 2022,
+      "valid_days": 365,
+      "annual_rainfall_mm": 430.54,
+      "sw_monsoon_jj_as_mm": 245.98,
+      "daily_mean_mm": 1.18,
+      "max_daily_mm": 69.59,
+      "rainy_days_ge_2_5mm": 37,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "state": "Telangana",
+      "grid_lat": 17.5,
+      "grid_lon": 78.25,
+      "grid_offset_km": 12.43,
+      "year": 2023,
+      "valid_days": 365,
+      "annual_rainfall_mm": 1032.84,
+      "sw_monsoon_jj_as_mm": 775.29,
+      "daily_mean_mm": 2.83,
+      "max_daily_mm": 72.84,
+      "rainy_days_ge_2_5mm": 59,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "state": "Maharashtra",
+      "grid_lat": 19.0,
+      "grid_lon": 73.0,
+      "grid_offset_km": 18.36,
+      "year": 2023,
+      "valid_days": 365,
+      "annual_rainfall_mm": 3543.61,
+      "sw_monsoon_jj_as_mm": 3499.17,
+      "daily_mean_mm": 9.709,
+      "max_daily_mm": 288.14,
+      "rainy_days_ge_2_5mm": 89,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "state": "Maharashtra",
+      "grid_lat": 19.0,
+      "grid_lon": 73.0,
+      "grid_offset_km": 12.41,
+      "year": 2023,
+      "valid_days": 365,
+      "annual_rainfall_mm": 3543.61,
+      "sw_monsoon_jj_as_mm": 3499.17,
+      "daily_mean_mm": 9.709,
+      "max_daily_mm": 288.14,
+      "rainy_days_ge_2_5mm": 89,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "state": "Tamil Nadu",
+      "grid_lat": 12.75,
+      "grid_lon": 80.0,
+      "grid_offset_km": 26.5,
+      "year": 2023,
+      "valid_days": 365,
+      "annual_rainfall_mm": 1392.4,
+      "sw_monsoon_jj_as_mm": 578.82,
+      "daily_mean_mm": 3.815,
+      "max_daily_mm": 148.69,
+      "rainy_days_ge_2_5mm": 61,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "state": "Uttar Pradesh",
+      "grid_lat": 28.5,
+      "grid_lon": 77.5,
+      "grid_offset_km": 2.87,
+      "year": 2023,
+      "valid_days": 365,
+      "annual_rainfall_mm": 421.87,
+      "sw_monsoon_jj_as_mm": 336.59,
+      "daily_mean_mm": 1.156,
+      "max_daily_mm": 32.27,
+      "rainy_days_ge_2_5mm": 41,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "state": "Telangana",
+      "grid_lat": 17.5,
+      "grid_lon": 78.25,
+      "grid_offset_km": 12.43,
+      "year": 2024,
+      "valid_days": 366,
+      "annual_rainfall_mm": 994.47,
+      "sw_monsoon_jj_as_mm": 820.56,
+      "daily_mean_mm": 2.717,
+      "max_daily_mm": 55.82,
+      "rainy_days_ge_2_5mm": 68,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "state": "Maharashtra",
+      "grid_lat": 19.0,
+      "grid_lon": 73.0,
+      "grid_offset_km": 18.36,
+      "year": 2024,
+      "valid_days": 366,
+      "annual_rainfall_mm": 3778.83,
+      "sw_monsoon_jj_as_mm": 3635.63,
+      "daily_mean_mm": 10.325,
+      "max_daily_mm": 154.74,
+      "rainy_days_ge_2_5mm": 100,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "state": "Maharashtra",
+      "grid_lat": 19.0,
+      "grid_lon": 73.0,
+      "grid_offset_km": 12.41,
+      "year": 2024,
+      "valid_days": 366,
+      "annual_rainfall_mm": 3778.83,
+      "sw_monsoon_jj_as_mm": 3635.63,
+      "daily_mean_mm": 10.325,
+      "max_daily_mm": 154.74,
+      "rainy_days_ge_2_5mm": 100,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "state": "Tamil Nadu",
+      "grid_lat": 12.75,
+      "grid_lon": 80.0,
+      "grid_offset_km": 26.5,
+      "year": 2024,
+      "valid_days": 366,
+      "annual_rainfall_mm": 1061.52,
+      "sw_monsoon_jj_as_mm": 355.75,
+      "daily_mean_mm": 2.9,
+      "max_daily_mm": 84.12,
+      "rainy_days_ge_2_5mm": 59,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "state": "Uttar Pradesh",
+      "grid_lat": 28.5,
+      "grid_lon": 77.5,
+      "grid_offset_km": 2.87,
+      "year": 2024,
+      "valid_days": 366,
+      "annual_rainfall_mm": 499.63,
+      "sw_monsoon_jj_as_mm": 455.92,
+      "daily_mean_mm": 1.365,
+      "max_daily_mm": 69.47,
+      "rainy_days_ge_2_5mm": 33,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "state": "Telangana",
+      "grid_lat": 17.5,
+      "grid_lon": 78.25,
+      "grid_offset_km": 12.43,
+      "year": 2025,
+      "valid_days": 365,
+      "annual_rainfall_mm": 1164.6,
+      "sw_monsoon_jj_as_mm": 818.51,
+      "daily_mean_mm": 3.191,
+      "max_daily_mm": 69.75,
+      "rainy_days_ge_2_5mm": 73,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "state": "Maharashtra",
+      "grid_lat": 19.0,
+      "grid_lon": 73.0,
+      "grid_offset_km": 18.36,
+      "year": 2025,
+      "valid_days": 365,
+      "annual_rainfall_mm": 3969.04,
+      "sw_monsoon_jj_as_mm": 3432.02,
+      "daily_mean_mm": 10.874,
+      "max_daily_mm": 240.54,
+      "rainy_days_ge_2_5mm": 113,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "state": "Maharashtra",
+      "grid_lat": 19.0,
+      "grid_lon": 73.0,
+      "grid_offset_km": 12.41,
+      "year": 2025,
+      "valid_days": 365,
+      "annual_rainfall_mm": 3969.04,
+      "sw_monsoon_jj_as_mm": 3432.02,
+      "daily_mean_mm": 10.874,
+      "max_daily_mm": 240.54,
+      "rainy_days_ge_2_5mm": 113,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "state": "Tamil Nadu",
+      "grid_lat": 12.75,
+      "grid_lon": 80.0,
+      "grid_offset_km": 26.5,
+      "year": 2025,
+      "valid_days": 365,
+      "annual_rainfall_mm": 825.44,
+      "sw_monsoon_jj_as_mm": 394.72,
+      "daily_mean_mm": 2.261,
+      "max_daily_mm": 44.27,
+      "rainy_days_ge_2_5mm": 56,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "state": "Uttar Pradesh",
+      "grid_lat": 28.5,
+      "grid_lon": 77.5,
+      "grid_offset_km": 2.87,
+      "year": 2025,
+      "valid_days": 365,
+      "annual_rainfall_mm": 537.94,
+      "sw_monsoon_jj_as_mm": 456.29,
+      "daily_mean_mm": 1.474,
+      "max_daily_mm": 60.12,
+      "rainy_days_ge_2_5mm": 38,
+      "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) IMD gridded land cell (Pai et al. 2014)",
+      "temporal_resolution": "Daily aggregated to Annual / SW Monsoon",
+      "unit": "mm/year",
+      "source_system": "IMD Pune High-Resolution Daily Gridded Rainfall (0.25\u00b0 x 0.25\u00b0)",
+      "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+      "retrieval_date": "2026-12-16"
+    }
+  ],
+  "monthly_totals": [
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2021,
+      "month": 1,
+      "monthly_rainfall_mm": 1.52
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2021,
+      "month": 2,
+      "monthly_rainfall_mm": 3.95
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2021,
+      "month": 3,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2021,
+      "month": 4,
+      "monthly_rainfall_mm": 19.45
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2021,
+      "month": 5,
+      "monthly_rainfall_mm": 64.23
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2021,
+      "month": 6,
+      "monthly_rainfall_mm": 133.62
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2021,
+      "month": 7,
+      "monthly_rainfall_mm": 281.71
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2021,
+      "month": 8,
+      "monthly_rainfall_mm": 128.05
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2021,
+      "month": 9,
+      "monthly_rainfall_mm": 220.66
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2021,
+      "month": 10,
+      "monthly_rainfall_mm": 112.47
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2021,
+      "month": 11,
+      "monthly_rainfall_mm": 13.41
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2021,
+      "month": 12,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2021,
+      "month": 1,
+      "monthly_rainfall_mm": 1.86
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2021,
+      "month": 2,
+      "monthly_rainfall_mm": 28.69
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2021,
+      "month": 3,
+      "monthly_rainfall_mm": 0.45
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2021,
+      "month": 4,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2021,
+      "month": 5,
+      "monthly_rainfall_mm": 100.1
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2021,
+      "month": 6,
+      "monthly_rainfall_mm": 911.17
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2021,
+      "month": 7,
+      "monthly_rainfall_mm": 1436.37
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2021,
+      "month": 8,
+      "monthly_rainfall_mm": 309.35
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2021,
+      "month": 9,
+      "monthly_rainfall_mm": 878.52
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2021,
+      "month": 10,
+      "monthly_rainfall_mm": 162.23
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2021,
+      "month": 11,
+      "monthly_rainfall_mm": 22.74
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2021,
+      "month": 12,
+      "monthly_rainfall_mm": 85.45
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2021,
+      "month": 1,
+      "monthly_rainfall_mm": 1.86
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2021,
+      "month": 2,
+      "monthly_rainfall_mm": 28.69
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2021,
+      "month": 3,
+      "monthly_rainfall_mm": 0.45
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2021,
+      "month": 4,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2021,
+      "month": 5,
+      "monthly_rainfall_mm": 100.1
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2021,
+      "month": 6,
+      "monthly_rainfall_mm": 911.17
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2021,
+      "month": 7,
+      "monthly_rainfall_mm": 1436.37
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2021,
+      "month": 8,
+      "monthly_rainfall_mm": 309.35
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2021,
+      "month": 9,
+      "monthly_rainfall_mm": 878.52
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2021,
+      "month": 10,
+      "monthly_rainfall_mm": 162.23
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2021,
+      "month": 11,
+      "monthly_rainfall_mm": 22.74
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2021,
+      "month": 12,
+      "monthly_rainfall_mm": 85.45
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2021,
+      "month": 1,
+      "monthly_rainfall_mm": 288.98
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2021,
+      "month": 2,
+      "monthly_rainfall_mm": 2.78
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2021,
+      "month": 3,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2021,
+      "month": 4,
+      "monthly_rainfall_mm": 19.69
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2021,
+      "month": 5,
+      "monthly_rainfall_mm": 25.68
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2021,
+      "month": 6,
+      "monthly_rainfall_mm": 24.62
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2021,
+      "month": 7,
+      "monthly_rainfall_mm": 165.21
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2021,
+      "month": 8,
+      "monthly_rainfall_mm": 187.81
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2021,
+      "month": 9,
+      "monthly_rainfall_mm": 92.46
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2021,
+      "month": 10,
+      "monthly_rainfall_mm": 293.73
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2021,
+      "month": 11,
+      "monthly_rainfall_mm": 964.18
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2021,
+      "month": 12,
+      "monthly_rainfall_mm": 113.88
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2021,
+      "month": 1,
+      "monthly_rainfall_mm": 31.5
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2021,
+      "month": 2,
+      "monthly_rainfall_mm": 2.34
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2021,
+      "month": 3,
+      "monthly_rainfall_mm": 0.25
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2021,
+      "month": 4,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2021,
+      "month": 5,
+      "monthly_rainfall_mm": 50.25
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2021,
+      "month": 6,
+      "monthly_rainfall_mm": 26.1
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2021,
+      "month": 7,
+      "monthly_rainfall_mm": 97.73
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2021,
+      "month": 8,
+      "monthly_rainfall_mm": 86.45
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2021,
+      "month": 9,
+      "monthly_rainfall_mm": 223.55
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2021,
+      "month": 10,
+      "monthly_rainfall_mm": 80.31
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2021,
+      "month": 11,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2021,
+      "month": 12,
+      "monthly_rainfall_mm": 0.36
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2022,
+      "month": 1,
+      "monthly_rainfall_mm": 3.22
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2022,
+      "month": 2,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2022,
+      "month": 3,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2022,
+      "month": 4,
+      "monthly_rainfall_mm": 17.33
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2022,
+      "month": 5,
+      "monthly_rainfall_mm": 51.13
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2022,
+      "month": 6,
+      "monthly_rainfall_mm": 156.29
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2022,
+      "month": 7,
+      "monthly_rainfall_mm": 478.0
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2022,
+      "month": 8,
+      "monthly_rainfall_mm": 79.4
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2022,
+      "month": 9,
+      "monthly_rainfall_mm": 189.72
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2022,
+      "month": 10,
+      "monthly_rainfall_mm": 208.09
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2022,
+      "month": 11,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2022,
+      "month": 12,
+      "monthly_rainfall_mm": 5.97
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2022,
+      "month": 1,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2022,
+      "month": 2,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2022,
+      "month": 3,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2022,
+      "month": 4,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2022,
+      "month": 5,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2022,
+      "month": 6,
+      "monthly_rainfall_mm": 148.23
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2022,
+      "month": 7,
+      "monthly_rainfall_mm": 1637.78
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2022,
+      "month": 8,
+      "monthly_rainfall_mm": 541.26
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2022,
+      "month": 9,
+      "monthly_rainfall_mm": 688.01
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2022,
+      "month": 10,
+      "monthly_rainfall_mm": 271.03
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2022,
+      "month": 11,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2022,
+      "month": 12,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2022,
+      "month": 1,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2022,
+      "month": 2,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2022,
+      "month": 3,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2022,
+      "month": 4,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2022,
+      "month": 5,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2022,
+      "month": 6,
+      "monthly_rainfall_mm": 148.23
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2022,
+      "month": 7,
+      "monthly_rainfall_mm": 1637.78
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2022,
+      "month": 8,
+      "monthly_rainfall_mm": 541.26
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2022,
+      "month": 9,
+      "monthly_rainfall_mm": 688.01
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2022,
+      "month": 10,
+      "monthly_rainfall_mm": 271.03
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2022,
+      "month": 11,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2022,
+      "month": 12,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2022,
+      "month": 1,
+      "monthly_rainfall_mm": 9.5
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2022,
+      "month": 2,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2022,
+      "month": 3,
+      "monthly_rainfall_mm": 1.93
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2022,
+      "month": 4,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2022,
+      "month": 5,
+      "monthly_rainfall_mm": 36.55
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2022,
+      "month": 6,
+      "monthly_rainfall_mm": 42.41
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2022,
+      "month": 7,
+      "monthly_rainfall_mm": 85.83
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2022,
+      "month": 8,
+      "monthly_rainfall_mm": 103.58
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2022,
+      "month": 9,
+      "monthly_rainfall_mm": 64.54
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2022,
+      "month": 10,
+      "monthly_rainfall_mm": 195.3
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2022,
+      "month": 11,
+      "monthly_rainfall_mm": 303.03
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2022,
+      "month": 12,
+      "monthly_rainfall_mm": 149.8
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2022,
+      "month": 1,
+      "monthly_rainfall_mm": 62.5
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2022,
+      "month": 2,
+      "monthly_rainfall_mm": 20.56
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2022,
+      "month": 3,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2022,
+      "month": 4,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2022,
+      "month": 5,
+      "monthly_rainfall_mm": 11.15
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2022,
+      "month": 6,
+      "monthly_rainfall_mm": 21.52
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2022,
+      "month": 7,
+      "monthly_rainfall_mm": 97.17
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2022,
+      "month": 8,
+      "monthly_rainfall_mm": 15.14
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2022,
+      "month": 9,
+      "monthly_rainfall_mm": 112.14
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2022,
+      "month": 10,
+      "monthly_rainfall_mm": 90.35
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2022,
+      "month": 11,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2022,
+      "month": 12,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2023,
+      "month": 1,
+      "monthly_rainfall_mm": 0.05
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2023,
+      "month": 2,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2023,
+      "month": 3,
+      "monthly_rainfall_mm": 62.35
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2023,
+      "month": 4,
+      "monthly_rainfall_mm": 93.88
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2023,
+      "month": 5,
+      "monthly_rainfall_mm": 75.34
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2023,
+      "month": 6,
+      "monthly_rainfall_mm": 72.93
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2023,
+      "month": 7,
+      "monthly_rainfall_mm": 346.54
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2023,
+      "month": 8,
+      "monthly_rainfall_mm": 46.86
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2023,
+      "month": 9,
+      "monthly_rainfall_mm": 308.96
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2023,
+      "month": 10,
+      "monthly_rainfall_mm": 0.2
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2023,
+      "month": 11,
+      "monthly_rainfall_mm": 21.76
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2023,
+      "month": 12,
+      "monthly_rainfall_mm": 3.98
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2023,
+      "month": 1,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2023,
+      "month": 2,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2023,
+      "month": 3,
+      "monthly_rainfall_mm": 15.03
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2023,
+      "month": 4,
+      "monthly_rainfall_mm": 1.17
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2023,
+      "month": 5,
+      "monthly_rainfall_mm": 0.1
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2023,
+      "month": 6,
+      "monthly_rainfall_mm": 543.33
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2023,
+      "month": 7,
+      "monthly_rainfall_mm": 2062.09
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2023,
+      "month": 8,
+      "monthly_rainfall_mm": 275.38
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2023,
+      "month": 9,
+      "monthly_rainfall_mm": 618.38
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2023,
+      "month": 10,
+      "monthly_rainfall_mm": 25.23
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2023,
+      "month": 11,
+      "monthly_rainfall_mm": 2.9
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2023,
+      "month": 12,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2023,
+      "month": 1,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2023,
+      "month": 2,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2023,
+      "month": 3,
+      "monthly_rainfall_mm": 15.03
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2023,
+      "month": 4,
+      "monthly_rainfall_mm": 1.17
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2023,
+      "month": 5,
+      "monthly_rainfall_mm": 0.1
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2023,
+      "month": 6,
+      "monthly_rainfall_mm": 543.33
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2023,
+      "month": 7,
+      "monthly_rainfall_mm": 2062.09
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2023,
+      "month": 8,
+      "monthly_rainfall_mm": 275.38
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2023,
+      "month": 9,
+      "monthly_rainfall_mm": 618.38
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2023,
+      "month": 10,
+      "monthly_rainfall_mm": 25.23
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2023,
+      "month": 11,
+      "monthly_rainfall_mm": 2.9
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2023,
+      "month": 12,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2023,
+      "month": 1,
+      "monthly_rainfall_mm": 2.05
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2023,
+      "month": 2,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2023,
+      "month": 3,
+      "monthly_rainfall_mm": 22.16
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2023,
+      "month": 4,
+      "monthly_rainfall_mm": 0.06
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2023,
+      "month": 5,
+      "monthly_rainfall_mm": 55.69
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2023,
+      "month": 6,
+      "monthly_rainfall_mm": 92.23
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2023,
+      "month": 7,
+      "monthly_rainfall_mm": 84.92
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2023,
+      "month": 8,
+      "monthly_rainfall_mm": 139.19
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2023,
+      "month": 9,
+      "monthly_rainfall_mm": 262.48
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2023,
+      "month": 10,
+      "monthly_rainfall_mm": 47.63
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2023,
+      "month": 11,
+      "monthly_rainfall_mm": 335.6
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2023,
+      "month": 12,
+      "monthly_rainfall_mm": 350.4
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2023,
+      "month": 1,
+      "monthly_rainfall_mm": 6.74
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2023,
+      "month": 2,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2023,
+      "month": 3,
+      "monthly_rainfall_mm": 35.11
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2023,
+      "month": 4,
+      "monthly_rainfall_mm": 4.61
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2023,
+      "month": 5,
+      "monthly_rainfall_mm": 34.56
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2023,
+      "month": 6,
+      "monthly_rainfall_mm": 27.65
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2023,
+      "month": 7,
+      "monthly_rainfall_mm": 188.95
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2023,
+      "month": 8,
+      "monthly_rainfall_mm": 88.74
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2023,
+      "month": 9,
+      "monthly_rainfall_mm": 31.26
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2023,
+      "month": 10,
+      "monthly_rainfall_mm": 0.7
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2023,
+      "month": 11,
+      "monthly_rainfall_mm": 3.07
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2023,
+      "month": 12,
+      "monthly_rainfall_mm": 0.49
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2024,
+      "month": 1,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2024,
+      "month": 2,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2024,
+      "month": 3,
+      "monthly_rainfall_mm": 1.75
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2024,
+      "month": 4,
+      "monthly_rainfall_mm": 4.8
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2024,
+      "month": 5,
+      "monthly_rainfall_mm": 100.67
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2024,
+      "month": 6,
+      "monthly_rainfall_mm": 115.48
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2024,
+      "month": 7,
+      "monthly_rainfall_mm": 149.96
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2024,
+      "month": 8,
+      "monthly_rainfall_mm": 244.94
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2024,
+      "month": 9,
+      "monthly_rainfall_mm": 310.17
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2024,
+      "month": 10,
+      "monthly_rainfall_mm": 52.99
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2024,
+      "month": 11,
+      "monthly_rainfall_mm": 1.71
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2024,
+      "month": 12,
+      "monthly_rainfall_mm": 11.99
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2024,
+      "month": 1,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2024,
+      "month": 2,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2024,
+      "month": 3,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2024,
+      "month": 4,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2024,
+      "month": 5,
+      "monthly_rainfall_mm": 0.33
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2024,
+      "month": 6,
+      "monthly_rainfall_mm": 546.37
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2024,
+      "month": 7,
+      "monthly_rainfall_mm": 1871.7
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2024,
+      "month": 8,
+      "monthly_rainfall_mm": 606.09
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2024,
+      "month": 9,
+      "monthly_rainfall_mm": 611.47
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2024,
+      "month": 10,
+      "monthly_rainfall_mm": 142.86
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2024,
+      "month": 11,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2024,
+      "month": 12,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2024,
+      "month": 1,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2024,
+      "month": 2,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2024,
+      "month": 3,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2024,
+      "month": 4,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2024,
+      "month": 5,
+      "monthly_rainfall_mm": 0.33
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2024,
+      "month": 6,
+      "monthly_rainfall_mm": 546.37
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2024,
+      "month": 7,
+      "monthly_rainfall_mm": 1871.7
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2024,
+      "month": 8,
+      "monthly_rainfall_mm": 606.09
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2024,
+      "month": 9,
+      "monthly_rainfall_mm": 611.47
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2024,
+      "month": 10,
+      "monthly_rainfall_mm": 142.86
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2024,
+      "month": 11,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2024,
+      "month": 12,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2024,
+      "month": 1,
+      "monthly_rainfall_mm": 112.78
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2024,
+      "month": 2,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2024,
+      "month": 3,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2024,
+      "month": 4,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2024,
+      "month": 5,
+      "monthly_rainfall_mm": 36.2
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2024,
+      "month": 6,
+      "monthly_rainfall_mm": 57.27
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2024,
+      "month": 7,
+      "monthly_rainfall_mm": 104.61
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2024,
+      "month": 8,
+      "monthly_rainfall_mm": 104.23
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2024,
+      "month": 9,
+      "monthly_rainfall_mm": 89.64
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2024,
+      "month": 10,
+      "monthly_rainfall_mm": 215.08
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2024,
+      "month": 11,
+      "monthly_rainfall_mm": 143.17
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2024,
+      "month": 12,
+      "monthly_rainfall_mm": 198.55
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2024,
+      "month": 1,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2024,
+      "month": 2,
+      "monthly_rainfall_mm": 20.93
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2024,
+      "month": 3,
+      "monthly_rainfall_mm": 14.99
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2024,
+      "month": 4,
+      "monthly_rainfall_mm": 1.46
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2024,
+      "month": 5,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2024,
+      "month": 6,
+      "monthly_rainfall_mm": 23.88
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2024,
+      "month": 7,
+      "monthly_rainfall_mm": 85.87
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2024,
+      "month": 8,
+      "monthly_rainfall_mm": 146.74
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2024,
+      "month": 9,
+      "monthly_rainfall_mm": 199.43
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2024,
+      "month": 10,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2024,
+      "month": 11,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2024,
+      "month": 12,
+      "monthly_rainfall_mm": 6.33
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2025,
+      "month": 1,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2025,
+      "month": 2,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2025,
+      "month": 3,
+      "monthly_rainfall_mm": 13.3
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2025,
+      "month": 4,
+      "monthly_rainfall_mm": 60.39
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2025,
+      "month": 5,
+      "monthly_rainfall_mm": 117.97
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2025,
+      "month": 6,
+      "monthly_rainfall_mm": 19.06
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2025,
+      "month": 7,
+      "monthly_rainfall_mm": 185.36
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2025,
+      "month": 8,
+      "monthly_rainfall_mm": 332.34
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2025,
+      "month": 9,
+      "monthly_rainfall_mm": 281.75
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2025,
+      "month": 10,
+      "monthly_rainfall_mm": 143.75
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2025,
+      "month": 11,
+      "monthly_rainfall_mm": 10.67
+    },
+    {
+      "station_id": "IMD-HYD",
+      "location_name": "Hyderabad / Rangareddy",
+      "year": 2025,
+      "month": 12,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2025,
+      "month": 1,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2025,
+      "month": 2,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2025,
+      "month": 3,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2025,
+      "month": 4,
+      "monthly_rainfall_mm": 0.17
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2025,
+      "month": 5,
+      "monthly_rainfall_mm": 443.79
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2025,
+      "month": 6,
+      "monthly_rainfall_mm": 710.8
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2025,
+      "month": 7,
+      "monthly_rainfall_mm": 868.47
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2025,
+      "month": 8,
+      "monthly_rainfall_mm": 1215.92
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2025,
+      "month": 9,
+      "monthly_rainfall_mm": 636.82
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2025,
+      "month": 10,
+      "monthly_rainfall_mm": 78.51
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2025,
+      "month": 11,
+      "monthly_rainfall_mm": 14.56
+    },
+    {
+      "station_id": "IMD-MUM",
+      "location_name": "Mumbai / Thane",
+      "year": 2025,
+      "month": 12,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2025,
+      "month": 1,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2025,
+      "month": 2,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2025,
+      "month": 3,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2025,
+      "month": 4,
+      "monthly_rainfall_mm": 0.17
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2025,
+      "month": 5,
+      "monthly_rainfall_mm": 443.79
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2025,
+      "month": 6,
+      "monthly_rainfall_mm": 710.8
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2025,
+      "month": 7,
+      "monthly_rainfall_mm": 868.47
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2025,
+      "month": 8,
+      "monthly_rainfall_mm": 1215.92
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2025,
+      "month": 9,
+      "monthly_rainfall_mm": 636.82
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2025,
+      "month": 10,
+      "monthly_rainfall_mm": 78.51
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2025,
+      "month": 11,
+      "monthly_rainfall_mm": 14.56
+    },
+    {
+      "station_id": "IMD-NMUM",
+      "location_name": "Navi Mumbai / Panvel / Raigad",
+      "year": 2025,
+      "month": 12,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2025,
+      "month": 1,
+      "monthly_rainfall_mm": 7.22
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2025,
+      "month": 2,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2025,
+      "month": 3,
+      "monthly_rainfall_mm": 3.54
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2025,
+      "month": 4,
+      "monthly_rainfall_mm": 7.07
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2025,
+      "month": 5,
+      "monthly_rainfall_mm": 37.79
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2025,
+      "month": 6,
+      "monthly_rainfall_mm": 59.05
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2025,
+      "month": 7,
+      "monthly_rainfall_mm": 76.07
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2025,
+      "month": 8,
+      "monthly_rainfall_mm": 102.17
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2025,
+      "month": 9,
+      "monthly_rainfall_mm": 157.42
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2025,
+      "month": 10,
+      "monthly_rainfall_mm": 167.5
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2025,
+      "month": 11,
+      "monthly_rainfall_mm": 77.67
+    },
+    {
+      "station_id": "IMD-CHN",
+      "location_name": "Chennai",
+      "year": 2025,
+      "month": 12,
+      "monthly_rainfall_mm": 129.92
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2025,
+      "month": 1,
+      "monthly_rainfall_mm": 2.52
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2025,
+      "month": 2,
+      "monthly_rainfall_mm": 0.11
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2025,
+      "month": 3,
+      "monthly_rainfall_mm": 1.09
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2025,
+      "month": 4,
+      "monthly_rainfall_mm": 0.1
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2025,
+      "month": 5,
+      "monthly_rainfall_mm": 34.41
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2025,
+      "month": 6,
+      "monthly_rainfall_mm": 36.06
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2025,
+      "month": 7,
+      "monthly_rainfall_mm": 159.79
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2025,
+      "month": 8,
+      "monthly_rainfall_mm": 141.05
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2025,
+      "month": 9,
+      "monthly_rainfall_mm": 119.39
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2025,
+      "month": 10,
+      "monthly_rainfall_mm": 43.42
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2025,
+      "month": 11,
+      "monthly_rainfall_mm": 0.0
+    },
+    {
+      "station_id": "IMD-GNOIDA",
+      "location_name": "Greater Noida / Gautam Buddha Nagar",
+      "year": 2025,
+      "month": 12,
+      "monthly_rainfall_mm": 0.0
+    }
+  ]
+}

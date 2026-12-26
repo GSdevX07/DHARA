@@ -1,0 +1,401 @@
+canonical_district,season,year,observation_count,coverage_status
+Chengalpattu,January,2016,27,PRESENT
+Chengalpattu,January,2017,26,PRESENT
+Chengalpattu,January,2018,21,PRESENT
+Chengalpattu,January,2019,29,PRESENT
+Chengalpattu,January,2020,24,PRESENT
+Chengalpattu,January,2021,30,PRESENT
+Chengalpattu,January,2022,30,PRESENT
+Chengalpattu,January,2023,31,PRESENT
+Chengalpattu,January,2024,23,PRESENT
+Chengalpattu,January,2025,13,PRESENT
+Chengalpattu,Pre-monsoon,2016,28,PRESENT
+Chengalpattu,Pre-monsoon,2017,26,PRESENT
+Chengalpattu,Pre-monsoon,2018,28,PRESENT
+Chengalpattu,Pre-monsoon,2019,24,PRESENT
+Chengalpattu,Pre-monsoon,2020,19,PRESENT
+Chengalpattu,Pre-monsoon,2021,29,PRESENT
+Chengalpattu,Pre-monsoon,2022,26,PRESENT
+Chengalpattu,Pre-monsoon,2023,17,PRESENT
+Chengalpattu,Pre-monsoon,2024,27,PRESENT
+Chengalpattu,Pre-monsoon,2025,8,PRESENT
+Chengalpattu,August,2016,29,PRESENT
+Chengalpattu,August,2017,26,PRESENT
+Chengalpattu,August,2018,32,PRESENT
+Chengalpattu,August,2019,20,PRESENT
+Chengalpattu,August,2020,31,PRESENT
+Chengalpattu,August,2021,30,PRESENT
+Chengalpattu,August,2022,31,PRESENT
+Chengalpattu,August,2023,29,PRESENT
+Chengalpattu,August,2024,0,SOURCE_FILE_ENDS_2023
+Chengalpattu,August,2025,0,SOURCE_FILE_ENDS_2023
+Chengalpattu,November_Post-monsoon,2016,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Chengalpattu,November_Post-monsoon,2017,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Chengalpattu,November_Post-monsoon,2018,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Chengalpattu,November_Post-monsoon,2019,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Chengalpattu,November_Post-monsoon,2020,26,PRESENT
+Chengalpattu,November_Post-monsoon,2021,29,PRESENT
+Chengalpattu,November_Post-monsoon,2022,28,PRESENT
+Chengalpattu,November_Post-monsoon,2023,24,PRESENT
+Chengalpattu,November_Post-monsoon,2024,0,SOURCE_FILE_ENDS_2023
+Chengalpattu,November_Post-monsoon,2025,0,SOURCE_FILE_ENDS_2023
+Chennai,January,2016,21,PRESENT
+Chennai,January,2017,19,PRESENT
+Chennai,January,2018,20,PRESENT
+Chennai,January,2019,21,PRESENT
+Chennai,January,2020,22,PRESENT
+Chennai,January,2021,27,PRESENT
+Chennai,January,2022,22,PRESENT
+Chennai,January,2023,24,PRESENT
+Chennai,January,2024,19,PRESENT
+Chennai,January,2025,17,PRESENT
+Chennai,Pre-monsoon,2016,19,PRESENT
+Chennai,Pre-monsoon,2017,20,PRESENT
+Chennai,Pre-monsoon,2018,23,PRESENT
+Chennai,Pre-monsoon,2019,17,PRESENT
+Chennai,Pre-monsoon,2020,19,PRESENT
+Chennai,Pre-monsoon,2021,23,PRESENT
+Chennai,Pre-monsoon,2022,21,PRESENT
+Chennai,Pre-monsoon,2023,22,PRESENT
+Chennai,Pre-monsoon,2024,28,PRESENT
+Chennai,Pre-monsoon,2025,15,PRESENT
+Chennai,August,2016,20,PRESENT
+Chennai,August,2017,19,PRESENT
+Chennai,August,2018,22,PRESENT
+Chennai,August,2019,15,PRESENT
+Chennai,August,2020,27,PRESENT
+Chennai,August,2021,23,PRESENT
+Chennai,August,2022,25,PRESENT
+Chennai,August,2023,20,PRESENT
+Chennai,August,2024,0,SOURCE_FILE_ENDS_2023
+Chennai,August,2025,0,SOURCE_FILE_ENDS_2023
+Chennai,November_Post-monsoon,2016,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Chennai,November_Post-monsoon,2017,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Chennai,November_Post-monsoon,2018,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Chennai,November_Post-monsoon,2019,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Chennai,November_Post-monsoon,2020,23,PRESENT
+Chennai,November_Post-monsoon,2021,24,PRESENT
+Chennai,November_Post-monsoon,2022,21,PRESENT
+Chennai,November_Post-monsoon,2023,21,PRESENT
+Chennai,November_Post-monsoon,2024,0,SOURCE_FILE_ENDS_2023
+Chennai,November_Post-monsoon,2025,0,SOURCE_FILE_ENDS_2023
+Gautam Buddha Nagar,January,2016,5,PRESENT
+Gautam Buddha Nagar,January,2017,6,PRESENT
+Gautam Buddha Nagar,January,2018,6,PRESENT
+Gautam Buddha Nagar,January,2019,5,PRESENT
+Gautam Buddha Nagar,January,2020,4,PRESENT
+Gautam Buddha Nagar,January,2021,2,PRESENT
+Gautam Buddha Nagar,January,2022,5,PRESENT
+Gautam Buddha Nagar,January,2023,5,PRESENT
+Gautam Buddha Nagar,January,2024,4,PRESENT
+Gautam Buddha Nagar,January,2025,3,PRESENT
+Gautam Buddha Nagar,Pre-monsoon,2016,5,PRESENT
+Gautam Buddha Nagar,Pre-monsoon,2017,4,PRESENT
+Gautam Buddha Nagar,Pre-monsoon,2018,5,PRESENT
+Gautam Buddha Nagar,Pre-monsoon,2019,5,PRESENT
+Gautam Buddha Nagar,Pre-monsoon,2020,0,MISSING_IN_SOURCE
+Gautam Buddha Nagar,Pre-monsoon,2021,2,PRESENT
+Gautam Buddha Nagar,Pre-monsoon,2022,5,PRESENT
+Gautam Buddha Nagar,Pre-monsoon,2023,5,PRESENT
+Gautam Buddha Nagar,Pre-monsoon,2024,4,PRESENT
+Gautam Buddha Nagar,Pre-monsoon,2025,3,PRESENT
+Gautam Buddha Nagar,August,2016,7,PRESENT
+Gautam Buddha Nagar,August,2017,4,PRESENT
+Gautam Buddha Nagar,August,2018,1,PRESENT
+Gautam Buddha Nagar,August,2019,5,PRESENT
+Gautam Buddha Nagar,August,2020,0,MISSING_IN_SOURCE
+Gautam Buddha Nagar,August,2021,4,PRESENT
+Gautam Buddha Nagar,August,2022,4,PRESENT
+Gautam Buddha Nagar,August,2023,4,PRESENT
+Gautam Buddha Nagar,August,2024,0,SOURCE_FILE_ENDS_2023
+Gautam Buddha Nagar,August,2025,0,SOURCE_FILE_ENDS_2023
+Gautam Buddha Nagar,November_Post-monsoon,2016,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Gautam Buddha Nagar,November_Post-monsoon,2017,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Gautam Buddha Nagar,November_Post-monsoon,2018,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Gautam Buddha Nagar,November_Post-monsoon,2019,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Gautam Buddha Nagar,November_Post-monsoon,2020,0,MISSING_IN_SOURCE
+Gautam Buddha Nagar,November_Post-monsoon,2021,3,PRESENT
+Gautam Buddha Nagar,November_Post-monsoon,2022,5,PRESENT
+Gautam Buddha Nagar,November_Post-monsoon,2023,5,PRESENT
+Gautam Buddha Nagar,November_Post-monsoon,2024,0,SOURCE_FILE_ENDS_2023
+Gautam Buddha Nagar,November_Post-monsoon,2025,0,SOURCE_FILE_ENDS_2023
+Hyderabad,January,2016,7,PRESENT
+Hyderabad,January,2017,6,PRESENT
+Hyderabad,January,2018,5,PRESENT
+Hyderabad,January,2019,5,PRESENT
+Hyderabad,January,2020,5,PRESENT
+Hyderabad,January,2021,6,PRESENT
+Hyderabad,January,2022,6,PRESENT
+Hyderabad,January,2023,5,PRESENT
+Hyderabad,January,2024,5,PRESENT
+Hyderabad,January,2025,17,PRESENT
+Hyderabad,Pre-monsoon,2016,10,PRESENT
+Hyderabad,Pre-monsoon,2017,5,PRESENT
+Hyderabad,Pre-monsoon,2018,5,PRESENT
+Hyderabad,Pre-monsoon,2019,5,PRESENT
+Hyderabad,Pre-monsoon,2020,0,MISSING_IN_SOURCE
+Hyderabad,Pre-monsoon,2021,5,PRESENT
+Hyderabad,Pre-monsoon,2022,5,PRESENT
+Hyderabad,Pre-monsoon,2023,7,PRESENT
+Hyderabad,Pre-monsoon,2024,7,PRESENT
+Hyderabad,Pre-monsoon,2025,15,PRESENT
+Hyderabad,August,2016,6,PRESENT
+Hyderabad,August,2017,6,PRESENT
+Hyderabad,August,2018,5,PRESENT
+Hyderabad,August,2019,5,PRESENT
+Hyderabad,August,2020,5,PRESENT
+Hyderabad,August,2021,5,PRESENT
+Hyderabad,August,2022,6,PRESENT
+Hyderabad,August,2023,7,PRESENT
+Hyderabad,August,2024,0,SOURCE_FILE_ENDS_2023
+Hyderabad,August,2025,0,SOURCE_FILE_ENDS_2023
+Hyderabad,November_Post-monsoon,2016,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Hyderabad,November_Post-monsoon,2017,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Hyderabad,November_Post-monsoon,2018,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Hyderabad,November_Post-monsoon,2019,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Hyderabad,November_Post-monsoon,2020,6,PRESENT
+Hyderabad,November_Post-monsoon,2021,5,PRESENT
+Hyderabad,November_Post-monsoon,2022,6,PRESENT
+Hyderabad,November_Post-monsoon,2023,7,PRESENT
+Hyderabad,November_Post-monsoon,2024,0,SOURCE_FILE_ENDS_2023
+Hyderabad,November_Post-monsoon,2025,0,SOURCE_FILE_ENDS_2023
+Kancheepuram,January,2016,9,PRESENT
+Kancheepuram,January,2017,8,PRESENT
+Kancheepuram,January,2018,8,PRESENT
+Kancheepuram,January,2019,12,PRESENT
+Kancheepuram,January,2020,12,PRESENT
+Kancheepuram,January,2021,13,PRESENT
+Kancheepuram,January,2022,14,PRESENT
+Kancheepuram,January,2023,14,PRESENT
+Kancheepuram,January,2024,11,PRESENT
+Kancheepuram,January,2025,9,PRESENT
+Kancheepuram,Pre-monsoon,2016,7,PRESENT
+Kancheepuram,Pre-monsoon,2017,7,PRESENT
+Kancheepuram,Pre-monsoon,2018,11,PRESENT
+Kancheepuram,Pre-monsoon,2019,12,PRESENT
+Kancheepuram,Pre-monsoon,2020,5,PRESENT
+Kancheepuram,Pre-monsoon,2021,11,PRESENT
+Kancheepuram,Pre-monsoon,2022,14,PRESENT
+Kancheepuram,Pre-monsoon,2023,10,PRESENT
+Kancheepuram,Pre-monsoon,2024,14,PRESENT
+Kancheepuram,Pre-monsoon,2025,11,PRESENT
+Kancheepuram,August,2016,8,PRESENT
+Kancheepuram,August,2017,9,PRESENT
+Kancheepuram,August,2018,13,PRESENT
+Kancheepuram,August,2019,12,PRESENT
+Kancheepuram,August,2020,12,PRESENT
+Kancheepuram,August,2021,14,PRESENT
+Kancheepuram,August,2022,14,PRESENT
+Kancheepuram,August,2023,13,PRESENT
+Kancheepuram,August,2024,0,SOURCE_FILE_ENDS_2023
+Kancheepuram,August,2025,0,SOURCE_FILE_ENDS_2023
+Kancheepuram,November_Post-monsoon,2016,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Kancheepuram,November_Post-monsoon,2017,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Kancheepuram,November_Post-monsoon,2018,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Kancheepuram,November_Post-monsoon,2019,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Kancheepuram,November_Post-monsoon,2020,11,PRESENT
+Kancheepuram,November_Post-monsoon,2021,10,PRESENT
+Kancheepuram,November_Post-monsoon,2022,15,PRESENT
+Kancheepuram,November_Post-monsoon,2023,12,PRESENT
+Kancheepuram,November_Post-monsoon,2024,0,SOURCE_FILE_ENDS_2023
+Kancheepuram,November_Post-monsoon,2025,0,SOURCE_FILE_ENDS_2023
+Mumbai,January,2016,2,PRESENT
+Mumbai,January,2017,3,PRESENT
+Mumbai,January,2018,6,PRESENT
+Mumbai,January,2019,6,PRESENT
+Mumbai,January,2020,6,PRESENT
+Mumbai,January,2021,4,PRESENT
+Mumbai,January,2022,6,PRESENT
+Mumbai,January,2023,6,PRESENT
+Mumbai,January,2024,6,PRESENT
+Mumbai,January,2025,6,PRESENT
+Mumbai,Pre-monsoon,2016,3,PRESENT
+Mumbai,Pre-monsoon,2017,6,PRESENT
+Mumbai,Pre-monsoon,2018,6,PRESENT
+Mumbai,Pre-monsoon,2019,6,PRESENT
+Mumbai,Pre-monsoon,2020,0,MISSING_IN_SOURCE
+Mumbai,Pre-monsoon,2021,0,MISSING_IN_SOURCE
+Mumbai,Pre-monsoon,2022,5,PRESENT
+Mumbai,Pre-monsoon,2023,6,PRESENT
+Mumbai,Pre-monsoon,2024,6,PRESENT
+Mumbai,Pre-monsoon,2025,6,PRESENT
+Mumbai,August,2016,3,PRESENT
+Mumbai,August,2017,6,PRESENT
+Mumbai,August,2018,6,PRESENT
+Mumbai,August,2019,6,PRESENT
+Mumbai,August,2020,0,MISSING_IN_SOURCE
+Mumbai,August,2021,6,PRESENT
+Mumbai,August,2022,6,PRESENT
+Mumbai,August,2023,6,PRESENT
+Mumbai,August,2024,0,SOURCE_FILE_ENDS_2023
+Mumbai,August,2025,0,SOURCE_FILE_ENDS_2023
+Mumbai,November_Post-monsoon,2016,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Mumbai,November_Post-monsoon,2017,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Mumbai,November_Post-monsoon,2018,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Mumbai,November_Post-monsoon,2019,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Mumbai,November_Post-monsoon,2020,6,PRESENT
+Mumbai,November_Post-monsoon,2021,6,PRESENT
+Mumbai,November_Post-monsoon,2022,6,PRESENT
+Mumbai,November_Post-monsoon,2023,6,PRESENT
+Mumbai,November_Post-monsoon,2024,0,SOURCE_FILE_ENDS_2023
+Mumbai,November_Post-monsoon,2025,0,SOURCE_FILE_ENDS_2023
+Mumbai Suburban,January,2016,1,PRESENT
+Mumbai Suburban,January,2017,1,PRESENT
+Mumbai Suburban,January,2018,17,PRESENT
+Mumbai Suburban,January,2019,17,PRESENT
+Mumbai Suburban,January,2020,17,PRESENT
+Mumbai Suburban,January,2021,17,PRESENT
+Mumbai Suburban,January,2022,16,PRESENT
+Mumbai Suburban,January,2023,17,PRESENT
+Mumbai Suburban,January,2024,19,PRESENT
+Mumbai Suburban,January,2025,18,PRESENT
+Mumbai Suburban,Pre-monsoon,2016,1,PRESENT
+Mumbai Suburban,Pre-monsoon,2017,17,PRESENT
+Mumbai Suburban,Pre-monsoon,2018,15,PRESENT
+Mumbai Suburban,Pre-monsoon,2019,15,PRESENT
+Mumbai Suburban,Pre-monsoon,2020,0,MISSING_IN_SOURCE
+Mumbai Suburban,Pre-monsoon,2021,0,MISSING_IN_SOURCE
+Mumbai Suburban,Pre-monsoon,2022,16,PRESENT
+Mumbai Suburban,Pre-monsoon,2023,13,PRESENT
+Mumbai Suburban,Pre-monsoon,2024,19,PRESENT
+Mumbai Suburban,Pre-monsoon,2025,19,PRESENT
+Mumbai Suburban,August,2016,1,PRESENT
+Mumbai Suburban,August,2017,17,PRESENT
+Mumbai Suburban,August,2018,16,PRESENT
+Mumbai Suburban,August,2019,16,PRESENT
+Mumbai Suburban,August,2020,0,MISSING_IN_SOURCE
+Mumbai Suburban,August,2021,17,PRESENT
+Mumbai Suburban,August,2022,17,PRESENT
+Mumbai Suburban,August,2023,19,PRESENT
+Mumbai Suburban,August,2024,0,SOURCE_FILE_ENDS_2023
+Mumbai Suburban,August,2025,0,SOURCE_FILE_ENDS_2023
+Mumbai Suburban,November_Post-monsoon,2016,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Mumbai Suburban,November_Post-monsoon,2017,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Mumbai Suburban,November_Post-monsoon,2018,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Mumbai Suburban,November_Post-monsoon,2019,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Mumbai Suburban,November_Post-monsoon,2020,16,PRESENT
+Mumbai Suburban,November_Post-monsoon,2021,17,PRESENT
+Mumbai Suburban,November_Post-monsoon,2022,17,PRESENT
+Mumbai Suburban,November_Post-monsoon,2023,19,PRESENT
+Mumbai Suburban,November_Post-monsoon,2024,0,SOURCE_FILE_ENDS_2023
+Mumbai Suburban,November_Post-monsoon,2025,0,SOURCE_FILE_ENDS_2023
+Raigad,January,2016,39,PRESENT
+Raigad,January,2017,38,PRESENT
+Raigad,January,2018,38,PRESENT
+Raigad,January,2019,34,PRESENT
+Raigad,January,2020,43,PRESENT
+Raigad,January,2021,40,PRESENT
+Raigad,January,2022,37,PRESENT
+Raigad,January,2023,38,PRESENT
+Raigad,January,2024,46,PRESENT
+Raigad,January,2025,49,PRESENT
+Raigad,Pre-monsoon,2016,31,PRESENT
+Raigad,Pre-monsoon,2017,32,PRESENT
+Raigad,Pre-monsoon,2018,35,PRESENT
+Raigad,Pre-monsoon,2019,35,PRESENT
+Raigad,Pre-monsoon,2020,0,MISSING_IN_SOURCE
+Raigad,Pre-monsoon,2021,0,MISSING_IN_SOURCE
+Raigad,Pre-monsoon,2022,35,PRESENT
+Raigad,Pre-monsoon,2023,38,PRESENT
+Raigad,Pre-monsoon,2024,50,PRESENT
+Raigad,Pre-monsoon,2025,46,PRESENT
+Raigad,August,2016,32,PRESENT
+Raigad,August,2017,38,PRESENT
+Raigad,August,2018,35,PRESENT
+Raigad,August,2019,33,PRESENT
+Raigad,August,2020,0,MISSING_IN_SOURCE
+Raigad,August,2021,37,PRESENT
+Raigad,August,2022,36,PRESENT
+Raigad,August,2023,49,PRESENT
+Raigad,August,2024,0,SOURCE_FILE_ENDS_2023
+Raigad,August,2025,0,SOURCE_FILE_ENDS_2023
+Raigad,November_Post-monsoon,2016,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Raigad,November_Post-monsoon,2017,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Raigad,November_Post-monsoon,2018,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Raigad,November_Post-monsoon,2019,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Raigad,November_Post-monsoon,2020,37,PRESENT
+Raigad,November_Post-monsoon,2021,36,PRESENT
+Raigad,November_Post-monsoon,2022,37,PRESENT
+Raigad,November_Post-monsoon,2023,48,PRESENT
+Raigad,November_Post-monsoon,2024,0,SOURCE_FILE_ENDS_2023
+Raigad,November_Post-monsoon,2025,0,SOURCE_FILE_ENDS_2023
+Ranga Reddy,January,2016,17,PRESENT
+Ranga Reddy,January,2017,18,PRESENT
+Ranga Reddy,January,2018,14,PRESENT
+Ranga Reddy,January,2019,16,PRESENT
+Ranga Reddy,January,2020,17,PRESENT
+Ranga Reddy,January,2021,15,PRESENT
+Ranga Reddy,January,2022,15,PRESENT
+Ranga Reddy,January,2023,17,PRESENT
+Ranga Reddy,January,2024,16,PRESENT
+Ranga Reddy,January,2025,18,PRESENT
+Ranga Reddy,Pre-monsoon,2016,16,PRESENT
+Ranga Reddy,Pre-monsoon,2017,16,PRESENT
+Ranga Reddy,Pre-monsoon,2018,14,PRESENT
+Ranga Reddy,Pre-monsoon,2019,17,PRESENT
+Ranga Reddy,Pre-monsoon,2020,0,MISSING_IN_SOURCE
+Ranga Reddy,Pre-monsoon,2021,14,PRESENT
+Ranga Reddy,Pre-monsoon,2022,17,PRESENT
+Ranga Reddy,Pre-monsoon,2023,19,PRESENT
+Ranga Reddy,Pre-monsoon,2024,8,PRESENT
+Ranga Reddy,Pre-monsoon,2025,25,PRESENT
+Ranga Reddy,August,2016,16,PRESENT
+Ranga Reddy,August,2017,11,PRESENT
+Ranga Reddy,August,2018,17,PRESENT
+Ranga Reddy,August,2019,16,PRESENT
+Ranga Reddy,August,2020,13,PRESENT
+Ranga Reddy,August,2021,13,PRESENT
+Ranga Reddy,August,2022,16,PRESENT
+Ranga Reddy,August,2023,18,PRESENT
+Ranga Reddy,August,2024,0,SOURCE_FILE_ENDS_2023
+Ranga Reddy,August,2025,0,SOURCE_FILE_ENDS_2023
+Ranga Reddy,November_Post-monsoon,2016,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Ranga Reddy,November_Post-monsoon,2017,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Ranga Reddy,November_Post-monsoon,2018,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Ranga Reddy,November_Post-monsoon,2019,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Ranga Reddy,November_Post-monsoon,2020,16,PRESENT
+Ranga Reddy,November_Post-monsoon,2021,15,PRESENT
+Ranga Reddy,November_Post-monsoon,2022,17,PRESENT
+Ranga Reddy,November_Post-monsoon,2023,17,PRESENT
+Ranga Reddy,November_Post-monsoon,2024,0,SOURCE_FILE_ENDS_2023
+Ranga Reddy,November_Post-monsoon,2025,0,SOURCE_FILE_ENDS_2023
+Thane,January,2016,25,PRESENT
+Thane,January,2017,22,PRESENT
+Thane,January,2018,23,PRESENT
+Thane,January,2019,21,PRESENT
+Thane,January,2020,23,PRESENT
+Thane,January,2021,22,PRESENT
+Thane,January,2022,22,PRESENT
+Thane,January,2023,22,PRESENT
+Thane,January,2024,24,PRESENT
+Thane,January,2025,24,PRESENT
+Thane,Pre-monsoon,2016,24,PRESENT
+Thane,Pre-monsoon,2017,24,PRESENT
+Thane,Pre-monsoon,2018,20,PRESENT
+Thane,Pre-monsoon,2019,21,PRESENT
+Thane,Pre-monsoon,2020,0,MISSING_IN_SOURCE
+Thane,Pre-monsoon,2021,0,MISSING_IN_SOURCE
+Thane,Pre-monsoon,2022,22,PRESENT
+Thane,Pre-monsoon,2023,22,PRESENT
+Thane,Pre-monsoon,2024,25,PRESENT
+Thane,Pre-monsoon,2025,24,PRESENT
+Thane,August,2016,24,PRESENT
+Thane,August,2017,25,PRESENT
+Thane,August,2018,21,PRESENT
+Thane,August,2019,21,PRESENT
+Thane,August,2020,0,MISSING_IN_SOURCE
+Thane,August,2021,23,PRESENT
+Thane,August,2022,23,PRESENT
+Thane,August,2023,25,PRESENT
+Thane,August,2024,0,SOURCE_FILE_ENDS_2023
+Thane,August,2025,0,SOURCE_FILE_ENDS_2023
+Thane,November_Post-monsoon,2016,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Thane,November_Post-monsoon,2017,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Thane,November_Post-monsoon,2018,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Thane,November_Post-monsoon,2019,0,MISSING_IN_NOV_PDF_BEFORE_2020
+Thane,November_Post-monsoon,2020,22,PRESENT
+Thane,November_Post-monsoon,2021,23,PRESENT
+Thane,November_Post-monsoon,2022,21,PRESENT
+Thane,November_Post-monsoon,2023,25,PRESENT
+Thane,November_Post-monsoon,2024,0,SOURCE_FILE_ENDS_2023
+Thane,November_Post-monsoon,2025,0,SOURCE_FILE_ENDS_2023

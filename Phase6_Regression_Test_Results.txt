@@ -1,0 +1,84 @@
+PHASE 6 — AUTOMATED REGRESSION & VERIFICATION REPORT
+Date: 2026-12-16
+Target Baseline: User's live 128-record Windows SQLite database (preserved intact; upgraded in-place to 153 environmental observations, 140 spatial matches, 59 Singapore PUB regional context rows, 22 USGS groundwater timeseries rows).
+
+======================================================================
+1. CALCULATION ENGINE UNIT TESTS (backend/tests/test_calculation_engine_v4.py)
+======================================================================
+Command: PYTHONPATH=backend python3 -m unittest backend/tests/test_calculation_engine_v4.py -v
+Result: Ran 20 tests in 0.001s — OK (20/20 PASSED, 0 FAILED)
+
+======================================================================
+2. FASTAPI END-TO-END TESTS (backend/tests/test_api_e2e.py)
+======================================================================
+Command: PYTHONPATH=. python3 -m unittest backend/tests/test_api_e2e.py -v
+Result: Ran 16 tests in 0.380s — OK (16/16 PASSED, 0 FAILED)
+  - test_01_health_baseline_and_live_env_counts ... ok
+  - test_02_parent_child_relationships_and_env_matches ... ok
+  - test_03_two_facility_pair_comparison_comparable_and_incompatible ... ok
+  - test_04_nearest_verified_dc_excludes_approximate_and_centroids ... ok
+  - test_05_metric_compatible_comparisons_accuracy ... ok
+  - test_06_simulate_valid_and_boundary_rejection ... ok
+  - test_07_geojson_layers_including_wri_and_imd ... ok
+  - test_08_authenticated_and_idempotent_ingestion_with_auto_refresh ... ok
+  - test_09_grounded_chat_factual_and_missing_data_scenarios ... ok
+  - test_10_n8n_workflow_json_phase6_metadata ... ok
+  - test_11_spatial_eligibility_and_imd_vs_nasa_separation ... ok
+  - test_12_phase5_wri_aqueduct_structured_fields_and_singapore_note ... ok
+  - test_13_phase5_pair_comparison_vintage_diff_ctrls_pue_and_regional_gw ... ok
+  - test_14_phase5_simulator_10mw_exact_mathematical_verification ... ok
+  - test_15_phase6_singapore_pub_regional_context_isolation ... ok
+  - test_16_phase6_groundwater_timeseries_and_non_causal_caution ... ok
+
+======================================================================
+3. IN-PLACE MIGRATION & IDEMPOTENCY (scripts/phase6_integrate_regional_gis.py)
+======================================================================
+Run 1 (on user's 128-record DB copy):
+  - Existing environmental records preserved: 128 -> 153 (+25 IMD Pune 2021–2025 rows)
+  - n8n NULL observation_type rows backfilled: 19
+  - Singapore PUB regional_water_context rows inserted: 59
+  - USGS groundwater_timeseries rows seeded: 22
+  - facility_environmental_matches refreshed: 140
+  - SQLite PRAGMA integrity_check: ok
+  - SQLite PRAGMA foreign_key_check: 0 errors
+
+Run 2 (idempotency re-run):
+  - Existing environmental records preserved: 153 -> 153 (+0)
+  - IMD duplicates_ignored: 25
+  - Singapore PUB duplicates_ignored: 59
+  - facility_environmental_matches refreshed: 140
+  - SQLite PRAGMA integrity_check: ok, foreign_key_errors: 0
+
+======================================================================
+4. MANUAL PORTAL IMPORTER VERIFICATION (scripts/import_phase6_manual_portals.py)
+======================================================================
+Tested on temporary DB backup with synthetic CGWB CSV (4 yearly readings) + India-WRIS Reservoir CSV (1 reading), then restored clean DB (zero synthetic rows kept):
+  - Run 1: CGWB timeseries_rows=4, env_obs_rows=4, OLS slope=0.7099 m/yr (with non-causal warning); India-WRIS Reservoir inserted=1; spatial_matches=144.
+  - Run 2 (idempotency): CGWB timeseries_rows=0, env_obs_rows=0; India-WRIS Reservoir inserted=0; spatial_matches=144.
+  - SQLite integrity_check=ok, foreign_key_errors=0.
+
+======================================================================
+5. FRONTEND PRODUCTION BUILD (Vite + React)
+======================================================================
+Command: cd frontend && npm run build
+Result: vite v5.4.21 built in 4.11s — 674 modules transformed, 0 errors.
+  - dist/index.html (0.65 kB)
+  - dist/assets/index-*.css (5.22 kB)
+  - dist/assets/index-*.js (762.38 kB)
+
+======================================================================
+6. LIVE FASTAPI HTTP SMOKE TEST (uvicorn backend.main:app)
+======================================================================
+  - GET /api/health: 200 OK (29 entities, 110 provenance, 153 env obs, 140 spatial matches, 59 regional context, 22 gw timeseries)
+  - GET /api/regional-water-context?country=Singapore: 200 OK (non_attribution_note, four_national_taps, annual_sales)
+  - GET /api/groundwater-timeseries/US-IA-01C: 200 OK
+  - GET /api/groundwater-timeseries/IN-TG-01: 200 OK
+  - GET /api/geojson/imd_rainfall_grid_points: 200 OK (FeatureCollection)
+
+======================================================================
+7. ITEMS REQUIRING LOCAL WINDOWS VERIFICATION (NOT EXECUTED IN CLOUD VM)
+======================================================================
+  - Local browser visual inspection of Leaflet ISRO Bhuvan WMS overlay & Recharts groundwater chart on http://localhost:5173
+  - Local Windows n8n scheduled run with updated Phase 6 metadata payload
+  - Local live Gemini API response check using your local .env GEMINI_API_KEY
+  - Manual browser download & local import of CGWB groundwater CSVs and India-WRIS reservoir CSVs from Indian portals

@@ -1,0 +1,10 @@
+﻿.env
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+frontend/dist/
+data/backups/
+data/staging_phase13c/
+data/phase6_manual_downloads/
+data/*.db

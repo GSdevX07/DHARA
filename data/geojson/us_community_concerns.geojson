@@ -1,0 +1,111 @@
+{
+  "type": "FeatureCollection",
+  "name": "us_community_concerns",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -121.2016,
+          45.6316
+        ]
+      },
+      "properties": {
+        "concern_id": "US-CONC-01",
+        "entity_id": "US-OR-01D",
+        "location": "The Dalles, Oregon",
+        "state": "Oregon",
+        "category": "Municipal Water Share & Transparency",
+        "summary": "Public records revealed Google's The Dalles campus accounted for 38.7% of total City of The Dalles municipal water usage (548.7M gal billed; 654.3M gal withdrawn and 469.0M gal consumed in CY 2025), prompting prolonged local legal disputes over water-use disclosure and aquifer drawdown.",
+        "water_context": "Columbia River / The Dalles municipal water system + Aquifer Storage and Recovery (ASR) recharge.",
+        "source_url": "https://brentnorris.com/sustainable-hosting/",
+        "reporting_period": "2021\u20132025"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.8548,
+          41.2191
+        ]
+      },
+      "properties": {
+        "concern_id": "US-CONC-02",
+        "entity_id": "US-IA-01C",
+        "location": "Council Bluffs, Iowa",
+        "state": "Iowa",
+        "category": "High Potable Water Consumption",
+        "summary": "Council Bluffs is Google's highest single-campus potable water consumer in public disclosures, withdrawing 1,746.0M US gallons and consuming 1,346.0M US gallons (~5.10M m3) of 100% potable municipal water in CY 2025 amid recurring Midwest drought concerns.",
+        "water_context": "Council Bluffs Water Works (Missouri River alluvial supply; 100% potable municipal).",
+        "source_url": "https://sustainability.google/files/google-2026-environmental-report.pdf",
+        "reporting_period": "CY 2025"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -111.6152,
+          33.3324
+        ]
+      },
+      "properties": {
+        "concern_id": "US-CONC-03",
+        "entity_id": "US-AZ-01",
+        "location": "Mesa / Goodyear, Arizona (Phoenix Metro)",
+        "state": "Arizona",
+        "category": "Desert Water Scarcity & Permit Caps",
+        "summary": "Rapid hyperscale expansion in the arid Phoenix metropolitan area (Mesa, Goodyear, El Mirage) raised acute concerns over Colorado River and groundwater allocations. Google's Mesa permit carries a 5.5M m3/yr cap with planned air-cooling, while municipal oversight increasingly scrutinizes evaporative cooling.",
+        "water_context": "Colorado River / Central Arizona Project & Phoenix Active Management Area (extreme baseline water stress).",
+        "source_url": "https://www.redoakconsulting.com/blog/data-centres-and-water-consumption/",
+        "reporting_period": "2024\u20132026"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.3292,
+          36.2409
+        ]
+      },
+      "properties": {
+        "concern_id": "US-CONC-04",
+        "entity_id": "US-OK-01",
+        "location": "Pryor (Mayes County), Oklahoma",
+        "state": "Oklahoma",
+        "category": "Rapid Industrial Water Demand Growth",
+        "summary": "Local reporting in Oklahoma highlighted surging data center cooling water demand in MidAmerica Industrial Park, with Google Pryor consuming 815M gal in CY 2023 and regional reporting citing >1.1B gal annual demand by early 2026.",
+        "water_context": "Grand River Dam Authority (GRDA) / Grand River basin industrial & municipal supply.",
+        "source_url": "https://www.readfrontier.org/stories/as-data-centers-boom-in-oklahoma-so-does-water-demand/",
+        "reporting_period": "2023\u2013Feb 2026"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -77.4874,
+          39.0438
+        ]
+      },
+      "properties": {
+        "concern_id": "US-CONC-05",
+        "entity_id": "US-VA-01",
+        "location": "Loudoun County (Ashburn), Virginia",
+        "state": "Virginia",
+        "category": "Grid Capacity, Diesel Backups & Reclaimed Water Load",
+        "summary": "As the world's densest data center cluster, Northern Virginia faces transmission bottlenecks, local resident opposition over substation siting and backup diesel generator air permits, and rising reclaimed-water infrastructure demands on Loudoun Water.",
+        "water_context": "Potomac River watershed / Loudoun Water reclaimed & potable water networks.",
+        "source_url": "https://www.ailawsbystate.com/blog/data-center-regulation-by-state-2026",
+        "reporting_period": "2024\u20132026"
+      }
+    }
+  ]
+}

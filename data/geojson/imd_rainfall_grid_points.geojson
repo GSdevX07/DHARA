@@ -1,0 +1,180 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.25,
+          17.5
+        ]
+      },
+      "properties": {
+        "station_id": "IMD-HYD",
+        "location_name": "Hyderabad / Rangareddy",
+        "state": "Telangana",
+        "grid_offset_km": 12.43,
+        "source_system": "IMD Pune 0.25\u00b0 x 0.25\u00b0 Gridded Rainfall (Pai et al. 2014)",
+        "observation_type": "Historical observation",
+        "latest_year": 2025,
+        "latest_annual_mm": 1164.6,
+        "latest_monsoon_mm": 818.51,
+        "mean_2021_2025_mm": 1072.0,
+        "annual_series": {
+          "2021": 979.08,
+          "2022": 1189.17,
+          "2023": 1032.84,
+          "2024": 994.47,
+          "2025": 1164.6
+        },
+        "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) nearest valid land grid cell",
+        "temporal_resolution": "Daily aggregated to Annual (2021\u20132025)",
+        "unit": "mm/year",
+        "retrieval_date": "2026-12-16",
+        "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+        "separation_note": "Official IMD historical gridded observations (2021\u20132025); kept strictly separate from NASA POWER 2001\u20132020 climatology."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.0,
+          19.0
+        ]
+      },
+      "properties": {
+        "station_id": "IMD-MUM",
+        "location_name": "Mumbai / Thane",
+        "state": "Maharashtra",
+        "grid_offset_km": 18.36,
+        "source_system": "IMD Pune 0.25\u00b0 x 0.25\u00b0 Gridded Rainfall (Pai et al. 2014)",
+        "observation_type": "Historical observation",
+        "latest_year": 2025,
+        "latest_annual_mm": 3969.04,
+        "latest_monsoon_mm": 3432.02,
+        "mean_2021_2025_mm": 3702.9,
+        "annual_series": {
+          "2021": 3936.92,
+          "2022": 3286.31,
+          "2023": 3543.61,
+          "2024": 3778.83,
+          "2025": 3969.04
+        },
+        "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) nearest valid land grid cell",
+        "temporal_resolution": "Daily aggregated to Annual (2021\u20132025)",
+        "unit": "mm/year",
+        "retrieval_date": "2026-12-16",
+        "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+        "separation_note": "Official IMD historical gridded observations (2021\u20132025); kept strictly separate from NASA POWER 2001\u20132020 climatology."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.0,
+          19.0
+        ]
+      },
+      "properties": {
+        "station_id": "IMD-NMUM",
+        "location_name": "Navi Mumbai / Panvel / Raigad",
+        "state": "Maharashtra",
+        "grid_offset_km": 12.41,
+        "source_system": "IMD Pune 0.25\u00b0 x 0.25\u00b0 Gridded Rainfall (Pai et al. 2014)",
+        "observation_type": "Historical observation",
+        "latest_year": 2025,
+        "latest_annual_mm": 3969.04,
+        "latest_monsoon_mm": 3432.02,
+        "mean_2021_2025_mm": 3702.9,
+        "annual_series": {
+          "2021": 3936.92,
+          "2022": 3286.31,
+          "2023": 3543.61,
+          "2024": 3778.83,
+          "2025": 3969.04
+        },
+        "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) nearest valid land grid cell",
+        "temporal_resolution": "Daily aggregated to Annual (2021\u20132025)",
+        "unit": "mm/year",
+        "retrieval_date": "2026-12-16",
+        "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+        "separation_note": "Official IMD historical gridded observations (2021\u20132025); kept strictly separate from NASA POWER 2001\u20132020 climatology."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.0,
+          12.75
+        ]
+      },
+      "properties": {
+        "station_id": "IMD-CHN",
+        "location_name": "Chennai",
+        "state": "Tamil Nadu",
+        "grid_offset_km": 26.5,
+        "source_system": "IMD Pune 0.25\u00b0 x 0.25\u00b0 Gridded Rainfall (Pai et al. 2014)",
+        "observation_type": "Historical observation",
+        "latest_year": 2025,
+        "latest_annual_mm": 825.44,
+        "latest_monsoon_mm": 394.72,
+        "mean_2021_2025_mm": 1290.2,
+        "annual_series": {
+          "2021": 2179.02,
+          "2022": 992.45,
+          "2023": 1392.4,
+          "2024": 1061.52,
+          "2025": 825.44
+        },
+        "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) nearest valid land grid cell",
+        "temporal_resolution": "Daily aggregated to Annual (2021\u20132025)",
+        "unit": "mm/year",
+        "retrieval_date": "2026-12-16",
+        "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+        "separation_note": "Official IMD historical gridded observations (2021\u20132025); kept strictly separate from NASA POWER 2001\u20132020 climatology."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.5,
+          28.5
+        ]
+      },
+      "properties": {
+        "station_id": "IMD-GNOIDA",
+        "location_name": "Greater Noida / Gautam Buddha Nagar",
+        "state": "Uttar Pradesh",
+        "grid_offset_km": 2.87,
+        "source_system": "IMD Pune 0.25\u00b0 x 0.25\u00b0 Gridded Rainfall (Pai et al. 2014)",
+        "observation_type": "Historical observation",
+        "latest_year": 2025,
+        "latest_annual_mm": 537.94,
+        "latest_monsoon_mm": 456.29,
+        "mean_2021_2025_mm": 497.8,
+        "annual_series": {
+          "2021": 598.86,
+          "2022": 430.54,
+          "2023": 421.87,
+          "2024": 499.63,
+          "2025": 537.94
+        },
+        "spatial_resolution": "0.25\u00b0 x 0.25\u00b0 (~27.8 km) nearest valid land grid cell",
+        "temporal_resolution": "Daily aggregated to Annual (2021\u20132025)",
+        "unit": "mm/year",
+        "retrieval_date": "2026-12-16",
+        "source_url": "https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html",
+        "separation_note": "Official IMD historical gridded observations (2021\u20132025); kept strictly separate from NASA POWER 2001\u20132020 climatology."
+      }
+    }
+  ]
+}

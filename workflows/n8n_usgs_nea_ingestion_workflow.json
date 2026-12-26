@@ -1,0 +1,107 @@
+{
+  "name": "DC Sustainability Platform (Phase 6) — Validated USGS OGC v1 & NEA Singapore Ingestion + Auto Match Refresh",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "hours", "hoursInterval": 24 }] }
+      },
+      "id": "cron-trigger-01",
+      "name": "Daily Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "bbox", "value": "-96.4,40.9,-95.2,41.6" },
+            { "name": "parameter_code", "value": "72019" },
+            { "name": "time", "value": "2020-01-01/.." },
+            { "name": "limit", "value": "10" },
+            { "name": "f", "value": "json" }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Accept", "value": "application/geo+json" },
+            { "name": "X-Api-Key", "value": "={{$env.USGS_API_KEY || ''}}" }
+          ]
+        }
+      },
+      "id": "http-usgs-02",
+      "name": "Fetch USGS OGC API v1 (Verified GW Code 72019)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 200]
+    },
+    {
+      "parameters": {
+        "url": "https://api-open.data.gov.sg/v2/real-time/api/rainfall",
+        "options": {}
+      },
+      "id": "http-nea-03",
+      "name": "Fetch Singapore NEA Real-Time Rainfall API v2",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "const VERIFIED_USGS = { '72019': ['groundwater_depth_below_lsd', 'Groundwater', 'ft'], '00060': ['stream_discharge', 'Surface Water', 'ft^3/s'] };\nconst out = [];\nlet skipped = 0;\nconst today = new Date().toISOString().slice(0, 10);\nfor (const item of $input.all()) {\n  const body = item.json;\n  if (body.type === 'FeatureCollection' && Array.isArray(body.features)) {\n    for (const f of body.features) {\n      const p = f.properties || {};\n      const c = (f.geometry && f.geometry.coordinates) || [null, null];\n      const code = String(p.parameter_code || '').trim();\n      if (!VERIFIED_USGS[code]) { skipped++; continue; }\n      if (p.value === null || p.value === undefined || String(p.value).trim() === '') { skipped++; continue; }\n      const val = Number(p.value);\n      const lat = Number(c[1]), lon = Number(c[0]);\n      if (!Number.isFinite(val) || !Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) { skipped++; continue; }\n      const [param, cat, defUnit] = VERIFIED_USGS[code];\n      const obsAt = String(p.time || '');\n      out.push({\n        source_system: 'USGS Water Data OGC API v1',\n        category: cat,\n        observation_type: 'Historical observation',\n        station_id: String(p.monitoring_location_id || ''),\n        station_name: String(p.observing_procedure || param),\n        country: 'USA',\n        latitude: lat,\n        longitude: lon,\n        parameter: param,\n        parameter_code: code,\n        value: val,\n        unit: String(p.unit_of_measure || defUnit),\n        observed_at: obsAt,\n        observation_period: obsAt,\n        retrieval_date: today,\n        spatial_resolution: 'Physical USGS monitoring station point',\n        measurement_basis: 'USGS OGC API v1 automated field measurement',\n        source_url: 'https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items'\n      });\n    }\n  } else if (body.data && Array.isArray(body.data.readings) && Array.isArray(body.data.stations)) {\n    const stMap = Object.fromEntries(body.data.stations.map(s => [s.id, s]));\n    const block = body.data.readings[0] || {};\n    const unit = String(body.data.readingUnit || 'mm');\n    const obsAt = String(block.timestamp || '');\n    for (const r of (block.data || []).slice(0, 12)) {\n      // NEVER convert missing/null rainfall into 0!\n      if (r.value === null || r.value === undefined) { skipped++; continue; }\n      const val = Number(r.value);\n      const st = stMap[r.stationId] || {};\n      const loc = st.location || {};\n      const lat = Number(loc.latitude), lon = Number(loc.longitude);\n      if (!Number.isFinite(val) || !Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) { skipped++; continue; }\n      out.push({\n        source_system: 'Singapore NEA Real-Time API v2',\n        category: 'Rainfall',\n        observation_type: 'Real-time observation',\n        station_id: String(r.stationId),\n        station_name: String(st.name || r.stationId),\n        country: 'Singapore',\n        latitude: lat,\n        longitude: lon,\n        parameter: 'rainfall_5min',\n        parameter_code: 'rainfall',\n        value: val,\n        unit: unit,\n        observed_at: obsAt,\n        observation_period: obsAt,\n        retrieval_date: today,\n        spatial_resolution: 'Physical station point (Singapore NEA)',\n        measurement_basis: '5-minute automated station reading',\n        source_url: 'https://api-open.data.gov.sg/v2/real-time/api/rainfall'\n      });\n    }\n  }\n}\nreturn [{ json: { observations: out, skipped_invalid: skipped } }];"
+      },
+      "id": "code-validate-04",
+      "name": "Validate Schema, Observation Type, Nulls & Bounds",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/api/environmental/ingest",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Ingest-Key", "value": "={{$env.INGEST_API_KEY}}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{$json.observations}}"
+      },
+      "id": "http-ingest-05",
+      "name": "Authenticated Idempotent POST to FastAPI (Auto Spatial Refresh)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 300]
+    }
+  ],
+  "connections": {
+    "Daily Schedule Trigger": {
+      "main": [
+        [
+          { "node": "Fetch USGS OGC API v1 (Verified GW Code 72019)", "type": "main", "index": 0 },
+          { "node": "Fetch Singapore NEA Real-Time Rainfall API v2", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Fetch USGS OGC API v1 (Verified GW Code 72019)": {
+      "main": [[{ "node": "Validate Schema, Observation Type, Nulls & Bounds", "type": "main", "index": 0 }]]
+    },
+    "Fetch Singapore NEA Real-Time Rainfall API v2": {
+      "main": [[{ "node": "Validate Schema, Observation Type, Nulls & Bounds", "type": "main", "index": 0 }]]
+    },
+    "Validate Schema, Observation Type, Nulls & Bounds": {
+      "main": [[{ "node": "Authenticated Idempotent POST to FastAPI (Auto Spatial Refresh)", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "description": "Phase 6 validated n8n workflow: explicitly tags observation_type, observation_period, spatial_resolution, and measurement_basis; FastAPI /api/environmental/ingest automatically refreshes facility_environmental_matches on new rows. Only queries permitted open APIs (never bypasses CAPTCHA/portal auth)."
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "type": "FeatureCollection",
+  "name": "approximate_regions",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.8198,
+          1.3521
+        ]
+      },
+      "properties": {
+        "record_id": "SG-03",
+        "name": "AWS Singapore Region (ap-southeast-1)",
+        "operator": "Amazon Web Services",
+        "entity_scope": "Cloud Region",
+        "parent_entity_id": null,
+        "country": "Singapore",
+        "city": "Singapore",
+        "coordinate_classification": "Regional Centroid",
+        "coordinate_precision": "Regional Centroid (>15 km \u2014 NOT a physical building)",
+        "nearest_dc_eligible": false,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.402,
+        "source_url": "https://apick.net/articles/china-ai-data-center-water-pue-wue/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -112.3577,
+          33.4353
+        ]
+      },
+      "properties": {
+        "record_id": "US-AZ-03",
+        "name": "Microsoft Goodyear / El Mirage (Phoenix West)",
+        "operator": "Microsoft",
+        "entity_scope": "Facility Cluster",
+        "parent_entity_id": null,
+        "country": "USA",
+        "city": "Goodyear",
+        "coordinate_classification": "Approximate City",
+        "coordinate_precision": "City-level (~5\u201315 km)",
+        "nearest_dc_eligible": false,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.3192,
+        "source_url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/msc/documents/presentations/CSR/2025-Microsoft-Environmental-Sustainability-Report-PDF.pdf"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -77.4874,
+          39.0438
+        ]
+      },
+      "properties": {
+        "record_id": "US-VA-01",
+        "name": "AWS US-East-1 (Loudoun County Cluster)",
+        "operator": "Amazon Web Services",
+        "entity_scope": "Cloud Region",
+        "parent_entity_id": null,
+        "country": "USA",
+        "city": "Ashburn",
+        "coordinate_classification": "Approximate City",
+        "coordinate_precision": "City-level (~5\u201315 km)",
+        "nearest_dc_eligible": false,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.2692,
+        "source_url": "https://www.ailawsbystate.com/blog/data-center-regulation-by-state-2026"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.788,
+          1.298
+        ]
+      },
+      "properties": {
+        "record_id": "SG-04",
+        "name": "Equinix SG1\u2013SG5 (Singapore Cluster)",
+        "operator": "Equinix",
+        "entity_scope": "Facility Cluster",
+        "parent_entity_id": null,
+        "country": "Singapore",
+        "city": "Singapore",
+        "coordinate_classification": "Approximate City",
+        "coordinate_precision": "Sub-city / Industrial Park (~1\u20133 km)",
+        "nearest_dc_eligible": false,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.402,
+        "source_url": "https://www.imda.gov.sg/how-we-can-help/green-dc-roadmap"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.889,
+          1.335
+        ]
+      },
+      "properties": {
+        "record_id": "SG-06",
+        "name": "ST Telemedia GDC (Singapore Cluster)",
+        "operator": "ST Telemedia GDC",
+        "entity_scope": "Facility Cluster",
+        "parent_entity_id": null,
+        "country": "Singapore",
+        "city": "Singapore",
+        "coordinate_classification": "Approximate City",
+        "coordinate_precision": "Sub-city (~1\u20133 km)",
+        "nearest_dc_eligible": false,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.402,
+        "source_url": "https://www.imda.gov.sg/how-we-can-help/green-dc-roadmap"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.88,
+          19.12
+        ]
+      },
+      "properties": {
+        "record_id": "IN-MH-03",
+        "name": "STT GDC India (Mumbai Cluster)",
+        "operator": "ST Telemedia GDC",
+        "entity_scope": "Facility Cluster",
+        "parent_entity_id": null,
+        "country": "India",
+        "city": "Mumbai",
+        "coordinate_classification": "Approximate City",
+        "coordinate_precision": "City-level (~5\u201315 km)",
+        "nearest_dc_eligible": false,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.675,
+        "source_url": "https://cea.nic.in/api/cdm-report-version/view-pdf/en/82"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.001,
+          19.152
+        ]
+      },
+      "properties": {
+        "record_id": "IN-MH-04",
+        "name": "NTT Global Data Centers (Navi Mumbai Cluster)",
+        "operator": "NTT Global Data Centers",
+        "entity_scope": "Facility Cluster",
+        "parent_entity_id": null,
+        "country": "India",
+        "city": "Navi Mumbai",
+        "coordinate_classification": "Approximate City",
+        "coordinate_precision": "Sub-city / Industrial Park (~1\u20133 km)",
+        "nearest_dc_eligible": false,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.675,
+        "source_url": "https://cea.nic.in/api/cdm-report-version/view-pdf/en/82"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.4867,
+          17.385
+        ]
+      },
+      "properties": {
+        "record_id": "IN-TG-02",
+        "name": "AWS Hyderabad Region (ap-south-2)",
+        "operator": "Amazon Web Services",
+        "entity_scope": "Cloud Region",
+        "parent_entity_id": null,
+        "country": "India",
+        "city": "Hyderabad",
+        "coordinate_classification": "Regional Centroid",
+        "coordinate_precision": "Regional Centroid (>15 km \u2014 NOT a physical building)",
+        "nearest_dc_eligible": false,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.675,
+        "source_url": "https://cea.nic.in/api/cdm-report-version/view-pdf/en/82"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.226,
+          12.8406
+        ]
+      },
+      "properties": {
+        "record_id": "IN-TN-01",
+        "name": "Nxtra / AdaniConneX (Chennai Cluster)",
+        "operator": "Nxtra / AdaniConneX",
+        "entity_scope": "Facility Cluster",
+        "parent_entity_id": null,
+        "country": "India",
+        "city": "Chennai",
+        "coordinate_classification": "Approximate City",
+        "coordinate_precision": "Sub-city / IT Corridor (~1\u20133 km)",
+        "nearest_dc_eligible": false,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.675,
+        "source_url": "https://cea.nic.in/api/cdm-report-version/view-pdf/en/82"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.504,
+          28.4744
+        ]
+      },
+      "properties": {
+        "record_id": "IN-UP-01",
+        "name": "Yotta D1 / AdaniConneX (Greater Noida)",
+        "operator": "Yotta / AdaniConneX",
+        "entity_scope": "Facility Cluster",
+        "parent_entity_id": null,
+        "country": "India",
+        "city": "Greater Noida",
+        "coordinate_classification": "Approximate City",
+        "coordinate_precision": "Sub-city / Knowledge Park (~1\u20133 km)",
+        "nearest_dc_eligible": false,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.675,
+        "source_url": "https://cea.nic.in/api/cdm-report-version/view-pdf/en/82"
+      }
+    }
+  ]
+}

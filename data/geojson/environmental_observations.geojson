@@ -1,0 +1,3177 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "generated_utc": "2026-12-16T04:05:45Z",
+    "total_features": 109,
+    "breakdown_by_observation_type": {
+      "Historical observation": 36,
+      "Long-term climatology": 27,
+      "Modelled environmental indicator": 10,
+      "Real-time observation": 36
+    },
+    "scientific_caution": "Regional environmental observations, climatology, and modelled water stress do NOT prove data-center-caused groundwater depletion."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -96.3402583333333,
+          41.2991027777778
+        ]
+      },
+      "properties": {
+        "id": 1,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Groundwater",
+        "observation_type": "Historical observation",
+        "observation_period": "2024-06-14 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point monitoring well (USGS 72019)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-411757096202501",
+        "station_name": "Council Bluffs, IA (GW level, calib electric tape)",
+        "country": "USA",
+        "parameter": "groundwater_depth_below_lsd",
+        "parameter_code": "72019",
+        "value": 6.37,
+        "unit": "ft",
+        "observed_at": "2024-06-14",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -96.3210638888889,
+          41.0559916666667
+        ]
+      },
+      "properties": {
+        "id": 2,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Groundwater",
+        "observation_type": "Historical observation",
+        "observation_period": "2026-10-19 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point monitoring well (USGS 72019)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-410322096191502",
+        "station_name": "Council Bluffs, IA (GW level, calib electric tape)",
+        "country": "USA",
+        "parameter": "groundwater_depth_below_lsd",
+        "parameter_code": "72019",
+        "value": 5.71,
+        "unit": "ft",
+        "observed_at": "2026-10-19",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -96.3161253935014,
+          41.0477762858119
+        ]
+      },
+      "properties": {
+        "id": 3,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Groundwater",
+        "observation_type": "Historical observation",
+        "observation_period": "2021-03-04 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point monitoring well (USGS 72019)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-410252096185701",
+        "station_name": "Council Bluffs, IA (GW level, calib electric tape)",
+        "country": "USA",
+        "parameter": "groundwater_depth_below_lsd",
+        "parameter_code": "72019",
+        "value": 2.34,
+        "unit": "ft",
+        "observed_at": "2021-03-04",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -96.3519610013035,
+          41.0994433540951
+        ]
+      },
+      "properties": {
+        "id": 4,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Groundwater",
+        "observation_type": "Historical observation",
+        "observation_period": "2022-12-05 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point monitoring well (USGS 72019)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-410558096210601",
+        "station_name": "Council Bluffs, IA (GW level, calib electric tape)",
+        "country": "USA",
+        "parameter": "groundwater_depth_below_lsd",
+        "parameter_code": "72019",
+        "value": 15.86,
+        "unit": "ft",
+        "observed_at": "2022-12-05",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.3720555555555,
+          41.3901111111111
+        ]
+      },
+      "properties": {
+        "id": 5,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2021-10-08 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-06807410",
+        "station_name": "Council Bluffs, IA (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 60.5,
+        "unit": "ft^3/s",
+        "observed_at": "2021-10-08",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.3720555555555,
+          41.3901111111111
+        ]
+      },
+      "properties": {
+        "id": 6,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2024-02-06 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-06807410",
+        "station_name": "Council Bluffs, IA (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 83.4,
+        "unit": "ft^3/s",
+        "observed_at": "2024-02-06",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -96.283889,
+          41.293333
+        ]
+      },
+      "properties": {
+        "id": 7,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2024-11-22 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-06800500",
+        "station_name": "Council Bluffs, IA (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 1120.0,
+        "unit": "ft^3/s",
+        "observed_at": "2024-11-22",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -96.324514,
+          41.062256
+        ]
+      },
+      "properties": {
+        "id": 8,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2026-08-31 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-06801000",
+        "station_name": "Council Bluffs, IA (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 4660.0,
+        "unit": "ft^3/s",
+        "observed_at": "2026-08-31",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -120.905620323184,
+          45.6220678034004
+        ]
+      },
+      "properties": {
+        "id": 9,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2026-09-17 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-14103000",
+        "station_name": "The Dalles, OR (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 4450.0,
+        "unit": "ft^3/s",
+        "observed_at": "2026-09-17",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -121.5488,
+          45.6545
+        ]
+      },
+      "properties": {
+        "id": 10,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2020-10-09 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-14120000",
+        "station_name": "The Dalles, OR (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 251.0,
+        "unit": "ft^3/s",
+        "observed_at": "2020-10-09",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -121.377295128456,
+          45.6490080154424
+        ]
+      },
+      "properties": {
+        "id": 11,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2026-01-05 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-14113200",
+        "station_name": "The Dalles, OR (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 20.4,
+        "unit": "ft^3/s",
+        "observed_at": "2026-01-05",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -121.5488,
+          45.6545
+        ]
+      },
+      "properties": {
+        "id": 12,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2020-03-05 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-14120000",
+        "station_name": "The Dalles, OR (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 763.0,
+        "unit": "ft^3/s",
+        "observed_at": "2020-03-05",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -84.5250666666667,
+          33.9368666666667
+        ]
+      },
+      "properties": {
+        "id": 13,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Groundwater",
+        "observation_type": "Historical observation",
+        "observation_period": "2022-03-25 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point monitoring well (USGS 72019)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-335612084312901",
+        "station_name": "Douglas County, GA (GW level, calib electric tape)",
+        "country": "USA",
+        "parameter": "groundwater_depth_below_lsd",
+        "parameter_code": "72019",
+        "value": 5.14,
+        "unit": "ft",
+        "observed_at": "2022-03-25",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -84.5250666666667,
+          33.9368666666667
+        ]
+      },
+      "properties": {
+        "id": 14,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Groundwater",
+        "observation_type": "Historical observation",
+        "observation_period": "2022-04-28 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point monitoring well (USGS 72019)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-335612084312901",
+        "station_name": "Douglas County, GA (GW level, calib electric tape)",
+        "country": "USA",
+        "parameter": "groundwater_depth_below_lsd",
+        "parameter_code": "72019",
+        "value": 5.15,
+        "unit": "ft",
+        "observed_at": "2022-04-28",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -84.2776913405417,
+          33.921526564524065
+        ]
+      },
+      "properties": {
+        "id": 15,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Groundwater",
+        "observation_type": "Historical observation",
+        "observation_period": "2024-09-04 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point monitoring well (USGS 72019)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-335517084164001",
+        "station_name": "Douglas County, GA (GW level, calib steel tape)",
+        "country": "USA",
+        "parameter": "groundwater_depth_below_lsd",
+        "parameter_code": "72019",
+        "value": 8.51,
+        "unit": "ft",
+        "observed_at": "2024-09-04",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -84.52505,
+          33.9368472222222
+        ]
+      },
+      "properties": {
+        "id": 16,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Groundwater",
+        "observation_type": "Historical observation",
+        "observation_period": "2023-02-13 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point monitoring well (USGS 72019)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-335612084312902",
+        "station_name": "Douglas County, GA (GW level, calib electric tape)",
+        "country": "USA",
+        "parameter": "groundwater_depth_below_lsd",
+        "parameter_code": "72019",
+        "value": 21.31,
+        "unit": "ft",
+        "observed_at": "2023-02-13",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -84.3533333333333,
+          34.0175
+        ]
+      },
+      "properties": {
+        "id": 17,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2020-08-02 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-02335757",
+        "station_name": "Douglas County, GA (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 42.6,
+        "unit": "ft^3/s",
+        "observed_at": "2020-08-02",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -84.4045,
+          33.6054722222222
+        ]
+      },
+      "properties": {
+        "id": 18,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2024-11-09 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-02344143",
+        "station_name": "Douglas County, GA (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 3.86,
+        "unit": "ft^3/s",
+        "observed_at": "2024-11-09",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -84.224,
+          33.6657777777778
+        ]
+      },
+      "properties": {
+        "id": 19,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2020-06-08 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-02203900",
+        "station_name": "Douglas County, GA (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 57.3,
+        "unit": "ft^3/s",
+        "observed_at": "2020-06-08",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -84.34525,
+          33.89775
+        ]
+      },
+      "properties": {
+        "id": 20,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2024-07-20 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-02336340",
+        "station_name": "Douglas County, GA (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 89.9,
+        "unit": "ft^3/s",
+        "observed_at": "2024-07-20",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -94.96416666666667,
+          36.315
+        ]
+      },
+      "properties": {
+        "id": 21,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Groundwater",
+        "observation_type": "Historical observation",
+        "observation_period": "2024-08-07 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point monitoring well (USGS 72019)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-361854094575101",
+        "station_name": "Pryor, OK (GW level, calib electric tape)",
+        "country": "USA",
+        "parameter": "groundwater_depth_below_lsd",
+        "parameter_code": "72019",
+        "value": 18.6,
+        "unit": "ft",
+        "observed_at": "2024-08-07",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.44065,
+          35.93388611111111
+        ]
+      },
+      "properties": {
+        "id": 22,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Groundwater",
+        "observation_type": "Historical observation",
+        "observation_period": "2025-02-14 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point monitoring well (USGS 72019)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-355602095262601",
+        "station_name": "Pryor, OK (GW level, electric tape)",
+        "country": "USA",
+        "parameter": "groundwater_depth_below_lsd",
+        "parameter_code": "72019",
+        "value": 19.8,
+        "unit": "ft",
+        "observed_at": "2025-02-14",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -94.96416666666667,
+          36.315
+        ]
+      },
+      "properties": {
+        "id": 23,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Groundwater",
+        "observation_type": "Historical observation",
+        "observation_period": "2024-12-09 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point monitoring well (USGS 72019)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-361854094575101",
+        "station_name": "Pryor, OK (GW level, calib electric tape)",
+        "country": "USA",
+        "parameter": "groundwater_depth_below_lsd",
+        "parameter_code": "72019",
+        "value": 18.26,
+        "unit": "ft",
+        "observed_at": "2024-12-09",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.0969777777778,
+          36.5415416666667
+        ]
+      },
+      "properties": {
+        "id": 24,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Groundwater",
+        "observation_type": "Historical observation",
+        "observation_period": "2020-11-10 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point monitoring well (USGS 72019)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-363230095054901",
+        "station_name": "Pryor, OK (GW level, calib electric tape)",
+        "country": "USA",
+        "parameter": "groundwater_depth_below_lsd",
+        "parameter_code": "72019",
+        "value": 58.62,
+        "unit": "ft",
+        "observed_at": "2020-11-10",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.1827409740851,
+          36.2295379057443
+        ]
+      },
+      "properties": {
+        "id": 25,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2025-07-16 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-07191500",
+        "station_name": "Pryor, OK (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 14900.0,
+        "unit": "ft^3/s",
+        "observed_at": "2025-07-16",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -94.9217027777778,
+          35.9255472222222
+        ]
+      },
+      "properties": {
+        "id": 26,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2024-06-10 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-07196500",
+        "station_name": "Pryor, OK (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 772.0,
+        "unit": "ft^3/s",
+        "observed_at": "2024-06-10",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.6997222222222,
+          36.3075
+        ]
+      },
+      "properties": {
+        "id": 27,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2026-04-16 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-07176000",
+        "station_name": "Pryor, OK (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 9780.0,
+        "unit": "ft^3/s",
+        "observed_at": "2026-04-16",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.1827409740851,
+          36.2295379057443
+        ]
+      },
+      "properties": {
+        "id": 28,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2020-02-13 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-07191500",
+        "station_name": "Pryor, OK (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 15300.0,
+        "unit": "ft^3/s",
+        "observed_at": "2020-02-13",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -111.999555555556,
+          33.51475
+        ]
+      },
+      "properties": {
+        "id": 29,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Groundwater",
+        "observation_type": "Historical observation",
+        "observation_period": "2024-08-08 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point monitoring well (USGS 72019)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "AZ014-333052111595501",
+        "station_name": "Mesa, AZ (GW level, calib electric tape)",
+        "country": "USA",
+        "parameter": "groundwater_depth_below_lsd",
+        "parameter_code": "72019",
+        "value": 129.83,
+        "unit": "ft",
+        "observed_at": "2024-08-08",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -111.959611111111,
+          33.4968888888889
+        ]
+      },
+      "properties": {
+        "id": 30,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Groundwater",
+        "observation_type": "Historical observation",
+        "observation_period": "2024-07-02 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point monitoring well (USGS 72019)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-332948111573201",
+        "station_name": "Mesa, AZ (GW level, calib electric tape)",
+        "country": "USA",
+        "parameter": "groundwater_depth_below_lsd",
+        "parameter_code": "72019",
+        "value": 90.01,
+        "unit": "ft",
+        "observed_at": "2024-07-02",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -111.959611111111,
+          33.4968888888889
+        ]
+      },
+      "properties": {
+        "id": 31,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Groundwater",
+        "observation_type": "Historical observation",
+        "observation_period": "2023-10-06 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point monitoring well (USGS 72019)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-332948111573201",
+        "station_name": "Mesa, AZ (GW level, calib electric tape)",
+        "country": "USA",
+        "parameter": "groundwater_depth_below_lsd",
+        "parameter_code": "72019",
+        "value": 89.01,
+        "unit": "ft",
+        "observed_at": "2023-10-06",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -111.959611111111,
+          33.4968888888889
+        ]
+      },
+      "properties": {
+        "id": 32,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Groundwater",
+        "observation_type": "Historical observation",
+        "observation_period": "2020-08-07 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point monitoring well (USGS 72019)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-332948111573201",
+        "station_name": "Mesa, AZ (GW level, calib electric tape)",
+        "country": "USA",
+        "parameter": "groundwater_depth_below_lsd",
+        "parameter_code": "72019",
+        "value": 84.72,
+        "unit": "ft",
+        "observed_at": "2020-08-07",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -111.54182104699512,
+          33.694226871414244
+        ]
+      },
+      "properties": {
+        "id": 33,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2023-06-27 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-09510200",
+        "station_name": "Mesa, AZ (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 0.0,
+        "unit": "ft^3/s",
+        "observed_at": "2023-06-27",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -111.669304346153,
+          33.5586556998394
+        ]
+      },
+      "properties": {
+        "id": 34,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2023-02-12 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-09511300",
+        "station_name": "Mesa, AZ (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 348.0,
+        "unit": "ft^3/s",
+        "observed_at": "2023-02-12",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -111.669304346153,
+          33.5586556998394
+        ]
+      },
+      "properties": {
+        "id": 35,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2023-12-25 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-09511300",
+        "station_name": "Mesa, AZ (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 266.0,
+        "unit": "ft^3/s",
+        "observed_at": "2023-12-25",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -111.669304346153,
+          33.5586556998394
+        ]
+      },
+      "properties": {
+        "id": 36,
+        "source_system": "USGS Water Data OGC API v1",
+        "category": "Surface Water",
+        "observation_type": "Historical observation",
+        "observation_period": "2022-09-25 (USGS field/daily record)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point streamgage (USGS 00060)",
+        "measurement_basis": "Physical monitoring station",
+        "station_id": "USGS-09511300",
+        "station_name": "Mesa, AZ (stream_discharge)",
+        "country": "USA",
+        "parameter": "stream_discharge",
+        "parameter_code": "00060",
+        "value": 106.0,
+        "unit": "ft^3/s",
+        "observed_at": "2022-09-25",
+        "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.75065,
+          1.36491
+        ]
+      },
+      "properties": {
+        "id": 37,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Rainfall",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:55:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S218",
+        "station_name": "Bukit Batok Street 34",
+        "country": "Singapore",
+        "parameter": "rainfall_5min",
+        "parameter_code": "rainfall",
+        "value": 0.0,
+        "unit": "mm",
+        "observed_at": "2026-12-16T10:55:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/rainfall"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.87639,
+          1.37998
+        ]
+      },
+      "properties": {
+        "id": 38,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Rainfall",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:55:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S219",
+        "station_name": "Yio Chu Kang Road",
+        "country": "Singapore",
+        "parameter": "rainfall_5min",
+        "parameter_code": "rainfall",
+        "value": 0.0,
+        "unit": "mm",
+        "observed_at": "2026-12-16T10:55:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/rainfall"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.85335,
+          1.36019
+        ]
+      },
+      "properties": {
+        "id": 39,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Rainfall",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:55:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S216",
+        "station_name": "Ang Mo Kio Avenue 10",
+        "country": "Singapore",
+        "parameter": "rainfall_5min",
+        "parameter_code": "rainfall",
+        "value": 0.0,
+        "unit": "mm",
+        "observed_at": "2026-12-16T10:55:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/rainfall"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.855,
+          1.35028
+        ]
+      },
+      "properties": {
+        "id": 40,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Rainfall",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:55:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S217",
+        "station_name": "Bishan Street 13",
+        "country": "Singapore",
+        "parameter": "rainfall_5min",
+        "parameter_code": "rainfall",
+        "value": 0.0,
+        "unit": "mm",
+        "observed_at": "2026-12-16T10:55:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/rainfall"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.88289,
+          1.29911
+        ]
+      },
+      "properties": {
+        "id": 41,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Rainfall",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:55:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S214",
+        "station_name": "Tanjong Rhu",
+        "country": "Singapore",
+        "parameter": "rainfall_5min",
+        "parameter_code": "rainfall",
+        "value": 0.0,
+        "unit": "mm",
+        "observed_at": "2026-12-16T10:55:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/rainfall"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.88194,
+          1.31944
+        ]
+      },
+      "properties": {
+        "id": 42,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Rainfall",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:55:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S215",
+        "station_name": "Geylang East Central",
+        "country": "Singapore",
+        "parameter": "rainfall_5min",
+        "parameter_code": "rainfall",
+        "value": 0.0,
+        "unit": "mm",
+        "observed_at": "2026-12-16T10:55:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/rainfall"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.8097,
+          1.32427
+        ]
+      },
+      "properties": {
+        "id": 43,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Rainfall",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:55:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S213",
+        "station_name": "Coronation Walk",
+        "country": "Singapore",
+        "parameter": "rainfall_5min",
+        "parameter_code": "rainfall",
+        "value": 0.0,
+        "unit": "mm",
+        "observed_at": "2026-12-16T10:55:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/rainfall"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.8201,
+          1.4247
+        ]
+      },
+      "properties": {
+        "id": 44,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Rainfall",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:55:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S80",
+        "station_name": "Sembawang Meteorological Station",
+        "country": "Singapore",
+        "parameter": "rainfall_5min",
+        "parameter_code": "rainfall",
+        "value": 0.0,
+        "unit": "mm",
+        "observed_at": "2026-12-16T10:55:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/rainfall"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.9095,
+          1.4028
+        ]
+      },
+      "properties": {
+        "id": 45,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Rainfall",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:55:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S81",
+        "station_name": "Punggol Central",
+        "country": "Singapore",
+        "parameter": "rainfall_5min",
+        "parameter_code": "rainfall",
+        "value": 0.0,
+        "unit": "mm",
+        "observed_at": "2026-12-16T10:55:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/rainfall"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.7832,
+          1.4067
+        ]
+      },
+      "properties": {
+        "id": 46,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Rainfall",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:55:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S40",
+        "station_name": "Mandai Lake Road",
+        "country": "Singapore",
+        "parameter": "rainfall_5min",
+        "parameter_code": "rainfall",
+        "value": 0.0,
+        "unit": "mm",
+        "observed_at": "2026-12-16T10:55:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/rainfall"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.9441,
+          1.3443
+        ]
+      },
+      "properties": {
+        "id": 47,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Rainfall",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:55:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S84",
+        "station_name": "Tampines Avenue 5",
+        "country": "Singapore",
+        "parameter": "rainfall_5min",
+        "parameter_code": "rainfall",
+        "value": 0.0,
+        "unit": "mm",
+        "observed_at": "2026-12-16T10:55:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/rainfall"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.71828,
+          1.33701
+        ]
+      },
+      "properties": {
+        "id": 48,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Rainfall",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:55:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S180",
+        "station_name": "Taman Jurong Greens",
+        "country": "Singapore",
+        "parameter": "rainfall_5min",
+        "parameter_code": "rainfall",
+        "value": 0.0,
+        "unit": "mm",
+        "observed_at": "2026-12-16T10:55:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/rainfall"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.85,
+          1.3793
+        ]
+      },
+      "properties": {
+        "id": 49,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Temperature",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S109",
+        "station_name": "Ang Mo Kio Avenue 5",
+        "country": "Singapore",
+        "parameter": "air_temperature",
+        "parameter_code": "air-temperature",
+        "value": 27.9,
+        "unit": "deg C",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/air-temperature"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.9673,
+          1.4168
+        ]
+      },
+      "properties": {
+        "id": 50,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Temperature",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S106",
+        "station_name": "Jalan Noordin (Pulau Ubin)",
+        "country": "Singapore",
+        "parameter": "air_temperature",
+        "parameter_code": "air-temperature",
+        "value": 28.5,
+        "unit": "deg C",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/air-temperature"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.6741,
+          1.2542
+        ]
+      },
+      "properties": {
+        "id": 51,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Temperature",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S117",
+        "station_name": "Banyan Road (Jurong Island)",
+        "country": "Singapore",
+        "parameter": "air_temperature",
+        "parameter_code": "air-temperature",
+        "value": 28.1,
+        "unit": "deg C",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/air-temperature"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.95438,
+          1.31183
+        ]
+      },
+      "properties": {
+        "id": 52,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Temperature",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S910",
+        "station_name": "S910",
+        "country": "Singapore",
+        "parameter": "air_temperature",
+        "parameter_code": "air-temperature",
+        "value": 28.5,
+        "unit": "deg C",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/air-temperature"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.7854,
+          1.4439
+        ]
+      },
+      "properties": {
+        "id": 53,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Temperature",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S104",
+        "station_name": "Woodlands Avenue 9",
+        "country": "Singapore",
+        "parameter": "air_temperature",
+        "parameter_code": "air-temperature",
+        "value": 27.8,
+        "unit": "deg C",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/air-temperature"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.6184,
+          1.2938
+        ]
+      },
+      "properties": {
+        "id": 54,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Temperature",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S115",
+        "station_name": "Tuas South Avenue 3",
+        "country": "Singapore",
+        "parameter": "air_temperature",
+        "parameter_code": "air-temperature",
+        "value": 28.2,
+        "unit": "deg C",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/air-temperature"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.7545,
+          1.2824
+        ]
+      },
+      "properties": {
+        "id": 55,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Temperature",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S116",
+        "station_name": "Pasir Panjang Terminal",
+        "country": "Singapore",
+        "parameter": "air_temperature",
+        "parameter_code": "air-temperature",
+        "value": 28.0,
+        "unit": "deg C",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/air-temperature"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.7657,
+          1.1902
+        ]
+      },
+      "properties": {
+        "id": 56,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Temperature",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S102",
+        "station_name": "Semakau Island",
+        "country": "Singapore",
+        "parameter": "air_temperature",
+        "parameter_code": "air-temperature",
+        "value": 28.5,
+        "unit": "deg C",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/air-temperature"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.8201,
+          1.4247
+        ]
+      },
+      "properties": {
+        "id": 57,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Temperature",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S80",
+        "station_name": "Sembawang Meteorological Station",
+        "country": "Singapore",
+        "parameter": "air_temperature",
+        "parameter_code": "air-temperature",
+        "value": 28.2,
+        "unit": "deg C",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/air-temperature"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.8275,
+          1.2504
+        ]
+      },
+      "properties": {
+        "id": 58,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Temperature",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S60",
+        "station_name": "Artillery Avenue (Sentosa)",
+        "country": "Singapore",
+        "parameter": "air_temperature",
+        "parameter_code": "air-temperature",
+        "value": 28.3,
+        "unit": "deg C",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/air-temperature"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.7762,
+          1.3318
+        ]
+      },
+      "properties": {
+        "id": 59,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Temperature",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S50",
+        "station_name": "Clementi Road",
+        "country": "Singapore",
+        "parameter": "air_temperature",
+        "parameter_code": "air-temperature",
+        "value": 27.8,
+        "unit": "deg C",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/air-temperature"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.6817,
+          1.3458
+        ]
+      },
+      "properties": {
+        "id": 60,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Temperature",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S44",
+        "station_name": "Nanyang Avenue",
+        "country": "Singapore",
+        "parameter": "air_temperature",
+        "parameter_code": "air-temperature",
+        "value": 28.2,
+        "unit": "deg C",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/air-temperature"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.85,
+          1.3793
+        ]
+      },
+      "properties": {
+        "id": 61,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Humidity",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S109",
+        "station_name": "Ang Mo Kio Avenue 5",
+        "country": "Singapore",
+        "parameter": "relative_humidity",
+        "parameter_code": "relative-humidity",
+        "value": 88.4,
+        "unit": "percentage",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/relative-humidity"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.9673,
+          1.4168
+        ]
+      },
+      "properties": {
+        "id": 62,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Humidity",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S106",
+        "station_name": "Jalan Noordin (Pulau Ubin)",
+        "country": "Singapore",
+        "parameter": "relative_humidity",
+        "parameter_code": "relative-humidity",
+        "value": 89.7,
+        "unit": "percentage",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/relative-humidity"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.6741,
+          1.2542
+        ]
+      },
+      "properties": {
+        "id": 63,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Humidity",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S117",
+        "station_name": "Banyan Road (Jurong Island)",
+        "country": "Singapore",
+        "parameter": "relative_humidity",
+        "parameter_code": "relative-humidity",
+        "value": 91.7,
+        "unit": "percentage",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/relative-humidity"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.95438,
+          1.31183
+        ]
+      },
+      "properties": {
+        "id": 64,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Humidity",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S910",
+        "station_name": "S910",
+        "country": "Singapore",
+        "parameter": "relative_humidity",
+        "parameter_code": "relative-humidity",
+        "value": 88.7,
+        "unit": "percentage",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/relative-humidity"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.7854,
+          1.4439
+        ]
+      },
+      "properties": {
+        "id": 65,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Humidity",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S104",
+        "station_name": "Woodlands Avenue 9",
+        "country": "Singapore",
+        "parameter": "relative_humidity",
+        "parameter_code": "relative-humidity",
+        "value": 86.1,
+        "unit": "percentage",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/relative-humidity"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.6184,
+          1.2938
+        ]
+      },
+      "properties": {
+        "id": 66,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Humidity",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S115",
+        "station_name": "Tuas South Avenue 3",
+        "country": "Singapore",
+        "parameter": "relative_humidity",
+        "parameter_code": "relative-humidity",
+        "value": 89.7,
+        "unit": "percentage",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/relative-humidity"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.7545,
+          1.2824
+        ]
+      },
+      "properties": {
+        "id": 67,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Humidity",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S116",
+        "station_name": "Pasir Panjang Terminal",
+        "country": "Singapore",
+        "parameter": "relative_humidity",
+        "parameter_code": "relative-humidity",
+        "value": 88.0,
+        "unit": "percentage",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/relative-humidity"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.7657,
+          1.1902
+        ]
+      },
+      "properties": {
+        "id": 68,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Humidity",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S102",
+        "station_name": "Semakau Island",
+        "country": "Singapore",
+        "parameter": "relative_humidity",
+        "parameter_code": "relative-humidity",
+        "value": 86.7,
+        "unit": "percentage",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/relative-humidity"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.8201,
+          1.4247
+        ]
+      },
+      "properties": {
+        "id": 69,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Humidity",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S80",
+        "station_name": "Sembawang Meteorological Station",
+        "country": "Singapore",
+        "parameter": "relative_humidity",
+        "parameter_code": "relative-humidity",
+        "value": 90.0,
+        "unit": "percentage",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/relative-humidity"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.8275,
+          1.2504
+        ]
+      },
+      "properties": {
+        "id": 70,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Humidity",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S60",
+        "station_name": "Artillery Avenue (Sentosa)",
+        "country": "Singapore",
+        "parameter": "relative_humidity",
+        "parameter_code": "relative-humidity",
+        "value": 86.0,
+        "unit": "percentage",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/relative-humidity"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.7762,
+          1.3318
+        ]
+      },
+      "properties": {
+        "id": 71,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Humidity",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S50",
+        "station_name": "Clementi Road",
+        "country": "Singapore",
+        "parameter": "relative_humidity",
+        "parameter_code": "relative-humidity",
+        "value": 89.3,
+        "unit": "percentage",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/relative-humidity"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.6817,
+          1.3458
+        ]
+      },
+      "properties": {
+        "id": 72,
+        "source_system": "Singapore NEA Real-Time API v2",
+        "category": "Humidity",
+        "observation_type": "Real-time observation",
+        "observation_period": "2026-12-16T10:58:00+08:00 (short-interval real-time)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "Point physical weather station",
+        "measurement_basis": "Physical weather station",
+        "station_id": "S44",
+        "station_name": "Nanyang Avenue",
+        "country": "Singapore",
+        "parameter": "relative_humidity",
+        "parameter_code": "relative-humidity",
+        "value": 83.2,
+        "unit": "percentage",
+        "observed_at": "2026-12-16T10:58:00+08:00",
+        "source_url": "https://api-open.data.gov.sg/v2/real-time/api/relative-humidity"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.0169,
+          19.1136
+        ]
+      },
+      "properties": {
+        "id": 73,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Rainfall",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-IN-MH-01",
+        "station_name": "Navi Mumbai, India (NASA POWER Grid Cell)",
+        "country": "India",
+        "parameter": "annual_mean_rainfall_climatology",
+        "parameter_code": "PRECTOTCORR",
+        "value": 6.87,
+        "unit": "mm/day",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.0169,
+          19.1136
+        ]
+      },
+      "properties": {
+        "id": 74,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Temperature",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-IN-MH-01",
+        "station_name": "Navi Mumbai, India (NASA POWER Grid Cell)",
+        "country": "India",
+        "parameter": "annual_mean_temperature_climatology",
+        "parameter_code": "T2M",
+        "value": 26.77,
+        "unit": "deg C",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.0169,
+          19.1136
+        ]
+      },
+      "properties": {
+        "id": 75,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Humidity",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-IN-MH-01",
+        "station_name": "Navi Mumbai, India (NASA POWER Grid Cell)",
+        "country": "India",
+        "parameter": "annual_mean_humidity_climatology",
+        "parameter_code": "RH2M",
+        "value": 67.39,
+        "unit": "%",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.1175,
+          18.9894
+        ]
+      },
+      "properties": {
+        "id": 76,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Rainfall",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-IN-MH-02",
+        "station_name": "Panvel, India (NASA POWER Grid Cell)",
+        "country": "India",
+        "parameter": "annual_mean_rainfall_climatology",
+        "parameter_code": "PRECTOTCORR",
+        "value": 6.87,
+        "unit": "mm/day",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.1175,
+          18.9894
+        ]
+      },
+      "properties": {
+        "id": 77,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Temperature",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-IN-MH-02",
+        "station_name": "Panvel, India (NASA POWER Grid Cell)",
+        "country": "India",
+        "parameter": "annual_mean_temperature_climatology",
+        "parameter_code": "T2M",
+        "value": 26.77,
+        "unit": "deg C",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.1175,
+          18.9894
+        ]
+      },
+      "properties": {
+        "id": 78,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Humidity",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-IN-MH-02",
+        "station_name": "Panvel, India (NASA POWER Grid Cell)",
+        "country": "India",
+        "parameter": "annual_mean_humidity_climatology",
+        "parameter_code": "RH2M",
+        "value": 67.39,
+        "unit": "%",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.3489,
+          17.4401
+        ]
+      },
+      "properties": {
+        "id": 79,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Rainfall",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-IN-TG-01",
+        "station_name": "Hyderabad, India (NASA POWER Grid Cell)",
+        "country": "India",
+        "parameter": "annual_mean_rainfall_climatology",
+        "parameter_code": "PRECTOTCORR",
+        "value": 2.23,
+        "unit": "mm/day",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.3489,
+          17.4401
+        ]
+      },
+      "properties": {
+        "id": 80,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Temperature",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-IN-TG-01",
+        "station_name": "Hyderabad, India (NASA POWER Grid Cell)",
+        "country": "India",
+        "parameter": "annual_mean_temperature_climatology",
+        "parameter_code": "T2M",
+        "value": 25.89,
+        "unit": "deg C",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.3489,
+          17.4401
+        ]
+      },
+      "properties": {
+        "id": 81,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Humidity",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-IN-TG-01",
+        "station_name": "Hyderabad, India (NASA POWER Grid Cell)",
+        "country": "India",
+        "parameter": "annual_mean_humidity_climatology",
+        "parameter_code": "RH2M",
+        "value": 58.79,
+        "unit": "%",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.7026,
+          1.3521
+        ]
+      },
+      "properties": {
+        "id": 82,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Rainfall",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-SG-01",
+        "station_name": "Jurong West, Singapore (NASA POWER Grid Cell)",
+        "country": "Singapore",
+        "parameter": "annual_mean_rainfall_climatology",
+        "parameter_code": "PRECTOTCORR",
+        "value": 6.48,
+        "unit": "mm/day",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.7026,
+          1.3521
+        ]
+      },
+      "properties": {
+        "id": 83,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Temperature",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-SG-01",
+        "station_name": "Jurong West, Singapore (NASA POWER Grid Cell)",
+        "country": "Singapore",
+        "parameter": "annual_mean_temperature_climatology",
+        "parameter_code": "T2M",
+        "value": 27.05,
+        "unit": "deg C",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.7026,
+          1.3521
+        ]
+      },
+      "properties": {
+        "id": 84,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Humidity",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-SG-01",
+        "station_name": "Jurong West, Singapore (NASA POWER Grid Cell)",
+        "country": "Singapore",
+        "parameter": "annual_mean_humidity_climatology",
+        "parameter_code": "RH2M",
+        "value": 84.6,
+        "unit": "%",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -111.6152,
+          33.3324
+        ]
+      },
+      "properties": {
+        "id": 85,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Rainfall",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-US-AZ-01",
+        "station_name": "Mesa, USA (NASA POWER Grid Cell)",
+        "country": "USA",
+        "parameter": "annual_mean_rainfall_climatology",
+        "parameter_code": "PRECTOTCORR",
+        "value": 0.7,
+        "unit": "mm/day",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -111.6152,
+          33.3324
+        ]
+      },
+      "properties": {
+        "id": 86,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Temperature",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-US-AZ-01",
+        "station_name": "Mesa, USA (NASA POWER Grid Cell)",
+        "country": "USA",
+        "parameter": "annual_mean_temperature_climatology",
+        "parameter_code": "T2M",
+        "value": 22.35,
+        "unit": "deg C",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -111.6152,
+          33.3324
+        ]
+      },
+      "properties": {
+        "id": 87,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Humidity",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-US-AZ-01",
+        "station_name": "Mesa, USA (NASA POWER Grid Cell)",
+        "country": "USA",
+        "parameter": "annual_mean_humidity_climatology",
+        "parameter_code": "RH2M",
+        "value": 33.09,
+        "unit": "%",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -84.6213,
+          33.749
+        ]
+      },
+      "properties": {
+        "id": 88,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Rainfall",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-US-GA-01",
+        "station_name": "Lithia Springs, USA (NASA POWER Grid Cell)",
+        "country": "USA",
+        "parameter": "annual_mean_rainfall_climatology",
+        "parameter_code": "PRECTOTCORR",
+        "value": 3.45,
+        "unit": "mm/day",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -84.6213,
+          33.749
+        ]
+      },
+      "properties": {
+        "id": 89,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Temperature",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-US-GA-01",
+        "station_name": "Lithia Springs, USA (NASA POWER Grid Cell)",
+        "country": "USA",
+        "parameter": "annual_mean_temperature_climatology",
+        "parameter_code": "T2M",
+        "value": 16.66,
+        "unit": "deg C",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -84.6213,
+          33.749
+        ]
+      },
+      "properties": {
+        "id": 90,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Humidity",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-US-GA-01",
+        "station_name": "Lithia Springs, USA (NASA POWER Grid Cell)",
+        "country": "USA",
+        "parameter": "annual_mean_humidity_climatology",
+        "parameter_code": "RH2M",
+        "value": 75.85,
+        "unit": "%",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.8548,
+          41.2191
+        ]
+      },
+      "properties": {
+        "id": 91,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Rainfall",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-US-IA-01C",
+        "station_name": "Council Bluffs, USA (NASA POWER Grid Cell)",
+        "country": "USA",
+        "parameter": "annual_mean_rainfall_climatology",
+        "parameter_code": "PRECTOTCORR",
+        "value": 2.28,
+        "unit": "mm/day",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.8548,
+          41.2191
+        ]
+      },
+      "properties": {
+        "id": 92,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Temperature",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-US-IA-01C",
+        "station_name": "Council Bluffs, USA (NASA POWER Grid Cell)",
+        "country": "USA",
+        "parameter": "annual_mean_temperature_climatology",
+        "parameter_code": "T2M",
+        "value": 10.82,
+        "unit": "deg C",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.8548,
+          41.2191
+        ]
+      },
+      "properties": {
+        "id": 93,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Humidity",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-US-IA-01C",
+        "station_name": "Council Bluffs, USA (NASA POWER Grid Cell)",
+        "country": "USA",
+        "parameter": "annual_mean_humidity_climatology",
+        "parameter_code": "RH2M",
+        "value": 72.7,
+        "unit": "%",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.3292,
+          36.2409
+        ]
+      },
+      "properties": {
+        "id": 94,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Rainfall",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-US-OK-01",
+        "station_name": "Pryor, USA (NASA POWER Grid Cell)",
+        "country": "USA",
+        "parameter": "annual_mean_rainfall_climatology",
+        "parameter_code": "PRECTOTCORR",
+        "value": 3.05,
+        "unit": "mm/day",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.3292,
+          36.2409
+        ]
+      },
+      "properties": {
+        "id": 95,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Temperature",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-US-OK-01",
+        "station_name": "Pryor, USA (NASA POWER Grid Cell)",
+        "country": "USA",
+        "parameter": "annual_mean_temperature_climatology",
+        "parameter_code": "T2M",
+        "value": 15.6,
+        "unit": "deg C",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.3292,
+          36.2409
+        ]
+      },
+      "properties": {
+        "id": 96,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Humidity",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-US-OK-01",
+        "station_name": "Pryor, USA (NASA POWER Grid Cell)",
+        "country": "USA",
+        "parameter": "annual_mean_humidity_climatology",
+        "parameter_code": "RH2M",
+        "value": 73.4,
+        "unit": "%",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -121.2016,
+          45.6316
+        ]
+      },
+      "properties": {
+        "id": 97,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Rainfall",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-US-OR-01D",
+        "station_name": "The Dalles, USA (NASA POWER Grid Cell)",
+        "country": "USA",
+        "parameter": "annual_mean_rainfall_climatology",
+        "parameter_code": "PRECTOTCORR",
+        "value": 2.6,
+        "unit": "mm/day",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -121.2016,
+          45.6316
+        ]
+      },
+      "properties": {
+        "id": 98,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Temperature",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-US-OR-01D",
+        "station_name": "The Dalles, USA (NASA POWER Grid Cell)",
+        "country": "USA",
+        "parameter": "annual_mean_temperature_climatology",
+        "parameter_code": "T2M",
+        "value": 8.42,
+        "unit": "deg C",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -121.2016,
+          45.6316
+        ]
+      },
+      "properties": {
+        "id": 99,
+        "source_system": "NASA POWER Climatology API (v2)",
+        "category": "Humidity",
+        "observation_type": "Long-term climatology",
+        "observation_period": "2001\u20132020 (20-year annual mean)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "0.5 deg x 0.625 deg grid (~55 km cell; NOT on-site)",
+        "measurement_basis": "Gridded satellite/reanalysis estimate",
+        "station_id": "NASA-POWER-US-OR-01D",
+        "station_name": "The Dalles, USA (NASA POWER Grid Cell)",
+        "country": "USA",
+        "parameter": "annual_mean_humidity_climatology",
+        "parameter_code": "RH2M",
+        "value": 78.45,
+        "unit": "%",
+        "observed_at": "Climatology-2001-2020",
+        "source_url": "https://power.larc.nasa.gov/api/temporal/climatology/point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.7026,
+          1.3521
+        ]
+      },
+      "properties": {
+        "id": 205,
+        "source_system": "WRI Aqueduct 4.0 (Baseline Annual)",
+        "category": "Water Stress",
+        "observation_type": "Modelled environmental indicator",
+        "observation_period": "1979\u20132019 (PCR-GLOBWB 2 baseline; July 2023 release)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "HydroBASINS Level 6 sub-basin polygon",
+        "measurement_basis": "Basin-level hydrological model",
+        "station_id": "PFAF-444055",
+        "station_name": "HydroBASINS L6 444055 (West \u2014 Low (<10%))",
+        "country": "Singapore",
+        "parameter": "baseline_water_stress_score",
+        "parameter_code": "bws_score",
+        "value": 0.0,
+        "unit": "0-5 risk score",
+        "observed_at": "1979-2019",
+        "source_url": "https://files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.3489,
+          17.4401
+        ]
+      },
+      "properties": {
+        "id": 206,
+        "source_system": "WRI Aqueduct 4.0 (Baseline Annual)",
+        "category": "Water Stress",
+        "observation_type": "Modelled environmental indicator",
+        "observation_period": "1979\u20132019 (PCR-GLOBWB 2 baseline; July 2023 release)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "HydroBASINS Level 6 sub-basin polygon",
+        "measurement_basis": "Basin-level hydrological model",
+        "station_id": "PFAF-453620",
+        "station_name": "HydroBASINS L6 453620 (Telangana \u2014 Extremely High (>80%))",
+        "country": "India",
+        "parameter": "baseline_water_stress_score",
+        "parameter_code": "bws_score",
+        "value": 5.0,
+        "unit": "0-5 risk score",
+        "observed_at": "1979-2019",
+        "source_url": "https://files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.0169,
+          19.1136
+        ]
+      },
+      "properties": {
+        "id": 207,
+        "source_system": "WRI Aqueduct 4.0 (Baseline Annual)",
+        "category": "Water Stress",
+        "observation_type": "Modelled environmental indicator",
+        "observation_period": "1979\u20132019 (PCR-GLOBWB 2 baseline; July 2023 release)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "HydroBASINS Level 6 sub-basin polygon",
+        "measurement_basis": "Basin-level hydrological model",
+        "station_id": "PFAF-454035",
+        "station_name": "HydroBASINS L6 454035 (Maharashtra \u2014 Low - Medium (10-20%))",
+        "country": "India",
+        "parameter": "baseline_water_stress_score",
+        "parameter_code": "bws_score",
+        "value": 1.372,
+        "unit": "0-5 risk score",
+        "observed_at": "1979-2019",
+        "source_url": "https://files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -84.6213,
+          33.749
+        ]
+      },
+      "properties": {
+        "id": 208,
+        "source_system": "WRI Aqueduct 4.0 (Baseline Annual)",
+        "category": "Water Stress",
+        "observation_type": "Modelled environmental indicator",
+        "observation_period": "1979\u20132019 (PCR-GLOBWB 2 baseline; July 2023 release)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "HydroBASINS Level 6 sub-basin polygon",
+        "measurement_basis": "Basin-level hydrological model",
+        "station_id": "PFAF-732609",
+        "station_name": "HydroBASINS L6 732609 (Georgia \u2014 Medium - High (20-40%))",
+        "country": "USA",
+        "parameter": "baseline_water_stress_score",
+        "parameter_code": "bws_score",
+        "value": 2.412,
+        "unit": "0-5 risk score",
+        "observed_at": "1979-2019",
+        "source_url": "https://files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.3292,
+          36.2409
+        ]
+      },
+      "properties": {
+        "id": 209,
+        "source_system": "WRI Aqueduct 4.0 (Baseline Annual)",
+        "category": "Water Stress",
+        "observation_type": "Modelled environmental indicator",
+        "observation_period": "1979\u20132019 (PCR-GLOBWB 2 baseline; July 2023 release)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "HydroBASINS Level 6 sub-basin polygon",
+        "measurement_basis": "Basin-level hydrological model",
+        "station_id": "PFAF-742441",
+        "station_name": "HydroBASINS L6 742441 (Oklahoma \u2014 Low (<10%))",
+        "country": "USA",
+        "parameter": "baseline_water_stress_score",
+        "parameter_code": "bws_score",
+        "value": 0.0,
+        "unit": "0-5 risk score",
+        "observed_at": "1979-2019",
+        "source_url": "https://files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -93.4892,
+          41.6525
+        ]
+      },
+      "properties": {
+        "id": 210,
+        "source_system": "WRI Aqueduct 4.0 (Baseline Annual)",
+        "category": "Water Stress",
+        "observation_type": "Modelled environmental indicator",
+        "observation_period": "1979\u20132019 (PCR-GLOBWB 2 baseline; July 2023 release)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "HydroBASINS Level 6 sub-basin polygon",
+        "measurement_basis": "Basin-level hydrological model",
+        "station_id": "PFAF-742843",
+        "station_name": "HydroBASINS L6 742843 (Iowa \u2014 Low (<10%))",
+        "country": "USA",
+        "parameter": "baseline_water_stress_score",
+        "parameter_code": "bws_score",
+        "value": 0.612,
+        "unit": "0-5 risk score",
+        "observed_at": "1979-2019",
+        "source_url": "https://files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.8548,
+          41.2191
+        ]
+      },
+      "properties": {
+        "id": 211,
+        "source_system": "WRI Aqueduct 4.0 (Baseline Annual)",
+        "category": "Water Stress",
+        "observation_type": "Modelled environmental indicator",
+        "observation_period": "1979\u20132019 (PCR-GLOBWB 2 baseline; July 2023 release)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "HydroBASINS Level 6 sub-basin polygon",
+        "measurement_basis": "Basin-level hydrological model",
+        "station_id": "PFAF-742951",
+        "station_name": "HydroBASINS L6 742951 (Iowa \u2014 Low (<10%))",
+        "country": "USA",
+        "parameter": "baseline_water_stress_score",
+        "parameter_code": "bws_score",
+        "value": 0.128,
+        "unit": "0-5 risk score",
+        "observed_at": "1979-2019",
+        "source_url": "https://files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -111.6152,
+          33.3324
+        ]
+      },
+      "properties": {
+        "id": 212,
+        "source_system": "WRI Aqueduct 4.0 (Baseline Annual)",
+        "category": "Water Stress",
+        "observation_type": "Modelled environmental indicator",
+        "observation_period": "1979\u20132019 (PCR-GLOBWB 2 baseline; July 2023 release)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "HydroBASINS Level 6 sub-basin polygon",
+        "measurement_basis": "Basin-level hydrological model",
+        "station_id": "PFAF-772250",
+        "station_name": "HydroBASINS L6 772250 (Arizona \u2014 Extremely High (>80%))",
+        "country": "USA",
+        "parameter": "baseline_water_stress_score",
+        "parameter_code": "bws_score",
+        "value": 5.0,
+        "unit": "0-5 risk score",
+        "observed_at": "1979-2019",
+        "source_url": "https://files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -121.2016,
+          45.6316
+        ]
+      },
+      "properties": {
+        "id": 213,
+        "source_system": "WRI Aqueduct 4.0 (Baseline Annual)",
+        "category": "Water Stress",
+        "observation_type": "Modelled environmental indicator",
+        "observation_period": "1979\u20132019 (PCR-GLOBWB 2 baseline; July 2023 release)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "HydroBASINS Level 6 sub-basin polygon",
+        "measurement_basis": "Basin-level hydrological model",
+        "station_id": "PFAF-782300",
+        "station_name": "HydroBASINS L6 782300 (Oregon \u2014 Low (<10%))",
+        "country": "USA",
+        "parameter": "baseline_water_stress_score",
+        "parameter_code": "bws_score",
+        "value": 0.0,
+        "unit": "0-5 risk score",
+        "observed_at": "1979-2019",
+        "source_url": "https://files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -120.892,
+          44.2909
+        ]
+      },
+      "properties": {
+        "id": 214,
+        "source_system": "WRI Aqueduct 4.0 (Baseline Annual)",
+        "category": "Water Stress",
+        "observation_type": "Modelled environmental indicator",
+        "observation_period": "1979\u20132019 (PCR-GLOBWB 2 baseline; July 2023 release)",
+        "retrieval_date": "2026-12-16",
+        "spatial_resolution": "HydroBASINS Level 6 sub-basin polygon",
+        "measurement_basis": "Basin-level hydrological model",
+        "station_id": "PFAF-782400",
+        "station_name": "HydroBASINS L6 782400 (Oregon \u2014 Low - Medium (10-20%))",
+        "country": "USA",
+        "parameter": "baseline_water_stress_score",
+        "parameter_code": "bws_score",
+        "value": 1.98,
+        "unit": "0-5 risk score",
+        "observed_at": "1979-2019",
+        "source_url": "https://files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip"
+      }
+    }
+  ]
+}

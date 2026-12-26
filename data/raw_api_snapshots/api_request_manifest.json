@@ -1,0 +1,145 @@
+{
+  "generated_utc": "2026-12-16T04:05:45Z",
+  "reproducible_sources": [
+    {
+      "source_system": "WRI Aqueduct 4.0 (Baseline Annual)",
+      "observation_type": "Modelled environmental indicator",
+      "url": "https://files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip",
+      "layer": "Aq40_Y2023D07M05.gdb :: baseline_annual",
+      "spatial_join": "Point-in-polygon (EPSG:4326) against 19 verified sites",
+      "snapshot_file": "data/raw_api_snapshots/wri_aqueduct40_verified_sites.json"
+    },
+    {
+      "source_system": "USGS Water Data OGC API v1",
+      "observation_type": "Historical observation",
+      "endpoints": [
+        "https://api.waterdata.usgs.gov/ogcapi/v1/collections/field-measurements/items?parameter_code=72019&bbox=<west,south,east,north>&limit=20",
+        "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?parameter_code=00060&bbox=<west,south,east,north>&limit=20"
+      ],
+      "parameter_codes": {
+        "72019": "Depth to water level, ft below land surface",
+        "00060": "Discharge, cubic feet per second"
+      }
+    },
+    {
+      "source_system": "Singapore NEA Real-Time API v2",
+      "observation_type": "Real-time observation",
+      "endpoints": [
+        "https://api-open.data.gov.sg/v2/real-time/api/rainfall",
+        "https://api-open.data.gov.sg/v2/real-time/api/air-temperature",
+        "https://api-open.data.gov.sg/v2/real-time/api/relative-humidity"
+      ],
+      "units": {
+        "rainfall": "mm (5-min interval)",
+        "air-temperature": "deg C",
+        "relative-humidity": "percentage"
+      }
+    },
+    {
+      "source_system": "NASA POWER Climatology API (v2)",
+      "observation_type": "Long-term climatology",
+      "endpoint": "https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=PRECTOTCORR,T2M,RH2M&community=RE&longitude=<lon>&latitude=<lat>&format=JSON",
+      "period": "2001\u20132020 (20-year annual mean; 0.5 deg x 0.625 deg grid)"
+    }
+  ],
+  "excluded_distant_matches_audit": [
+    {
+      "record_id": "US-IA-02",
+      "category": "Groundwater",
+      "station_id": "USGS-411757096202501",
+      "distance_km": 240.74,
+      "reason": "Exceeded 50 km max groundwater threshold"
+    },
+    {
+      "record_id": "US-IA-02",
+      "category": "Surface Water",
+      "station_id": "USGS-06807410",
+      "distance_km": 159.44,
+      "reason": "Exceeded 50 km max surface-water threshold"
+    },
+    {
+      "record_id": "US-IA-02",
+      "category": "Rainfall",
+      "station_id": "NASA-POWER-US-IA-01C",
+      "distance_km": 203.0,
+      "reason": "Exceeded 35 km climatology query hub radius"
+    },
+    {
+      "record_id": "US-IA-02",
+      "category": "Temperature",
+      "station_id": "NASA-POWER-US-IA-01C",
+      "distance_km": 203.0,
+      "reason": "Exceeded 35 km climatology query hub radius"
+    },
+    {
+      "record_id": "US-IA-02",
+      "category": "Humidity",
+      "station_id": "NASA-POWER-US-IA-01C",
+      "distance_km": 203.0,
+      "reason": "Exceeded 35 km climatology query hub radius"
+    },
+    {
+      "record_id": "US-OR-01A",
+      "category": "Groundwater",
+      "station_id": "AZ014-333052111595501",
+      "distance_km": 1558.76,
+      "reason": "Exceeded 50 km max groundwater threshold"
+    },
+    {
+      "record_id": "US-OR-01B",
+      "category": "Groundwater",
+      "station_id": "AZ014-333052111595501",
+      "distance_km": 1558.76,
+      "reason": "Exceeded 50 km max groundwater threshold"
+    },
+    {
+      "record_id": "US-OR-01C",
+      "category": "Groundwater",
+      "station_id": "AZ014-333052111595501",
+      "distance_km": 1558.76,
+      "reason": "Exceeded 50 km max groundwater threshold"
+    },
+    {
+      "record_id": "US-OR-01D",
+      "category": "Groundwater",
+      "station_id": "AZ014-333052111595501",
+      "distance_km": 1558.76,
+      "reason": "Exceeded 50 km max groundwater threshold"
+    },
+    {
+      "record_id": "US-OR-02",
+      "category": "Groundwater",
+      "station_id": "AZ014-333052111595501",
+      "distance_km": 1422.08,
+      "reason": "Exceeded 50 km max groundwater threshold"
+    },
+    {
+      "record_id": "US-OR-02",
+      "category": "Surface Water",
+      "station_id": "USGS-14103000",
+      "distance_km": 148.02,
+      "reason": "Exceeded 50 km max surface-water threshold"
+    },
+    {
+      "record_id": "US-OR-02",
+      "category": "Rainfall",
+      "station_id": "NASA-POWER-US-OR-01D",
+      "distance_km": 151.06,
+      "reason": "Exceeded 35 km climatology query hub radius"
+    },
+    {
+      "record_id": "US-OR-02",
+      "category": "Temperature",
+      "station_id": "NASA-POWER-US-OR-01D",
+      "distance_km": 151.06,
+      "reason": "Exceeded 35 km climatology query hub radius"
+    },
+    {
+      "record_id": "US-OR-02",
+      "category": "Humidity",
+      "station_id": "NASA-POWER-US-OR-01D",
+      "distance_km": 151.06,
+      "reason": "Exceeded 35 km climatology query hub radius"
+    }
+  ]
+}

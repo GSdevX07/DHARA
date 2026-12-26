@@ -1,0 +1,500 @@
+{
+  "type": "FeatureCollection",
+  "name": "verified_facilities",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.8548,
+          41.2191
+        ]
+      },
+      "properties": {
+        "record_id": "US-IA-01A",
+        "name": "Google Council Bluffs \u2014 Facility 1",
+        "operator": "Google",
+        "entity_scope": "Individual Facility",
+        "parent_entity_id": "US-IA-01C",
+        "country": "USA",
+        "city": "Council Bluffs",
+        "coordinate_classification": "Verified Campus",
+        "coordinate_precision": "Campus-level (~100\u2013500 m)",
+        "nearest_dc_eligible": true,
+        "operational_ttm_pue": 1.11,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.4174,
+        "source_url": "https://datacenters.google/efficiency/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.8548,
+          41.2191
+        ]
+      },
+      "properties": {
+        "record_id": "US-IA-01B",
+        "name": "Google Council Bluffs \u2014 Facility 2",
+        "operator": "Google",
+        "entity_scope": "Individual Facility",
+        "parent_entity_id": "US-IA-01C",
+        "country": "USA",
+        "city": "Council Bluffs",
+        "coordinate_classification": "Verified Campus",
+        "coordinate_precision": "Campus-level (~100\u2013500 m)",
+        "nearest_dc_eligible": true,
+        "operational_ttm_pue": 1.08,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.4174,
+        "source_url": "https://datacenters.google/efficiency/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.8548,
+          41.2191
+        ]
+      },
+      "properties": {
+        "record_id": "US-IA-01C",
+        "name": "Google Council Bluffs \u2014 Multi-Building Campus (Water Boundary)",
+        "operator": "Google",
+        "entity_scope": "Multi-Building Campus",
+        "parent_entity_id": null,
+        "country": "USA",
+        "city": "Council Bluffs",
+        "coordinate_classification": "Verified Campus",
+        "coordinate_precision": "Campus-level (~100\u2013500 m)",
+        "nearest_dc_eligible": true,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": 1346.0,
+        "grid_carbon_ef": 0.4174,
+        "source_url": "https://sustainability.google/files/google-2026-environmental-report.pdf"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -121.2016,
+          45.6316
+        ]
+      },
+      "properties": {
+        "record_id": "US-OR-01A",
+        "name": "Google The Dalles \u2014 Facility 1",
+        "operator": "Google",
+        "entity_scope": "Individual Facility",
+        "parent_entity_id": "US-OR-01D",
+        "country": "USA",
+        "city": "The Dalles",
+        "coordinate_classification": "Verified Campus",
+        "coordinate_precision": "Campus-level (~100\u2013500 m)",
+        "nearest_dc_eligible": true,
+        "operational_ttm_pue": 1.1,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.2865,
+        "source_url": "https://datacenters.google/efficiency/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -121.2016,
+          45.6316
+        ]
+      },
+      "properties": {
+        "record_id": "US-OR-01B",
+        "name": "Google The Dalles \u2014 Facility 2",
+        "operator": "Google",
+        "entity_scope": "Individual Facility",
+        "parent_entity_id": "US-OR-01D",
+        "country": "USA",
+        "city": "The Dalles",
+        "coordinate_classification": "Verified Campus",
+        "coordinate_precision": "Campus-level (~100\u2013500 m)",
+        "nearest_dc_eligible": true,
+        "operational_ttm_pue": 1.06,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.2865,
+        "source_url": "https://datacenters.google/efficiency/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -121.2016,
+          45.6316
+        ]
+      },
+      "properties": {
+        "record_id": "US-OR-01C",
+        "name": "Google The Dalles \u2014 Facility 3",
+        "operator": "Google",
+        "entity_scope": "Individual Facility",
+        "parent_entity_id": "US-OR-01D",
+        "country": "USA",
+        "city": "The Dalles",
+        "coordinate_classification": "Verified Campus",
+        "coordinate_precision": "Campus-level (~100\u2013500 m)",
+        "nearest_dc_eligible": true,
+        "operational_ttm_pue": 1.08,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.2865,
+        "source_url": "https://datacenters.google/efficiency/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -121.2016,
+          45.6316
+        ]
+      },
+      "properties": {
+        "record_id": "US-OR-01D",
+        "name": "Google The Dalles \u2014 Multi-Building Campus (Water Boundary)",
+        "operator": "Google",
+        "entity_scope": "Multi-Building Campus",
+        "parent_entity_id": null,
+        "country": "USA",
+        "city": "The Dalles",
+        "coordinate_classification": "Verified Campus",
+        "coordinate_precision": "Campus-level (~100\u2013500 m)",
+        "nearest_dc_eligible": true,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": 469.0,
+        "grid_carbon_ef": 0.2865,
+        "source_url": "https://brentnorris.com/sustainable-hosting/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -84.6213,
+          33.749
+        ]
+      },
+      "properties": {
+        "record_id": "US-GA-01",
+        "name": "Google Douglas County (Lithia Springs)",
+        "operator": "Google",
+        "entity_scope": "Multi-Building Campus",
+        "parent_entity_id": null,
+        "country": "USA",
+        "city": "Lithia Springs",
+        "coordinate_classification": "Verified Campus",
+        "coordinate_precision": "Campus-level (~100\u2013500 m)",
+        "nearest_dc_eligible": true,
+        "operational_ttm_pue": 1.09,
+        "annual_water_consumption_mgal": 394.3,
+        "grid_carbon_ef": 0.3821,
+        "source_url": "https://datacenters.google/efficiency/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.3292,
+          36.2409
+        ]
+      },
+      "properties": {
+        "record_id": "US-OK-01",
+        "name": "Google Mayes County (Pryor)",
+        "operator": "Google",
+        "entity_scope": "Multi-Building Campus",
+        "parent_entity_id": null,
+        "country": "USA",
+        "city": "Pryor",
+        "coordinate_classification": "Verified Campus",
+        "coordinate_precision": "Campus-level (~100\u2013500 m)",
+        "nearest_dc_eligible": true,
+        "operational_ttm_pue": 1.11,
+        "annual_water_consumption_mgal": 815.0,
+        "grid_carbon_ef": 0.348,
+        "source_url": "https://datacenters.google/efficiency/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.7026,
+          1.3521
+        ]
+      },
+      "properties": {
+        "record_id": "SG-01",
+        "name": "Google Singapore \u2014 Facility 1 (Jurong West)",
+        "operator": "Google",
+        "entity_scope": "Individual Facility",
+        "parent_entity_id": null,
+        "country": "Singapore",
+        "city": "Jurong West",
+        "coordinate_classification": "Verified Campus",
+        "coordinate_precision": "Campus-level (~100\u2013500 m)",
+        "nearest_dc_eligible": true,
+        "operational_ttm_pue": 1.12,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.402,
+        "source_url": "https://datacenters.google/efficiency/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.7035,
+          1.353
+        ]
+      },
+      "properties": {
+        "record_id": "SG-02",
+        "name": "Google Singapore \u2014 Facility 2 (Jurong West)",
+        "operator": "Google",
+        "entity_scope": "Individual Facility",
+        "parent_entity_id": null,
+        "country": "Singapore",
+        "city": "Jurong West",
+        "coordinate_classification": "Verified Campus",
+        "coordinate_precision": "Campus-level (~100\u2013500 m)",
+        "nearest_dc_eligible": true,
+        "operational_ttm_pue": 1.15,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.402,
+        "source_url": "https://datacenters.google/efficiency/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.0169,
+          19.1136
+        ]
+      },
+      "properties": {
+        "record_id": "IN-MH-01",
+        "name": "CtrlS Mumbai DC1 & DC2 (Mahape Campus)",
+        "operator": "CtrlS Datacenters",
+        "entity_scope": "Multi-Building Campus",
+        "parent_entity_id": null,
+        "country": "India",
+        "city": "Navi Mumbai",
+        "coordinate_classification": "Exact Facility",
+        "coordinate_precision": "Building-level (~10\u201350 m)",
+        "nearest_dc_eligible": true,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.675,
+        "source_url": "https://mahasldc.in/assets/public-ui/files/Preliminary_Assessment_of_Data_Centre_Load_Patterns_in_the_Maharashtra_Power_System.pdf"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -111.6152,
+          33.3324
+        ]
+      },
+      "properties": {
+        "record_id": "US-AZ-01",
+        "name": "Google Mesa (Arizona Facility)",
+        "operator": "Google",
+        "entity_scope": "Individual Facility",
+        "parent_entity_id": null,
+        "country": "USA",
+        "city": "Mesa",
+        "coordinate_classification": "Verified Campus",
+        "coordinate_precision": "Campus-level (~100\u2013500 m)",
+        "nearest_dc_eligible": true,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.3192,
+        "source_url": "https://datacenters.google/efficiency/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -120.892,
+          44.2909
+        ]
+      },
+      "properties": {
+        "record_id": "US-OR-02",
+        "name": "Meta Prineville",
+        "operator": "Meta",
+        "entity_scope": "Multi-Building Campus",
+        "parent_entity_id": null,
+        "country": "USA",
+        "city": "Prineville",
+        "coordinate_classification": "Verified Campus",
+        "coordinate_precision": "Campus-level (~100\u2013500 m)",
+        "nearest_dc_eligible": true,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.2865,
+        "source_url": "https://sustainability.atmeta.com/wp-content/uploads/2025/10/Meta_2025-Environmental-Data-Index.pdf"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -93.4892,
+          41.6525
+        ]
+      },
+      "properties": {
+        "record_id": "US-IA-02",
+        "name": "Meta Altoona",
+        "operator": "Meta",
+        "entity_scope": "Multi-Building Campus",
+        "parent_entity_id": null,
+        "country": "USA",
+        "city": "Altoona",
+        "coordinate_classification": "Verified Campus",
+        "coordinate_precision": "Campus-level (~100\u2013500 m)",
+        "nearest_dc_eligible": true,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.4174,
+        "source_url": "https://sustainability.atmeta.com/wp-content/uploads/2025/10/Meta_2025-Environmental-Data-Index.pdf"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -111.608,
+          33.337
+        ]
+      },
+      "properties": {
+        "record_id": "US-AZ-02",
+        "name": "Meta Mesa",
+        "operator": "Meta",
+        "entity_scope": "Multi-Building Campus",
+        "parent_entity_id": null,
+        "country": "USA",
+        "city": "Mesa",
+        "coordinate_classification": "Verified Campus",
+        "coordinate_precision": "Campus-level (~100\u2013500 m)",
+        "nearest_dc_eligible": true,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.3192,
+        "source_url": "https://www.redoakconsulting.com/blog/data-centres-and-water-consumption/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.706,
+          1.326
+        ]
+      },
+      "properties": {
+        "record_id": "SG-05",
+        "name": "Digital Realty SIN10 / SIN11 (Jurong)",
+        "operator": "Digital Realty",
+        "entity_scope": "Facility Cluster",
+        "parent_entity_id": null,
+        "country": "Singapore",
+        "city": "Jurong",
+        "coordinate_classification": "Verified Campus",
+        "coordinate_precision": "Industrial Park / Campus (~100\u2013500 m)",
+        "nearest_dc_eligible": true,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.402,
+        "source_url": "https://www.imda.gov.sg/how-we-can-help/green-dc-roadmap"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.1175,
+          18.9894
+        ]
+      },
+      "properties": {
+        "record_id": "IN-MH-02",
+        "name": "Yotta NM1 (Panvel, Navi Mumbai)",
+        "operator": "Yotta Data Services",
+        "entity_scope": "Individual Facility",
+        "parent_entity_id": null,
+        "country": "India",
+        "city": "Panvel",
+        "coordinate_classification": "Exact Facility",
+        "coordinate_precision": "Building-level (~10\u201350 m)",
+        "nearest_dc_eligible": true,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.675,
+        "source_url": "https://cea.nic.in/api/cdm-report-version/view-pdf/en/82"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.3489,
+          17.4401
+        ]
+      },
+      "properties": {
+        "record_id": "IN-TG-01",
+        "name": "CtrlS Hyderabad (Gachibowli)",
+        "operator": "CtrlS Datacenters",
+        "entity_scope": "Individual Facility",
+        "parent_entity_id": null,
+        "country": "India",
+        "city": "Hyderabad",
+        "coordinate_classification": "Exact Facility",
+        "coordinate_precision": "Building-level (~10\u201350 m)",
+        "nearest_dc_eligible": true,
+        "operational_ttm_pue": null,
+        "annual_water_consumption_mgal": null,
+        "grid_carbon_ef": 0.675,
+        "source_url": "https://www.ctrls.com/about-us/"
+      }
+    }
+  ]
+}

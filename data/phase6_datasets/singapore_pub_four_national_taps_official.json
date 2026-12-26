@@ -1,0 +1,44 @@
+{
+  "country": "Singapore",
+  "scope": "National-Level Singapore Water System Context (DO NOT assign to individual data centers)",
+  "official_sources": [
+    {
+      "title": "MSE / PUB Water Policy \u2014 Four National Taps",
+      "url": "https://www.mse.gov.sg/policies/water/",
+      "last_updated": "2026-11-09"
+    },
+    {
+      "title": "SingStat / PUB Water Sales, Annual (2015\u20132025)",
+      "url": "https://data.gov.sg/datasets/d_9db4902c7a47357441dac7d2806032a5/view",
+      "resource_id": "d_9db4902c7a47357441dac7d2806032a5"
+    },
+    {
+      "title": "SingStat / PUB Water Prices, Annual (1996\u20132026)",
+      "url": "https://data.gov.sg/datasets/d_f979ebe9adca8ac412a60d3f59b40f98/view",
+      "resource_id": "d_f979ebe9adca8ac412a60d3f59b40f98"
+    }
+  ],
+  "four_national_taps": [
+    {
+      "tap": "Tap 1 \u2014 Local Catchment Water",
+      "official_details": "Approximately two-thirds of Singapore's land surface serves as water catchment, channelled via >8,000 km of drains and canals into 17 reservoirs.",
+      "reporting_period": "As of Nov 2026"
+    },
+    {
+      "tap": "Tap 2 \u2014 Imported Water",
+      "official_details": "Up to 250 million gallons per day (MGD) of raw water from Johor River, Malaysia under the 1962 Water Agreement (expires 2061; Singapore returns treated water up to 2% of imported volume).",
+      "reporting_period": "1962\u20132061 Agreement"
+    },
+    {
+      "tap": "Tap 3 \u2014 NEWater (High-Grade Reclaimed Water)",
+      "official_details": "4 NEWater factories operating via 3-step microfiltration, reverse osmosis, and UV disinfection; weather-resilient supply primarily serving non-domestic/industrial demand.",
+      "reporting_period": "As of Nov 2026"
+    },
+    {
+      "tap": "Tap 4 \u2014 Desalinated Water",
+      "official_details": "5 operational seawater reverse-osmosis desalination plants (feasibility study underway for a 6th); weather-resilient but higher energy intensity than NEWater.",
+      "reporting_period": "As of Nov 2026"
+    }
+  ],
+  "retrieval_date": "2026-12-16"
+}

@@ -1,0 +1,36 @@
+{
+  "run_utc": "2026-12-16T03:01:58Z",
+  "sources": [
+    {
+      "source_system": "USGS Water Data OGC API v1",
+      "status": "success",
+      "fetched": 36,
+      "inserted": 0,
+      "duplicates": 36,
+      "skipped_invalid": 0,
+      "errors": []
+    },
+    {
+      "source_system": "Singapore NEA Real-Time API v2",
+      "status": "success",
+      "fetched": 36,
+      "inserted": 0,
+      "duplicates": 36,
+      "skipped_invalid": 0,
+      "errors": []
+    },
+    {
+      "source_system": "NASA POWER Climatology API (v2)",
+      "status": "success",
+      "fetched": 27,
+      "inserted": 0,
+      "duplicates": 27,
+      "skipped_invalid": 0,
+      "errors": []
+    }
+  ],
+  "spatial_summary": {
+    "total_observations": 99,
+    "spatial_matches": 70
+  }
+}

@@ -1,0 +1,34 @@
+<!DOCTYPE qgis-layer-definition>
+<qlr>
+  <layer-tree-group name="ISRO Bhuvan 1:50,000 LULC WMS (Verified Live)" checked="Qt::Checked" expanded="1">
+    <layer-tree-layer name="ISRO Bhuvan Maharashtra LULC 50K (2015-16)" providerKey="wms" checked="Qt::Checked">
+      <customproperties/>
+    </layer-tree-layer>
+    <layer-tree-layer name="ISRO Bhuvan Telangana LULC 50K (2015-16)" providerKey="wms" checked="Qt::Checked">
+      <customproperties/>
+    </layer-tree-layer>
+    <layer-tree-layer name="ISRO Bhuvan Tamil Nadu LULC 50K (2015-16)" providerKey="wms" checked="Qt::Checked">
+      <customproperties/>
+    </layer-tree-layer>
+  </layer-tree-group>
+  <maplayers>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
+      <id>bhuvan_mh_lulc50k_1516</id>
+      <datasource>crs=EPSG:4326&amp;dpiMode=7&amp;format=image/png&amp;layers=lulc:MH_LULC50K_1516&amp;styles=&amp;url=https://bhuvan-vec2.nrsc.gov.in/bhuvan/wms</datasource>
+      <layername>ISRO Bhuvan Maharashtra LULC 50K (2015-16)</layername>
+      <provider>wms</provider>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
+      <id>bhuvan_ts_lulc50k_1516</id>
+      <datasource>crs=EPSG:4326&amp;dpiMode=7&amp;format=image/png&amp;layers=lulc:TS_LULC50K_1516&amp;styles=&amp;url=https://bhuvan-vec2.nrsc.gov.in/bhuvan/wms</datasource>
+      <layername>ISRO Bhuvan Telangana LULC 50K (2015-16)</layername>
+      <provider>wms</provider>
+    </maplayer>
+    <maplayer type="raster" hasScaleBasedVisibilityFlag="0">
+      <id>bhuvan_tn_lulc50k_1516</id>
+      <datasource>crs=EPSG:4326&amp;dpiMode=7&amp;format=image/png&amp;layers=lulc:TN_LULC50K_1516&amp;styles=&amp;url=https://bhuvan-vec2.nrsc.gov.in/bhuvan/wms</datasource>
+      <layername>ISRO Bhuvan Tamil Nadu LULC 50K (2015-16)</layername>
+      <provider>wms</provider>
+    </maplayer>
+  </maplayers>
+</qlr>
