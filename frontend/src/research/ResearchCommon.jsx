@@ -183,7 +183,7 @@ export function formatNullableNumber(val, opts = {}) {
   return <span>{info.text}</span>;
 }
 
-export function LoadingState({ label = "Loading research data from SQLite API..." }) {
+export function LoadingState({ label = "Loading data..." }) {
   return (
     <div className="card" role="status" aria-live="polite">
       <div className="research-skeleton-bar" />

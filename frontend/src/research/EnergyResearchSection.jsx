@@ -132,7 +132,7 @@ export default function EnergyResearchSection({ onSelectFacility, onSelectCompan
             <div className="val-lg">
               {formatNullableNumber(cohort.total_matching_rows ?? data?.pagination?.total_items, { decimals: 0, verifiedZero: true })}
             </div>
-            <div className="muted-footnote">{cohort.scope || "Filtered SQLite cohort"}</div>
+            <div className="muted-footnote">{cohort.scope || "Filtered research group"}</div>
           </div>
           <div className="subcard">
             <div className="muted-meta">Facility-Allocated Rows</div>

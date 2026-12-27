@@ -7,7 +7,7 @@ export default function VoiceChatbot({ health }) {
   const [messages, setMessages] = useState([
     {
       role: "bot",
-      text: "Scope Notice: This chatbot queries the legacy v4 SQLite baseline (29 entity records, 24 unique entities, 110 provenance rows, 5 US community concerns) plus matched environmental stations. It does NOT query all 508 Phase 13B tracked entities or 75 corporate operators — use Tab 7 (Research Explorer) for the complete corpus. Undisclosed figures are reported as UNAVAILABLE.",
+      text: "Hi! Ask me a question about water, electricity, efficiency (PUE), or community concerns for our reference data centers in the US, Singapore, and India. If a number is not publicly available, I'll tell you honestly rather than guessing.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -139,8 +139,8 @@ export default function VoiceChatbot({ health }) {
       });
       const data = await res.json();
       const reply = data.answer || "No grounded answer returned.";
-      const modeBadge = data.mode === "live_gemini_api" ? "Live Gemini API Mode" : "Deterministic SQLite Fallback Mode";
-      setMessages((m) => [...m, { role: "bot", text: `${reply}\n\n[Backend Mode: ${modeBadge}]` }]);
+      const modeBadge = data.mode === "live_gemini_api" ? "Live AI answer" : "From verified research database";
+      setMessages((m) => [...m, { role: "bot", text: `${reply}\n\n(${modeBadge})` }]);
       speakText(reply);
     } catch (e) {
       setMessages((m) => [...m, { role: "bot", text: `Error querying backend: ${e.message}` }]);
@@ -152,11 +152,14 @@ export default function VoiceChatbot({ health }) {
   return (
     <div className="card">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
-        <h3 style={{ margin: 0 }}>Grounded Sustainability Assistant (Voice + Provenance)</h3>
-        <span className={`badge ${isLiveGemini ? "badge-ok" : "badge-warn"}`} style={{ fontSize: "0.84rem", padding: "4px 10px" }}>
-          {isLiveGemini ? "Live Gemini API Mode (Backend .env)" : "Deterministic SQLite Fallback Mode (No GEMINI_API_KEY)"}
+        <h3 style={{ margin: 0 }}>Ask a Question</h3>
+        <span className={`pe-pill ${isLiveGemini ? "pe-pill-ok" : "pe-pill-info"}`}>
+          {isLiveGemini ? "Live AI assistant" : "Built-in database answers"}
         </span>
       </div>
+      <p className="muted-meta" style={{ marginTop: 0 }}>
+        Get grounded answers pulled directly from verified public records. For the full India map and company list, visit the India Map or Research Sources tabs.
+      </p>
 
       {/* Task 5: Explicit Voice Mode Selection Prompt before spoken interaction begins */}
       <div style={{ background: "#f0f9ff", border: "1px solid #7dd3fc", borderRadius: 6, padding: 12, marginBottom: 12 }}>

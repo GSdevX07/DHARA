@@ -187,17 +187,17 @@ export default function FacilityDashboard({ entities, selectedId, onSelect }) {
   return (
     <div className="grid-2">
       <div className="card">
-        <h3>Entity Inventory ({filtered.length} shown)</h3>
+        <h3>Choose a Facility ({filtered.length})</h3>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 12, alignItems: "center" }}>
           <select className="input" style={{ maxWidth: 165 }} value={filterCountry} onChange={(e) => setFilterCountry(e.target.value)}>
-            <option value="ALL">All Countries</option>
-            <option value="USA">USA</option>
+            <option value="ALL">All countries</option>
+            <option value="USA">United States</option>
             <option value="Singapore">Singapore</option>
             <option value="India">India</option>
           </select>
           <label style={{ fontSize: "0.86rem", display: "inline-flex", gap: 6, alignItems: "center" }}>
             <input type="checkbox" checked={topLevelOnly} onChange={(e) => setTopLevelOnly(e.target.checked)} />
-            Top-Level Only (24 unique physical/regional)
+            Main sites only (hide duplicates)
           </label>
         </div>
         <div className="table-scroll" style={{ maxHeight: 760, overflowY: "auto" }}>
@@ -261,8 +261,8 @@ export default function FacilityDashboard({ entities, selectedId, onSelect }) {
             {wri ? (
               <div className={getWriCardClass(wri.bws_label, wri.bws_is_special_code)}>
                 <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-                  <strong style={{ fontSize: "0.96rem" }}>WRI Aqueduct 4.0 Baseline Water Stress</strong>
-                  <span className="badge badge-info">{wri.observation_type}</span>
+                  <strong style={{ fontSize: "0.96rem" }}>Local Water Stress Level (River Basin)</strong>
+                  <span className="pe-pill pe-pill-info">Regional background model</span>
                 </div>
                 <div className="wri-meta-grid">
                   <div>
@@ -289,8 +289,8 @@ export default function FacilityDashboard({ entities, selectedId, onSelect }) {
                   <div>
                     <div style={{ fontSize: "0.75rem", color: "#475569", textTransform: "uppercase" }}>Basin Polygon &amp; Secondary Indicators</div>
                     <span>
-                      pfaf_id={wri.pfaf_id} ({wri.basin_admin1}, {wri.basin_country}) | BWD: {wri.bwd_label} | GTD: {wri.gtd_label}
-                      {wri.gtd_is_special_code ? " (WRI special code -9999; excluded from numeric averages)" : ""}
+                      {wri.basin_admin1}, {wri.basin_country} • Depletion: {wri.bwd_label} • Groundwater trend: {wri.gtd_label}
+                      {wri.gtd_is_special_code ? " (No numeric score published)" : ""}
                     </span>
                   </div>
                 </div>
@@ -420,13 +420,13 @@ export default function FacilityDashboard({ entities, selectedId, onSelect }) {
             ) : (
               <div className="banner-info" style={{ fontSize: "0.82rem" }}>
                 {detail.entity.country === "India" && cgwbData?.matches?.length > 0
-                  ? "No Phase 6 India-WRIS CSV imported into groundwater_timeseries; see the Phase 7 CGWB India Groundwater Screening section below for nearby CGWB candidate monitoring locations (staging data pending SQLite approval)."
-                  : gwSeries?.status_note || "No historical groundwater well time series available within 50 km screening radius."}
+                  ? "See the Nearby Groundwater Monitoring section below for groundwater observations close to this location."
+                  : gwSeries?.status_note || "No historical groundwater well data is available within 50 km of this location."}
               </div>
             )}
 
             {/* Phase 7 CGWB Regional Groundwater Screening & Trend Analysis */}
-            <h4>CGWB India Groundwater Screening &amp; Candidate-Location Trend Analysis (Phase 7)</h4>
+            <h4>Nearby Groundwater Monitoring (India)</h4>
             {detail.entity.country === "India" ? (
               cgwbData?.eligible === false ? (
                 <div className="banner-warn" style={{ fontSize: "0.82rem" }}>

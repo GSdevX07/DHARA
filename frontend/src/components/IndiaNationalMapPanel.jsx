@@ -2,32 +2,31 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import L from "leaflet";
 import { GeoJSON, MapContainer, Marker, Pane, Polyline, TileLayer, Tooltip, useMap } from "react-leaflet";
 import FacilityDetailDrawer from "./FacilityDetailDrawer.jsx";
+import { friendlyLifecycle, friendlyPrecision, InfoTip } from "../utils/plainEnglish.jsx";
 
-// Exact Phase 16D color palette
+// Simple, easy-to-read pin categories & colors (preserving all 7 authorized categories)
 const PIN_CATEGORIES = [
-  { key: "operating_commercial", label: "Verified Operating Commercial DC", color: "#16a34a" },
-  { key: "operating_other", label: "Other Operating Physical", color: "#2563eb" },
-  { key: "construction", label: "Under Construction", color: "#7c3aed" },
-  { key: "proposal", label: "Announced / Proposed / Procurement", color: "#ea580c" },
-  { key: "conditional", label: "Conditional Physical Candidate", color: "#ca8a04" },
-  { key: "academic", label: "Academic Research Infrastructure", color: "#0d9488" },
-  { key: "context", label: "Other Research Context", color: "#64748b" },
+  { key: "operating_commercial", label: "Operating data centers", color: "#16a34a" },
+  { key: "operating_other", label: "Government & private facilities", color: "#2563eb" },
+  { key: "construction", label: "Under construction", color: "#7c3aed" },
+  { key: "proposal", label: "Upcoming / planned projects", color: "#ea580c" },
+  { key: "conditional", label: "Possible facilities", color: "#ca8a04" },
+  { key: "academic", label: "University & research centers", color: "#0d9488" },
+  { key: "context", label: "Other research locations", color: "#64748b" },
 ];
 const PIN_COLOR_MAP = Object.fromEntries(PIN_CATEGORIES.map((c) => [c.key, c.color]));
 
 const PRESET_VIEWS = [
-  ["Full India", [22.2, 82.0], 5],
-  ["Mumbai / Navi Mumbai", [19.09, 72.97], 11],
+  ["All India", [22.2, 82.0], 5],
+  ["Mumbai", [19.09, 72.97], 11],
   ["Hyderabad", [17.42, 78.42], 11],
   ["Bengaluru", [12.97, 77.61], 11],
   ["Chennai", [13.00, 80.22], 11],
   ["Delhi NCR", [28.54, 77.26], 10],
-  ["Northeast India", [25.8, 92.9], 7],
-  ["Andaman & Nicobar", [11.65, 92.73], 8],
-  ["Lakshadweep", [10.6, 72.65], 8],
+  ["Northeast", [25.8, 92.9], 7],
+  ["Islands", [11.65, 92.73], 7],
 ];
 
-// Build crisp Google-Maps-style SVG teardrop pin icon (18–24px, NO clusters/bubbles)
 const _iconCache = new Map();
 function getTeardropIcon(color, isApprox, isSelected, isExact, hasStack) {
   const key = `${color}|${isApprox}|${isSelected}|${isExact}|${hasStack}`;
@@ -43,7 +42,7 @@ function getTeardropIcon(color, isApprox, isSelected, isExact, hasStack) {
   const stackBadge = hasStack
     ? `<circle cx="19" cy="5" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1"/>`
     : "";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 24 32" style="filter:drop-shadow(0 2px 3px rgba(15,23,42,0.35));display:block;">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 24 32" style="filter:drop-shadow(0 2px 3px rgba(15,23,42,0.32));display:block;">
     <path d="M12 1C6.2 1 1.5 5.6 1.5 11.4c0 7.3 10.5 19.3 10.5 19.3s10.5-12 10.5-19.3C22.5 5.6 17.8 1 12 1z" fill="${color}" stroke="${stroke}" stroke-width="${sw}" ${dash}/>
     ${inner}${stackBadge}
   </svg>`;
@@ -57,10 +56,8 @@ function getTeardropIcon(color, isApprox, isSelected, isExact, hasStack) {
   return icon;
 }
 
-// Deterministic circular fan-out / spiderification around EXACT original anchor coordinate (NO random jitter!)
 function computeSpiderPosition(baseLat, baseLon, idx, total, zoom) {
   if (total <= 1) return [baseLat, baseLon];
-  // Scale fan-out radius cleanly with current zoom so pins separate visually at any zoom!
   const degRadius = Math.max(0.0022, 0.22 / Math.pow(2, Math.max(0, zoom - 6)));
   const angle = (2 * Math.PI * idx) / total - Math.PI / 2;
   const latOff = degRadius * Math.sin(angle);
@@ -107,10 +104,10 @@ export default function IndiaNationalMapPanel() {
 
   const [selectedState, setSelectedState] = useState("ALL");
   const [selectedDistrict, setSelectedDistrict] = useState("ALL");
+  const [selectedCompany, setSelectedCompany] = useState("ALL");
   const [searchQ, setSearchQ] = useState("");
   const [activeCategories, setActiveCategories] = useState(() => new Set(PIN_CATEGORIES.map((c) => c.key)));
   const [showBoundaries, setShowBoundaries] = useState(true);
-  const [showCompleteness, setShowCompleteness] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
 
   const [zoom, setZoom] = useState(5);
@@ -122,7 +119,7 @@ export default function IndiaNationalMapPanel() {
   const [drawerLoading, setDrawerLoading] = useState(false);
   const [drawerError, setDrawerError] = useState("");
   const [page, setPage] = useState(1);
-  const PAGE_SIZE = 20;
+  const PAGE_SIZE = 15;
   const boundaryKeyRef = useRef(0);
 
   useEffect(() => {
@@ -131,12 +128,12 @@ export default function IndiaNationalMapPanel() {
     setError("");
     fetch("/api/v3/india-map/bootstrap", { signal: ctrl.signal })
       .then((r) => {
-        if (!r.ok) throw new Error(`India Map V3 Bootstrap HTTP ${r.status}`);
+        if (!r.ok) throw new Error("Could not load map locations.");
         return r.json();
       })
       .then(setBoot)
       .catch((e) => {
-        if (e.name !== "AbortError") setError(e.message || "Failed to load India Map V3 dataset.");
+        if (e.name !== "AbortError") setError("We couldn't load the India map right now. Please try refreshing.");
       })
       .finally(() => {
         if (!ctrl.signal.aborted) setLoading(false);
@@ -168,10 +165,10 @@ export default function IndiaNationalMapPanel() {
     setDrawerDetail(null);
     try {
       const r = await fetch(`/api/v3/india-map/facilities/${encodeURIComponent(entityId)}`);
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      if (!r.ok) throw new Error("Could not load details.");
       setDrawerDetail(await r.json());
-    } catch (e) {
-      setDrawerError(e.message || "Failed to load facility details.");
+    } catch {
+      setDrawerError("We couldn't load details for this location.");
     } finally {
       setDrawerLoading(false);
     }
@@ -206,6 +203,20 @@ export default function IndiaNationalMapPanel() {
     return allDistricts.filter((d) => d.jurisdiction_id === selectedState);
   }, [allDistricts, selectedState]);
 
+  const companiesList = useMemo(() => {
+    const names = new Set();
+    allEntities.forEach((e) => {
+      const raw = (e.operator_label || "").trim();
+      if (!raw || raw.length < 2) return;
+      // Exclude stray numeric capacity strings or street-address labels from the company dropdown
+      if (/^[\d.,\s%-]+$/.test(raw)) return;
+      if (/^\d+(st|nd|rd|th)\s+floor\b/i.test(raw)) return;
+      if (/^(null|none|n\/a|unavailable|unknown|tbd)$/i.test(raw)) return;
+      names.add(raw);
+    });
+    return Array.from(names).sort((a, b) => a.localeCompare(b));
+  }, [allEntities]);
+
   const selectedBoundaryFeature = useMemo(() => {
     if (selectedState === "ALL" || !boot?.boundaries?.features) return null;
     return boot.boundaries.features.find((f) => f.properties?.jurisdiction_id === selectedState) || null;
@@ -216,6 +227,7 @@ export default function IndiaNationalMapPanel() {
     return allEntities.filter((e) => {
       if (selectedState !== "ALL" && e.jurisdiction_id !== selectedState) return false;
       if (selectedDistrict !== "ALL" && (e.district || "").toLowerCase() !== selectedDistrict.toLowerCase()) return false;
+      if (selectedCompany !== "ALL" && (e.operator_label || "").trim() !== selectedCompany) return false;
       if (e.display_lat != null && !activeCategories.has(e.pin_category)) return false;
       if (ql) {
         const hay = `${e.entity_name} ${e.operator_label || ""} ${e.state_ut} ${e.district || ""} ${e.canonical_entity_id} ${e.historical_facility_id}`.toLowerCase();
@@ -223,7 +235,7 @@ export default function IndiaNationalMapPanel() {
       }
       return true;
     });
-  }, [allEntities, selectedState, selectedDistrict, activeCategories, searchQ]);
+  }, [allEntities, selectedState, selectedDistrict, selectedCompany, activeCategories, searchQ]);
 
   const displayedPins = useMemo(
     () => filteredEntities.filter((e) => e.display_lat != null && e.display_lon != null),
@@ -235,7 +247,16 @@ export default function IndiaNationalMapPanel() {
     [filteredEntities]
   );
 
-  // Group strictly identical coordinates ONLY to drive deterministic fan-out spiderification (NO cluster bubbles!)
+  // Simple separated counts (matching Home page totals cleanly — never mixing operating with other records!)
+  const simpleCounts = useMemo(() => {
+    const operatingAll = filteredEntities.filter((e) => e.pin_category === "operating_commercial" || e.pin_category === "operating_other").length;
+    const operatingMapped = displayedPins.filter((e) => e.pin_category === "operating_commercial" || e.pin_category === "operating_other").length;
+    const upcoming = filteredEntities.filter((e) => e.pin_category === "construction" || e.pin_category === "proposal").length;
+    const academic = filteredEntities.filter((e) => e.pin_category === "academic").length;
+    const otherTotal = Math.max(0, filteredEntities.length - operatingAll - upcoming - academic);
+    return { operatingAll, operatingMapped, upcoming, academic, otherTotal };
+  }, [filteredEntities, displayedPins]);
+
   const coordGroups = useMemo(() => {
     const map = new Map();
     displayedPins.forEach((e) => {
@@ -257,154 +278,107 @@ export default function IndiaNationalMapPanel() {
     [filteredEntities, page]
   );
 
+  const resetAll = () => {
+    setSelectedState("ALL");
+    setSelectedDistrict("ALL");
+    setSelectedCompany("ALL");
+    setSearchQ("");
+    setExpandedStackKey(null);
+    setPage(1);
+    setActiveCategories(new Set(PIN_CATEGORIES.map((c) => c.key)));
+    boundaryKeyRef.current += 1;
+    setTargetView({ center: [22.2, 82.0], zoom: 5 });
+  };
+
   const panelStyle = fullscreen
     ? { position: "fixed", inset: 0, zIndex: 2000, background: "#fff", padding: 14, overflowY: "auto" }
-    : { marginBottom: 16, borderTop: "4px solid #16a34a" };
+    : { marginBottom: 16 };
 
   return (
     <div className={fullscreen ? "" : "card"} style={panelStyle}>
-      {/* Header */}
-      <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 10 }}>
+      {/* Friendly Header */}
+      <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "flex-start", marginBottom: 12 }}>
         <div>
-          <h3 style={{ margin: 0, color: "var(--navy)" }}>
-            India Data Center Research Map V3 — Individual Location Pins &amp; Complete 6-Tab Sustainability Profiles
-          </h3>
-          <p className="muted-meta" style={{ margin: "2px 0 0" }}>
-            Phase 16C V3 Read-Only DB • <strong>Zero automatic clustering or bubbles</strong> •
-            Click any pin for V3 6-tab details across 14 domains; click overlapping stacks to fan out individually •
-            Nearest-DC: <strong>{summary?.nearest_dc_service_status || "LIMITED_COVERAGE_UNAVAILABLE"}</strong> ({summary?.exact_nearest_dc_coverage_pct ?? "—"}% exact)
+          <h3 style={{ margin: 0, fontSize: "1.2rem" }}>India Data Center Map</h3>
+          <p className="muted-meta" style={{ margin: "3px 0 0" }}>
+            Click any pin to see what we know about its size, electricity, water, and owner.
+            When several sites share the same area, click the pin to spread them out.
           </p>
         </div>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-          <span style={{ background: "#fef3c7", color: "#92400e", padding: "3px 8px", borderRadius: 999, fontSize: "0.72rem", fontWeight: 600 }}>
-            actual_production_eligibility: NULL
-          </span>
-          <button
-            type="button"
-            className="btn-secondary"
-            style={{ fontSize: "0.75rem", padding: "4px 9px" }}
-            onClick={() => setShowCompleteness((v) => !v)}
-          >
-            {showCompleteness ? "Hide V3 Completeness" : "V3 Domain Completeness (14)"}
-          </button>
-          <button
-            type="button"
-            className="btn-secondary"
-            style={{ fontSize: "0.75rem", padding: "4px 9px" }}
-            onClick={() => {
-              setSelectedState("ALL");
-              setSelectedDistrict("ALL");
-              setSearchQ("");
-              setExpandedStackKey(null);
-              setPage(1);
-              setActiveCategories(new Set(PIN_CATEGORIES.map((c) => c.key)));
-              boundaryKeyRef.current += 1;
-              setTargetView({ center: [22.2, 82.0], zoom: 5 });
-            }}
-          >
-            Reset India View
-          </button>
-          <button type="button" className="btn-secondary" style={{ fontSize: "0.75rem", padding: "4px 9px" }} onClick={() => setFullscreen((f) => !f)}>
-            {fullscreen ? "Exit Fullscreen" : "Fullscreen"}
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button type="button" className="btn-secondary" onClick={resetAll}>Reset view</button>
+          <button type="button" className="btn-secondary" onClick={() => setFullscreen((f) => !f)}>
+            {fullscreen ? "Exit full screen" : "Full screen"}
           </button>
         </div>
       </div>
 
       {error && <div className="banner-err" role="alert">{error}</div>}
-      {loading && <p className="muted-meta">Loading 654 V3 records, 357 individual pins, 9,156 matrix cells, 36 states, and 792 districts...</p>}
+      {loading && <p className="muted-meta">Loading India map locations...</p>}
 
-      {/* Live API-Derived V3 KPI Strip (Zero Hardcoded Counts!) */}
+      {/* Simple Separated Summary Counts */}
       {summary && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 7, marginBottom: 10 }}>
-          <Kpi label="Historical Records" value={summary.total_historical_records} sub={`Dedup: ${summary.deduplicated_tracked_entities}`} />
-          <Kpi label="Displayed Pins" value={summary.displayed_locations_total} sub={`Pub: ${summary.public_facility_markers} | Ctx: ${summary.research_context_markers}`} />
-          <Kpi label="Distinct Coords" value={summary.distinct_coordinate_positions} sub={`${summary.overlapping_coordinate_groups} overlap groups`} />
-          <Kpi label="Physical Eligible" value={summary.physical_facility_eligible} sub={`Op: ${summary.proposed_operating_physical}`} />
-          <Kpi label="Inventory-Only" value={summary.inventory_only_records} sub="NULL display geom" />
-          <Kpi label="Approx / Exact" value={`${summary.approximate_displayed_locations} / ${summary.exact_distance_eligible_markers}`} sub="Exact: IN-MH-039 only" />
-          <Kpi label="States / Districts" value={`${summary.states_and_uts} / ${summary.revenue_districts}`} sub="ADM2 poly: UNAVAILABLE" />
-          <Kpi label="V3 Matrix Cells" value={summary.v3_matrix_rows} sub={`Rec: ${summary.v3_recovered_existing_observations} | Web: ${summary.v3_web_verified_observations}`} />
-          <Kpi label="Web Sources" value={`${summary.v3_web_sources} V3 / ${summary.v2_web_sources} V2`} sub={`Withheld: ${summary.sensitive_withheld_entities}`} />
+        <div className="grid-4" style={{ marginBottom: 14 }}>
+          <div className="kpi kpi-green">
+            <div className="label">Operating Data Centers</div>
+            <div className="val">{simpleCounts.operatingAll}</div>
+            <div className="kpi-sub">{simpleCounts.operatingMapped} shown with a map pin</div>
+          </div>
+          <div className="kpi kpi-orange">
+            <div className="label">Upcoming Projects</div>
+            <div className="val">{simpleCounts.upcoming}</div>
+            <div className="kpi-sub">Under construction or planned</div>
+          </div>
+          <div className="kpi kpi-teal">
+            <div className="label">University &amp; Research</div>
+            <div className="val">{simpleCounts.academic}</div>
+            <div className="kpi-sub">Academic computing centers</div>
+          </div>
+          <div className="kpi">
+            <div className="label">Other Records <InfoTip customText="Includes possible facilities, cloud region references, and background entries." /></div>
+            <div className="val">{simpleCounts.otherTotal}</div>
+            <div className="kpi-sub">{inventoryOnlyRows.length} total items have no map pin</div>
+          </div>
         </div>
       )}
 
-      {/* Collapsible Live 14-Domain V3 Completeness Summary */}
-      {showCompleteness && boot?.domain_completeness_summary && (
-        <div className="table-scroll" style={{ marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6, maxHeight: 280, overflowY: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.73rem" }}>
-            <thead>
-              <tr style={{ background: "#f1f5f9" }}>
-                <th>Parameter</th>
-                <th>Applicable</th>
-                <th>Pre-V3</th>
-                <th>Recovered</th>
-                <th>Web-Verified</th>
-                <th>Final Disclosed</th>
-                <th>Context Only</th>
-                <th>Unavailable</th>
-                <th>Withheld</th>
-                <th>Pre → Post %</th>
-              </tr>
-            </thead>
-            <tbody>
-              {boot.domain_completeness_summary.map((d) => (
-                <tr key={d.parameter_id}>
-                  <td><strong>{d.parameter_name}</strong><br /><small>{d.parameter_id}</small></td>
-                  <td>{d.applicable_facility_population}</td>
-                  <td>{d.previously_disclosed_count}</td>
-                  <td>{d.recovered_existing_obs_count}</td>
-                  <td>{d.newly_web_verified_obs_count}</td>
-                  <td><strong>{d.final_disclosed_facility_count}</strong></td>
-                  <td>{d.context_only_count}</td>
-                  <td>{d.remaining_unavailable_count}</td>
-                  <td>{d.withheld_sensitive_count}</td>
-                  <td>{d.pre_v3_completeness_pct}% → <strong>{d.post_v3_completeness_pct}%</strong></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {/* Search & Dependent State -> District Controls */}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 8, alignItems: "center" }}>
-        <select className="input" style={{ maxWidth: 225 }} value={selectedState} onChange={(e) => handleSelectState(e.target.value)} aria-label="Select State or UT">
-          <option value="ALL">All 36 States / UTs</option>
+      {/* Easy State, District, Company & Search Filters */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(185px, 1fr))", gap: 9, marginBottom: 10 }}>
+        <select className="input" value={selectedState} onChange={(e) => handleSelectState(e.target.value)} aria-label="Filter by state">
+          <option value="ALL">All states &amp; UTs (36)</option>
           {statesList.map((s) => (
             <option key={s.jurisdiction_id} value={s.jurisdiction_id}>
-              {s.state_ut} ({s.v3_total ?? s.records} rec | {s.v3_displayed ?? 0} pins)
+              {s.state_ut}
             </option>
           ))}
         </select>
 
-        <select className="input" style={{ maxWidth: 225 }} value={selectedDistrict} onChange={(e) => { setSelectedDistrict(e.target.value); setPage(1); }} aria-label="Select District">
-          <option value="ALL">All {stateDistricts.length} Districts</option>
+        <select className="input" value={selectedDistrict} onChange={(e) => { setSelectedDistrict(e.target.value); setPage(1); }} aria-label="Filter by district">
+          <option value="ALL">All districts</option>
           {stateDistricts.map((d) => (
             <option key={d.district_key} value={d.district}>
-              {d.district} ({d.state_ut})
+              {d.district}
             </option>
+          ))}
+        </select>
+
+        <select className="input" value={selectedCompany} onChange={(e) => { setSelectedCompany(e.target.value); setPage(1); }} aria-label="Filter by company">
+          <option value="ALL">All companies &amp; owners</option>
+          {companiesList.map((name) => (
+            <option key={name} value={name}>{name}</option>
           ))}
         </select>
 
         <input
           className="input"
-          style={{ maxWidth: 260 }}
-          placeholder="Search name, operator, ID, city, district..."
+          placeholder="Search name, city, or company"
           value={searchQ}
           onChange={(e) => { setSearchQ(e.target.value); setPage(1); }}
         />
-
-        <label style={{ fontSize: "0.8rem", display: "inline-flex", alignItems: "center", gap: 4 }}>
-          <input type="checkbox" checked={showBoundaries} onChange={(e) => setShowBoundaries(e.target.checked)} />
-          Subtle State Boundaries (36)
-        </label>
-        <span className="muted-meta" style={{ fontSize: "0.78rem" }}>
-          Showing <strong>{displayedPins.length}</strong> individual pins • <strong>{inventoryOnlyRows.length}</strong> inventory-only
-        </span>
       </div>
 
-      {/* Interactive Pin Category Legend & Toggles */}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
+      {/* Clear Color Legend (click to show/hide) */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10, alignItems: "center" }}>
         {PIN_CATEGORIES.map((c) => {
           const active = activeCategories.has(c.key);
           const cnt = summary?.pin_category_counts?.[c.key] || 0;
@@ -416,10 +390,10 @@ export default function IndiaNationalMapPanel() {
               style={{
                 display: "inline-flex",
                 alignItems: "center",
-                gap: 5,
-                padding: "3px 8px",
+                gap: 6,
+                padding: "4px 10px",
                 borderRadius: 999,
-                fontSize: "0.72rem",
+                fontSize: "0.78rem",
                 cursor: "pointer",
                 border: active ? `1.5px solid ${c.color}` : "1px solid #cbd5e1",
                 background: active ? "#ffffff" : "#f1f5f9",
@@ -434,26 +408,31 @@ export default function IndiaNationalMapPanel() {
         })}
       </div>
 
-      {/* Quick Regional Presets */}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 8 }}>
+      {/* Quick City Buttons */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10, alignItems: "center" }}>
+        <span style={{ fontSize: "0.78rem", color: "#5b6b7f", marginRight: 2 }}>Jump to:</span>
         {PRESET_VIEWS.map(([lbl, center, z]) => (
           <button
             key={lbl}
             type="button"
             className="btn-secondary"
-            style={{ padding: "2px 8px", fontSize: "0.73rem" }}
+            style={{ padding: "4px 10px", fontSize: "0.78rem" }}
             onClick={() => setTargetView({ center, zoom: z })}
           >
             {lbl}
           </button>
         ))}
+        <label style={{ fontSize: "0.8rem", display: "inline-flex", alignItems: "center", gap: 5, marginLeft: "auto" }}>
+          <input type="checkbox" checked={showBoundaries} onChange={(e) => setShowBoundaries(e.target.checked)} />
+          Show state borders
+        </label>
       </div>
 
-      {/* Main Individual-Pin Leaflet Map */}
-      <div style={{ height: fullscreen ? "68vh" : 530, borderRadius: 6, overflow: "hidden", border: "1px solid #cbd5e1", position: "relative" }}>
+      {/* Interactive Individual-Pin Map */}
+      <div style={{ height: fullscreen ? "68vh" : 520, borderRadius: 10, overflow: "hidden", border: "1px solid #cbd5e1", position: "relative" }}>
         <MapContainer center={[22.2, 82.0]} zoom={5} style={{ height: "100%", width: "100%" }}>
           <TileLayer
-            attribution="&copy; OpenStreetMap contributors | Boundaries: geoBoundaries (CC BY 4.0)"
+            attribution="&copy; OpenStreetMap contributors | Borders: geoBoundaries"
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
           <MapViewportController targetView={targetView} fitFeature={selectedBoundaryFeature} onZoom={setZoom} />
@@ -462,12 +441,12 @@ export default function IndiaNationalMapPanel() {
           <Pane name="indiaBoundariesV2" style={{ zIndex: 310 }}>
             {showBoundaries && boot?.boundaries && (
               <GeoJSON
-                key={`bnd-v2-${selectedState}-${boundaryKeyRef.current}`}
+                key={`bnd-v3-${selectedState}-${boundaryKeyRef.current}`}
                 data={boot.boundaries}
                 style={(feat) => {
                   const isSel = selectedState !== "ALL" && feat.properties?.jurisdiction_id === selectedState;
                   return {
-                    color: isSel ? "#0f172a" : "#64748b",
+                    color: isSel ? "#142c4c" : "#64748b",
                     weight: isSel ? 2.4 : 0.9,
                     fillColor: isSel ? "#0d9488" : "#cbd5e1",
                     fillOpacity: isSel ? 0.14 : 0.05,
@@ -480,7 +459,6 @@ export default function IndiaNationalMapPanel() {
             )}
           </Pane>
 
-          {/* Connecting lines when an overlapping group is fanned out */}
           <Pane name="spiderLegs" style={{ zIndex: 550 }}>
             {expandedStackKey &&
               expandedItems.map((item, idx) => {
@@ -488,17 +466,13 @@ export default function IndiaNationalMapPanel() {
                 return (
                   <Polyline
                     key={`leg-${item.canonical_entity_id}`}
-                    positions={[
-                      [item.display_lat, item.display_lon],
-                      pos,
-                    ]}
+                    positions={[[item.display_lat, item.display_lon], pos]}
                     pathOptions={{ color: "#334155", weight: 1.3, dashArray: "3 3", opacity: 0.85 }}
                   />
                 );
               })}
           </Pane>
 
-          {/* Individual Teardrop Markers — ONE per eligible canonical entity (NO clustering!) */}
           <Pane name="individualPins" style={{ zIndex: 620 }}>
             {displayedPins.map((e) => {
               const group = coordGroups.get(e.coord_group_key) || [e];
@@ -525,20 +499,19 @@ export default function IndiaNationalMapPanel() {
                   zIndexOffset={isSelected ? 1000 : isExpanded ? 500 : e.exact_distance_eligible === 1 ? 400 : 0}
                   eventHandlers={{
                     click: () => {
-                      if (isStacked && !isExpanded) {
-                        setExpandedStackKey(e.coord_group_key);
-                      }
+                      if (isStacked && !isExpanded) setExpandedStackKey(e.coord_group_key);
                       setTargetView({ center: pos, zoom: Math.max(zoom, isStacked ? 12 : 10) });
                       openDrawer(e.canonical_entity_id);
                     },
                   }}
                 >
                   <Tooltip direction="top" offset={[0, -24]} opacity={0.96}>
-                    <div style={{ fontSize: "0.73rem", lineHeight: 1.3 }}>
+                    <div style={{ fontSize: "0.78rem", lineHeight: 1.35 }}>
                       <strong>{e.entity_name}</strong><br />
-                      {e.historical_facility_id} • {e.state_ut}<br />
-                      <em>{e.exact_distance_eligible === 1 ? "Exact public building" : `${e.precision_class} (Approx)`}</em>
-                      {isStacked && !isExpanded && <div style={{ color: "#b45309", fontWeight: 700 }}>Click to fan out {group.length} co-located pins</div>}
+                      {e.district ? `${e.district}, ` : ""}{e.state_ut}<br />
+                      <span>{friendlyLifecycle(e.national_lifecycle)}</span><br />
+                      <em style={{ color: "#475569" }}>{friendlyPrecision(e.precision_class)}</em>
+                      {isStacked && !isExpanded && <div style={{ color: "#b45309", fontWeight: 600 }}>Click to see {group.length} locations here</div>}
                     </div>
                   </Tooltip>
                 </Marker>
@@ -547,7 +520,6 @@ export default function IndiaNationalMapPanel() {
           </Pane>
         </MapContainer>
 
-        {/* Expandable Overlapping-Location List Overlay */}
         {expandedStackKey && expandedItems.length > 1 && (
           <div
             style={{
@@ -556,18 +528,18 @@ export default function IndiaNationalMapPanel() {
               left: 12,
               zIndex: 1200,
               maxWidth: 330,
-              maxHeight: 210,
+              maxHeight: 220,
               overflowY: "auto",
               background: "rgba(255,255,255,0.97)",
-              border: "1px solid #0f172a",
-              borderRadius: 6,
-              padding: 8,
-              boxShadow: "0 4px 16px rgba(15,23,42,0.22)",
-              fontSize: "0.74rem",
+              border: "1px solid #cbd5e1",
+              borderRadius: 10,
+              padding: 10,
+              boxShadow: "0 6px 18px rgba(15,23,42,0.18)",
+              fontSize: "0.8rem",
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-              <strong>{expandedItems.length} Co-located Entities (Original: {expandedStackKey})</strong>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+              <strong>{expandedItems.length} locations in this area</strong>
               <button type="button" onClick={() => setExpandedStackKey(null)} style={{ border: "none", background: "transparent", cursor: "pointer", fontWeight: 700 }}>✕</button>
             </div>
             {expandedItems.map((it) => (
@@ -575,47 +547,52 @@ export default function IndiaNationalMapPanel() {
                 key={it.canonical_entity_id}
                 onClick={() => openDrawer(it.canonical_entity_id)}
                 style={{
-                  padding: "4px 5px",
-                  borderTop: "1px solid #e2e8f0",
+                  padding: "6px 6px",
+                  borderTop: "1px solid #eef2f6",
                   cursor: "pointer",
+                  borderRadius: 5,
                   background: selectedEntityId === it.canonical_entity_id ? "#e0f2fe" : "transparent",
                 }}
               >
-                <span style={{ width: 8, height: 8, borderRadius: "50%", background: PIN_COLOR_MAP[it.pin_category], display: "inline-block", marginRight: 5 }} />
-                <strong>{it.entity_name}</strong> ({it.historical_facility_id})
+                <span style={{ width: 8, height: 8, borderRadius: "50%", background: PIN_COLOR_MAP[it.pin_category], display: "inline-block", marginRight: 6 }} />
+                <strong>{it.entity_name}</strong>
               </div>
             ))}
           </div>
         )}
       </div>
 
-      {/* Synchronized Searchable Inventory (ALL 654 incl. 297 Inventory-Only!) */}
-      <div style={{ marginTop: 12 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 6 }}>
-          <h4 style={{ margin: 0, fontSize: "0.9rem" }}>
-            Synchronized V3 Research Inventory ({filteredEntities.length} total — {displayedPins.length} mapped pins, {inventoryOnlyRows.length} inventory-only)
+      {/* Note about approximate locations */}
+      <p className="muted-footnote" style={{ marginTop: 8 }}>
+        Most map pins show the <strong>approximate city, park, or district area</strong> based on public sources. Exact building locations are only used when verified publicly.
+      </p>
+
+      {/* Clean Searchable List */}
+      <div style={{ marginTop: 16 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 8 }}>
+          <h4 style={{ margin: 0 }}>
+            Matching locations ({filteredEntities.length})
           </h4>
-          <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: "0.78rem" }}>
-            <button type="button" className="btn-secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Prev</button>
-            <span>Page {page} / {totalPages}</span>
-            <button type="button" className="btn-secondary" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>Next</button>
+          <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: "0.82rem" }}>
+            <button type="button" className="btn-secondary" style={{ padding: "4px 10px" }} disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</button>
+            <span>Page {page} of {totalPages}</span>
+            <button type="button" className="btn-secondary" style={{ padding: "4px 10px" }} disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>Next</button>
           </div>
         </div>
-        <div className="table-scroll" style={{ maxHeight: 280, overflowY: "auto" }}>
+        <div className="table-scroll" style={{ maxHeight: 300 }}>
           <table>
             <thead>
               <tr>
-                <th>Facility / Canonical ID</th>
-                <th>Entity Name</th>
-                <th>Operator</th>
-                <th>State / District</th>
-                <th>Lifecycle</th>
-                <th>Map Status</th>
+                <th>Name</th>
+                <th>Owner / Company</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Map Pin</th>
               </tr>
             </thead>
             <tbody>
               {pagedRows.length === 0 ? (
-                <tr><td colSpan={6} style={{ textAlign: "center", color: "#64748b" }}>No records match current filter.</td></tr>
+                <tr><td colSpan={5} style={{ textAlign: "center", color: "#64748b", padding: 16 }}>No matching locations found. Try clearing your filters.</td></tr>
               ) : (
                 pagedRows.map((e) => {
                   const hasPin = e.display_lat != null && e.display_lon != null;
@@ -627,26 +604,19 @@ export default function IndiaNationalMapPanel() {
                         if (hasPin) setTargetView({ center: [e.display_lat, e.display_lon], zoom: Math.max(zoom, 11) });
                         openDrawer(e.canonical_entity_id);
                       }}
-                      style={{ cursor: "pointer", background: isSel ? "#e0f2fe" : undefined }}
+                      className={isSel ? "row-selected" : "row-clickable"}
                     >
-                      <td><code>{e.historical_facility_id}</code><br /><small>{e.canonical_entity_id}</small></td>
                       <td><strong>{e.entity_name}</strong></td>
-                      <td><small>{e.operator_label || "Data unavailable"}</small></td>
-                      <td>{e.state_ut}<br /><small>{e.district || "Unavailable"}</small></td>
-                      <td><small>{e.national_lifecycle}</small></td>
+                      <td>{e.operator_label || <span style={{ color: "#64748b" }}>Not publicly available</span>}</td>
+                      <td>{e.district ? `${e.district}, ` : ""}{e.state_ut}</td>
+                      <td>{friendlyLifecycle(e.national_lifecycle)}</td>
                       <td>
-                        <span
-                          className="badge"
-                          style={{
-                            background: hasPin ? "#dcfce7" : "#f1f5f9",
-                            color: hasPin ? "#166534" : "#475569",
-                          }}
-                        >
+                        <span className={hasPin ? "pe-pill pe-pill-ok" : "pe-pill pe-pill-muted"}>
                           {e.exact_distance_eligible === 1
-                            ? "EXACT PIN"
+                            ? "Exact location"
                             : hasPin
-                            ? (e.public_marker === 1 ? "PUBLIC PIN (APPROX)" : "CONTEXT PIN (APPROX)")
-                            : "INVENTORY-ONLY (NO COORDS)"}
+                            ? "Approximate area"
+                            : "No map pin"}
                         </span>
                       </td>
                     </tr>
@@ -658,7 +628,56 @@ export default function IndiaNationalMapPanel() {
         </div>
       </div>
 
-      {/* Complete 6-Tab Scrollable Right-Side Facility Details Drawer */}
+      {/* Expandable Research Details (keeps ALL technical stats & 14-domain completeness accessible!) */}
+      {summary && (
+        <details className="adv-details" style={{ marginTop: 16 }}>
+          <summary>Research Details &amp; Data Coverage Statistics</summary>
+          <p className="muted-footnote" style={{ marginTop: 0 }}>
+            These technical figures show how complete our underlying research records are across India.
+          </p>
+          <div className="grid-4" style={{ marginBottom: 12 }}>
+            <div className="subcard"><strong>{summary.total_historical_records}</strong> total records ({summary.deduplicated_tracked_entities} unique)</div>
+            <div className="subcard"><strong>{summary.displayed_locations_total}</strong> mapped ({summary.public_facility_markers} public, {summary.research_context_markers} context)</div>
+            <div className="subcard"><strong>{summary.distinct_coordinate_positions}</strong> distinct map spots ({summary.overlapping_coordinate_groups} shared areas)</div>
+            <div className="subcard"><strong>{summary.exact_distance_eligible_markers}</strong> exact building pin • <strong>{summary.approximate_displayed_locations}</strong> approximate</div>
+            <div className="subcard"><strong>{summary.states_and_uts}</strong> states/UTs • <strong>{summary.revenue_districts}</strong> districts</div>
+            <div className="subcard"><strong>{summary.v3_web_sources + summary.v2_web_sources}</strong> cited source documents</div>
+            <div className="subcard"><strong>{summary.v3_recovered_existing_observations}</strong> recovered • <strong>{summary.v3_web_verified_observations}</strong> web-verified notes</div>
+            <div className="subcard"><strong>{summary.sensitive_withheld_entities}</strong> records with restricted details</div>
+          </div>
+          {boot?.domain_completeness_summary && (
+            <div className="table-scroll" style={{ maxHeight: 280 }}>
+              <table style={{ fontSize: "0.78rem" }}>
+                <thead>
+                  <tr>
+                    <th>Topic</th>
+                    <th>Applies To</th>
+                    <th>Information Available</th>
+                    <th>Company/Regional Only</th>
+                    <th>Not Public</th>
+                    <th>Restricted</th>
+                    <th>Coverage</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {boot.domain_completeness_summary.map((d) => (
+                    <tr key={d.parameter_id}>
+                      <td><strong>{d.parameter_name}</strong></td>
+                      <td>{d.applicable_facility_population}</td>
+                      <td>{d.final_disclosed_facility_count}</td>
+                      <td>{d.context_only_count}</td>
+                      <td>{d.remaining_unavailable_count}</td>
+                      <td>{d.withheld_sensitive_count}</td>
+                      <td><strong>{d.post_v3_completeness_pct}%</strong></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </details>
+      )}
+
       <FacilityDetailDrawer
         detail={drawerDetail}
         loading={drawerLoading}
@@ -666,16 +685,6 @@ export default function IndiaNationalMapPanel() {
         onClose={() => { setDrawerDetail(null); setSelectedEntityId(null); }}
         onZoomTo={(lat, lon) => setTargetView({ center: [lat, lon], zoom: 13 })}
       />
-    </div>
-  );
-}
-
-function Kpi({ label, value, sub }) {
-  return (
-    <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 6, padding: "5px 8px" }}>
-      <div style={{ fontSize: "0.68rem", color: "#475569" }}>{label}</div>
-      <div style={{ fontSize: "1.02rem", fontWeight: 700, color: "#0f172a" }}>{value}</div>
-      <div style={{ fontSize: "0.64rem", color: "#64748b" }}>{sub}</div>
     </div>
   );
 }

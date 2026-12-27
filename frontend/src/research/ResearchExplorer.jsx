@@ -42,11 +42,11 @@ export default function ResearchExplorer({
           }}
         >
           <div>
-            <h2 style={{ margin: 0, fontSize: "1.15rem", color: "var(--navy)" }}>
-              Research Explorer — Governed Multi-Country Corpus
+            <h2 style={{ margin: 0, fontSize: "1.18rem", color: "var(--navy)" }}>
+              Research Sources &amp; Full Explorer
             </h2>
-            <p className="muted-meta" style={{ margin: "2px 0 0" }}>
-              Frozen December 2026 Phase 13B Baseline • Read-only SQLite Research API • Each module queries live database endpoints
+            <p className="muted-meta" style={{ margin: "3px 0 0" }}>
+              Browse original source links, company ownership, investments, data availability, and detailed records across India, Singapore, and selected US states.
             </p>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -55,14 +55,14 @@ export default function ResearchExplorer({
               className={activeSection === "facility" ? "btn" : "btn-secondary"}
               onClick={() => onSelectFacility(selectedFacilityId || "IN-MH-014")}
             >
-              Facility Profile ({selectedFacilityId || "IN-MH-014"})
+              View Site Profile
             </button>
             <button
               type="button"
               className={activeSection === "national-v2" ? "btn" : "btn-secondary"}
               onClick={() => onChangeSection("national-v2")}
             >
-              Phase 15C V1.1 National Preview (V2)
+              India Research Summary
             </button>
           </div>
         </div>

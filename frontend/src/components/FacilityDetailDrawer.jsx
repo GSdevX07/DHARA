@@ -1,154 +1,83 @@
 import React, { useEffect, useState } from "react";
+import {
+  cleanContextText,
+  cleanValue,
+  friendlyApplicability,
+  friendlyConfidence,
+  friendlyLifecycle,
+  friendlyParamName,
+  friendlyPrecision,
+  hasRealValue,
+  InfoTip,
+  PARAM_QUESTIONS,
+  ScopeChip,
+  StatusPill,
+} from "../utils/plainEnglish.jsx";
 
 const TABS = [
-  ["overview", "OVERVIEW"],
-  ["infrastructure", "INFRASTRUCTURE"],
-  ["electricity", "ELECTRICITY & CARBON"],
-  ["water", "WATER & ENVIRONMENT"],
-  ["financial", "FINANCIAL & CORPORATE"],
-  ["sources", "SOURCES & VERIFICATION"],
+  ["overview", "About"],
+  ["infrastructure", "Infrastructure"],
+  ["electricity", "Electricity"],
+  ["water", "Water & Environment"],
+  ["financial", "Company & Investment"],
+  ["sources", "Sources"],
 ];
 
-const STATUS_META = {
-  REPORTED_MEASURED: { label: "Reported measured", bg: "#dcfce7", fg: "#166534", bd: "#86efac" },
-  REPORTED_DESIGN: { label: "Reported design", bg: "#dbeafe", fg: "#1e40af", bd: "#93c5fd" },
-  REPORTED_ESTIMATE: { label: "Reported estimate", bg: "#fef3c7", fg: "#92400e", bd: "#fcd34d" },
-  REPORTED_PLANNED: { label: "Reported planned", bg: "#ffedd5", fg: "#9a3412", bd: "#fdba74" },
-  REPORTED_HISTORICAL: { label: "Reported historical", bg: "#e0e7ff", fg: "#3730a3", bd: "#a5b4fc" },
-  CONTEXT_ONLY: { label: "Context only", bg: "#f3e8ff", fg: "#6b21a8", bd: "#d8b4fe" },
-  CONFLICTING_EVIDENCE: { label: "Conflicting evidence", bg: "#fee2e2", fg: "#991b1b", bd: "#fca5a5" },
-  IDENTIFIED_NOT_VERIFIED: { label: "Identified but not verified", bg: "#fef9c3", fg: "#854d0e", bd: "#fde047" },
-  UNAVAILABLE_AFTER_RESEARCH: { label: "Unavailable after research", bg: "#f1f5f9", fg: "#475569", bd: "#cbd5e1" },
-  NOT_APPLICABLE: { label: "Not applicable", bg: "#f8fafc", fg: "#64748b", bd: "#e2e8f0" },
-  WITHHELD_SENSITIVE: { label: "Withheld sensitive", bg: "#fce7f3", fg: "#9d174d", bd: "#f9a8d4" },
+const PARAM_TIPS = {
+  P02_CAPACITY: "it_capacity",
+  P07_PUE: "pue",
+  P08_WUE: "wue",
+  P09_CARBON_EMISSIONS: "scope2",
 };
 
-const BOUNDARY_PALETTE = {
-  FACILITY: ["#dcfce7", "#166534"],
-  CAMPUS: ["#ccfbf1", "#115e59"],
-  PROJECT: ["#ffedd5", "#9a3412"],
-  OPERATOR: ["#ede9fe", "#5b21b6"],
-  PARENT: ["#f3e8ff", "#6b21a8"],
-  COMPANY: ["#ede9fe", "#5b21b6"],
-  DISTRICT: ["#dbeafe", "#1e40af"],
-  STATE: ["#fef3c7", "#92400e"],
-  NATIONAL: ["#f1f5f9", "#334155"],
-  REGIONAL_GRID: ["#e0f2fe", "#075985"],
-  ACADEMIC_HOST: ["#cffafe", "#155e75"],
-};
-
-function disp(v, suffix = "") {
-  if (v === null || v === undefined || v === "") return "Data unavailable";
-  return `${v}${suffix}`;
-}
-
-function StatusBadge({ status }) {
-  const key = String(status || "UNAVAILABLE_AFTER_RESEARCH").toUpperCase();
-  const meta = STATUS_META[key] || { label: status || "Unavailable", bg: "#f1f5f9", fg: "#475569", bd: "#cbd5e1" };
+function AnswerCard({ question, value, status, observationLevel, period, missingReason, tipKey, extraNote }) {
+  const real = hasRealValue(value);
   return (
-    <span
+    <div
       style={{
-        display: "inline-block",
-        background: meta.bg,
-        color: meta.fg,
-        border: `1px solid ${meta.bd}`,
-        fontSize: "0.65rem",
-        fontWeight: 700,
-        padding: "1px 6px",
-        borderRadius: 999,
-        whiteSpace: "nowrap",
+        background: real ? "#ffffff" : "#f8fafc",
+        border: `1px solid ${real ? "#cbd9ec" : "#e2e8f0"}`,
+        borderRadius: 10,
+        padding: "11px 13px",
       }}
     >
-      {meta.label}
-    </span>
-  );
-}
-
-function ScopeTag({ label }) {
-  const norm = String(label || "NATIONAL").toUpperCase();
-  const [bg, fg] = BOUNDARY_PALETTE[norm] || BOUNDARY_PALETTE.NATIONAL;
-  return (
-    <span
-      style={{
-        display: "inline-block",
-        background: bg,
-        color: fg,
-        fontSize: "0.63rem",
-        fontWeight: 700,
-        padding: "1px 6px",
-        borderRadius: 4,
-        marginLeft: 5,
-        whiteSpace: "nowrap",
-      }}
-    >
-      {norm.replace(/_/g, " ")}
-    </span>
-  );
-}
-
-function FieldGrid({ items }) {
-  return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(185px, 1fr))", gap: 7, marginBottom: 12 }}>
-      {items.map(([k, v]) => (
-        <div key={k} style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 6, padding: "6px 8px" }}>
-          <div style={{ fontSize: "0.67rem", color: "#64748b" }}>{k}</div>
-          <div style={{ fontSize: "0.79rem", color: v === "Data unavailable" ? "#94a3b8" : "#0f172a", fontWeight: v === "Data unavailable" ? 400 : 600, wordBreak: "break-word" }}>
-            {v}
-          </div>
+      <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 6, alignItems: "center", marginBottom: 5 }}>
+        <div style={{ fontSize: "0.86rem", fontWeight: 700, color: "#142c4c" }}>
+          {question}
+          {tipKey && <InfoTip termKey={tipKey} />}
         </div>
-      ))}
+        <div style={{ display: "flex", gap: 4, flexWrap: "wrap", alignItems: "center" }}>
+          <StatusPill status={status} observationLevel={observationLevel} />
+          {observationLevel && observationLevel !== "FACILITY" && <ScopeChip level={observationLevel} />}
+        </div>
+      </div>
+      <div style={{ fontSize: "0.9rem", color: real ? "#0f172a" : "#64748b", fontWeight: real ? 600 : 400 }} className="word-safe">
+        {real ? value : (cleanContextText(missingReason) || "Not publicly available")}
+      </div>
+      {(period || extraNote) && (
+        <div style={{ fontSize: "0.75rem", color: "#64748b", marginTop: 4 }}>
+          {period && <span>Year / period: {cleanContextText(period)}</span>}
+          {period && extraNote && <span> • </span>}
+          {extraNote && <span>{extraNote}</span>}
+        </div>
+      )}
     </div>
   );
 }
 
-function V3ParameterCards({ rows, emptyMsg = "No V3 parameters available for this domain." }) {
-  if (!rows || rows.length === 0) {
-    return <p style={{ fontSize: "0.78rem", color: "#94a3b8", margin: "4px 0 12px" }}>{emptyMsg}</p>;
-  }
+function SimpleFactGrid({ items }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-      {rows.map((p, idx) => {
-        const hasVal = p.value_text !== null && p.value_text !== undefined && String(p.value_text).trim() !== "";
-        const isContextOnly = p.availability_status === "CONTEXT_ONLY";
-        const isWithheld = p.availability_status === "WITHHELD_SENSITIVE";
-        const isUnavailable = p.availability_status === "UNAVAILABLE_AFTER_RESEARCH" || p.availability_status === "NOT_APPLICABLE";
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 9, marginBottom: 14 }}>
+      {items.map(([label, val, tipKey]) => {
+        const isMissing = val === "Not publicly available" || !val;
         return (
-          <div
-            key={`${p.parameter_id}-${idx}`}
-            data-testid={`v3-param-${p.parameter_id}`}
-            style={{
-              background: isContextOnly ? "#faf5ff" : isWithheld ? "#fdf2f8" : isUnavailable ? "#f8fafc" : "#ffffff",
-              border: `1px solid ${isContextOnly ? "#d8b4fe" : isWithheld ? "#f9a8d4" : isUnavailable ? "#e2e8f0" : "#cbd5e1"}`,
-              borderRadius: 6,
-              padding: "8px 10px",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 6, alignItems: "center", marginBottom: 4 }}>
-              <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "#0f172a" }}>
-                {p.parameter_name || p.parameter_id}
-                <ScopeTag label={p.observation_level || "FACILITY"} />
-              </div>
-              <StatusBadge status={p.availability_status} />
+          <div key={label} style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: "9px 11px" }}>
+            <div style={{ fontSize: "0.75rem", color: "#5b6b7f", marginBottom: 2 }}>
+              {label}
+              {tipKey && <InfoTip termKey={tipKey} />}
             </div>
-            <div style={{ fontSize: "0.8rem", color: hasVal ? "#0f172a" : "#64748b", fontWeight: hasVal ? 600 : 400, wordBreak: "break-word", marginBottom: 4 }}>
-              {hasVal ? (
-                <>
-                  {p.value_text}
-                  {p.unit ? <span style={{ color: "#475569", fontWeight: 400 }}> ({p.unit})</span> : null}
-                </>
-              ) : (
-                p.missing_reason || "Data unavailable — never substituted with zero."
-              )}
-            </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 10, fontSize: "0.68rem", color: "#64748b" }}>
-              {p.measurement_basis && <span><strong>Basis:</strong> {p.measurement_basis}</span>}
-              {p.reporting_period && <span><strong>Period:</strong> {p.reporting_period}</span>}
-              {p.evidence_grade && <span><strong>Grade:</strong> {p.evidence_grade}</span>}
-              {isContextOnly && (
-                <span style={{ color: "#6b21a8", fontWeight: 600 }}>
-                  Operator/regional context only — NOT a facility-level measurement
-                </span>
-              )}
+            <div style={{ fontSize: "0.88rem", color: isMissing ? "#64748b" : "#0f172a", fontWeight: isMissing ? 400 : 600 }} className="word-safe">
+              {val || "Not publicly available"}
             </div>
           </div>
         );
@@ -157,53 +86,53 @@ function V3ParameterCards({ rows, emptyMsg = "No V3 parameters available for thi
   );
 }
 
-function ContextBox({ title, scope, text, disclaimer }) {
-  if (!text) return null;
+function ContextNote({ title, text, note, tipKey }) {
+  const cleaned = cleanContextText(text);
+  if (!cleaned) return null;
   return (
-    <div style={{ background: "#f0f9ff", border: "1px solid #bae6fd", borderRadius: 6, padding: "7px 10px", marginBottom: 10 }}>
-      <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "#0c4a6e", marginBottom: 2 }}>
-        {title}<ScopeTag label={scope} />
+    <div style={{ background: "#f0f9ff", border: "1px solid #bae6fd", borderRadius: 9, padding: "10px 12px", marginBottom: 12 }}>
+      <div style={{ fontSize: "0.82rem", fontWeight: 700, color: "#0c4a6e", marginBottom: 3 }}>
+        {title}
+        {tipKey && <InfoTip termKey={tipKey} />}
+        <ScopeChip level="REGIONAL_GRID" />
       </div>
-      <div style={{ fontSize: "0.76rem", color: "#0f172a", wordBreak: "break-word" }}>{text}</div>
-      {disclaimer && <div style={{ fontSize: "0.67rem", color: "#475569", marginTop: 3 }}>{disclaimer}</div>}
+      <div style={{ fontSize: "0.84rem", color: "#0f172a" }} className="word-safe">{cleaned}</div>
+      {note && <div style={{ fontSize: "0.75rem", color: "#475569", marginTop: 4 }}>{note}</div>}
     </div>
   );
 }
 
-function DataTable({ rows, emptyMsg = "Data unavailable", maxCols = 6 }) {
+function SimpleTable({ rows, emptyText = "No records publicly available for this section." }) {
   if (!rows || rows.length === 0) {
-    return <p style={{ fontSize: "0.76rem", color: "#94a3b8", margin: "4px 0 10px" }}>{emptyMsg}</p>;
+    return <p style={{ fontSize: "0.84rem", color: "#64748b", margin: "4px 0 12px" }}>{emptyText}</p>;
   }
-  const cols = Object.keys(rows[0])
-    .filter((c) => c !== "global_source_id" && c !== "raw_state_json" && c !== "canonical_entity_id")
-    .slice(0, maxCols);
+  const cols = Object.keys(rows[0]).filter((c) => c !== "global_source_id" && c !== "raw_state_json" && c !== "canonical_entity_id").slice(0, 6);
+  const prettyCol = (c) => c.replace(/_/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase());
   return (
-    <div style={{ overflowX: "auto", marginBottom: 12, border: "1px solid #e2e8f0", borderRadius: 6 }}>
-      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.73rem" }}>
+    <div className="table-scroll" style={{ marginBottom: 12 }}>
+      <table style={{ fontSize: "0.8rem" }}>
         <thead>
-          <tr style={{ background: "#f1f5f9" }}>
+          <tr>
             {cols.map((c) => (
-              <th key={c} style={{ textAlign: "left", padding: "5px 6px", borderBottom: "1px solid #cbd5e1", whiteSpace: "nowrap" }}>
-                {c}
-              </th>
+              <th key={c} style={{ whiteSpace: "nowrap" }}>{prettyCol(c)}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={i} style={{ borderBottom: "1px solid #f1f5f9" }}>
+            <tr key={i}>
               {cols.map((c) => {
                 const v = r[c];
                 return (
-                  <td key={c} style={{ padding: "4px 6px", maxWidth: 210, wordBreak: "break-word" }}>
-                    {v === null || v === undefined || v === "" ? (
-                      <span style={{ color: "#94a3b8" }}>Data unavailable</span>
+                  <td key={c} className="word-safe" style={{ maxWidth: 230 }}>
+                    {!hasRealValue(v) ? (
+                      <span style={{ color: "#64748b" }}>Not publicly available</span>
                     ) : String(v).startsWith("http") ? (
-                      <a href={String(v)} target="_blank" rel="noreferrer" style={{ color: "#0369a1" }}>Link</a>
+                      <a href={String(v)} target="_blank" rel="noreferrer" className="source-link">Open link →</a>
                     ) : c === "availability_status" ? (
-                      <StatusBadge status={v} />
+                      <StatusPill status={v} observationLevel={r.observation_level} />
                     ) : (
-                      String(v)
+                      cleanContextText(v)
                     )}
                   </td>
                 );
@@ -232,48 +161,80 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
   const fin = detail?.financial_and_corporate || {};
   const src = detail?.sources_and_verification || {};
   const geoCtx = detail?.geographic_context || {};
-  const appAudit = detail?.applicability_audit || {};
+
+  const renderParamCards = (rows) => (
+    <div style={{ display: "flex", flexDirection: "column", gap: 9, marginBottom: 14 }}>
+      {(rows || []).map((p, idx) => (
+        <AnswerCard
+          key={`${p.parameter_id}-${idx}`}
+          question={PARAM_QUESTIONS[p.parameter_id] || friendlyParamName(p.parameter_id, p.parameter_name)}
+          value={hasRealValue(p.value_text) ? cleanValue(p.value_text, p.unit) : null}
+          status={p.availability_status}
+          observationLevel={p.observation_level}
+          period={p.reporting_period}
+          missingReason={
+            p.availability_status === "WITHHELD_SENSITIVE"
+              ? "Restricted information — not publicly shared for safety or privacy."
+              : p.availability_status === "NOT_APPLICABLE"
+              ? "Not applicable for this type of record."
+              : "Not publicly available."
+          }
+          tipKey={PARAM_TIPS[p.parameter_id]}
+          extraNote={
+            p.availability_status === "CONTEXT_ONLY"
+              ? "Applies to the whole company or region, not just this building."
+              : p.availability_status === "REPORTED_DESIGN"
+              ? "Designed figure on paper — actual daily use may differ."
+              : ""
+          }
+        />
+      ))}
+    </div>
+  );
+
+  const locationText = [ov.city, ov.district, ov.state_ut].filter((x) => hasRealValue(x)).join(", ") || "Not publicly available";
+  const allSources = [
+    ...(src.v3_web_sources || []).map((s) => ({
+      title: s.document_title || s.publisher || "Official source",
+      publisher: s.publisher || "Source document",
+      date: s.publication_date || s.reporting_period || "",
+      url: s.source_url,
+    })),
+    ...(src.map_web_sources_v2 || []).map((s) => ({
+      title: s.source_title || s.publisher || "Reference link",
+      publisher: s.publisher || "Web reference",
+      date: s.retrieved_date || "",
+      url: s.url || s.source_url,
+    })),
+  ].filter((s) => s.url);
 
   return (
     <aside
       role="dialog"
-      aria-label="Facility Research Details Drawer"
+      aria-label="Data center details"
       style={{
         position: "fixed",
         top: 0,
         right: 0,
         bottom: 0,
-        width: "min(600px, 96vw)",
+        width: "min(620px, 96vw)",
         background: "#ffffff",
-        boxShadow: "-8px 0 30px rgba(15,23,42,0.28)",
+        boxShadow: "-10px 0 32px rgba(15,23,42,0.22)",
         zIndex: 3000,
         display: "flex",
         flexDirection: "column",
-        borderLeft: "2px solid #0f172a",
+        borderLeft: "1px solid #cbd5e1",
       }}
     >
-      {/* Header */}
-      <div style={{ padding: "12px 14px", background: "#0f172a", color: "#fff", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
+      {/* Clean Header */}
+      <div style={{ padding: "14px 16px", background: "#142c4c", color: "#fff", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: "0.7rem", color: "#94a3b8", letterSpacing: 0.35 }}>
-            {ov.canonical_entity_id || "—"} • {ov.historical_facility_id || "—"} • V3 Read-Only • Grade: {disp(ov.evidence_grade)}
-          </div>
-          <h3 style={{ margin: "3px 0 2px", fontSize: "0.98rem", color: "#fff", wordBreak: "break-word" }}>
-            {loading ? "Loading V3 facility research profile..." : disp(ov.entity_name)}
+          <h3 style={{ margin: "0 0 4px", fontSize: "1.06rem", color: "#fff" }} className="word-safe">
+            {loading ? "Loading facility information..." : (ov.entity_name || "Data Center Details")}
           </h3>
           {!loading && ov.state_ut && (
-            <div style={{ fontSize: "0.74rem", color: "#cbd5e1", display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
-              <span>{ov.state_ut} • {disp(ov.district)} • {disp(ov.operational_status)}</span>
-              {ov.applicability_class && (
-                <span style={{ background: "#1e293b", border: "1px solid #475569", padding: "0 6px", borderRadius: 4, fontSize: "0.66rem" }}>
-                  {ov.applicability_class}
-                </span>
-              )}
-              {ov.is_sensitive_withheld === 1 && (
-                <span style={{ background: "#9d174d", color: "#fff", padding: "0 6px", borderRadius: 4, fontSize: "0.66rem", fontWeight: 700 }}>
-                  Sensitive / Withheld
-                </span>
-              )}
+            <div style={{ fontSize: "0.82rem", color: "#dbeafe" }}>
+              {locationText} • {friendlyLifecycle(ov.operational_status)}
             </div>
           )}
         </div>
@@ -282,24 +243,24 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
             <button
               type="button"
               onClick={() => onZoomTo(ov.display_lat, ov.display_lon)}
-              style={{ background: "#0d9488", color: "#fff", border: "none", borderRadius: 4, padding: "4px 9px", fontSize: "0.74rem", cursor: "pointer" }}
+              style={{ background: "#0d9488", color: "#fff", border: "none", borderRadius: 6, padding: "5px 10px", fontSize: "0.8rem", fontWeight: 600, cursor: "pointer" }}
             >
-              Zoom
+              Show on map
             </button>
           )}
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Facility Detail Drawer"
-            style={{ background: "#334155", color: "#fff", border: "none", borderRadius: 4, padding: "4px 10px", fontSize: "0.8rem", cursor: "pointer" }}
+            aria-label="Close panel"
+            style={{ background: "#334155", color: "#fff", border: "none", borderRadius: 6, padding: "5px 11px", fontSize: "0.84rem", cursor: "pointer" }}
           >
             ✕
           </button>
         </div>
       </div>
 
-      {/* 6 Tab Bar */}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 4, padding: "8px 10px", background: "#f8fafc", borderBottom: "1px solid #cbd5e1" }}>
+      {/* 6 Friendly Tabs */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 5, padding: "9px 12px", background: "#f8fafc", borderBottom: "1px solid #dce4ee" }}>
         {TABS.map(([k, lbl]) => (
           <button
             key={k}
@@ -307,13 +268,13 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
             data-testid={`drawer-tab-${k}`}
             onClick={() => setTab(k)}
             style={{
-              padding: "4px 8px",
-              borderRadius: 4,
-              border: tab === k ? "1px solid #0f172a" : "1px solid #cbd5e1",
-              background: tab === k ? "#0f172a" : "#ffffff",
+              padding: "6px 11px",
+              borderRadius: 999,
+              border: tab === k ? "1px solid #142c4c" : "1px solid #cbd5e1",
+              background: tab === k ? "#142c4c" : "#ffffff",
               color: tab === k ? "#ffffff" : "#334155",
-              fontSize: "0.68rem",
-              fontWeight: 700,
+              fontSize: "0.78rem",
+              fontWeight: 600,
               cursor: "pointer",
             }}
           >
@@ -322,250 +283,231 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
         ))}
       </div>
 
-      {/* Scrollable Body */}
-      <div style={{ flex: 1, overflowY: "auto", padding: "12px 14px" }}>
-        {loading && <p style={{ color: "#64748b", fontSize: "0.85rem" }}>Fetching complete V3 record across all 6 read-only views (14 domains)...</p>}
-        {error && <div className="banner-err">Error loading V3 facility details: {error}</div>}
+      {/* Body */}
+      <div style={{ flex: 1, overflowY: "auto", padding: "14px 16px" }}>
+        {loading && <p style={{ color: "#5b6b7f", fontSize: "0.9rem" }}>Loading details for this location...</p>}
+        {error && <div className="banner-err">Sorry, we couldn't load details for this location right now.</div>}
 
         {!loading && !error && detail && tab === "overview" && (
           <div>
-            <h4 style={{ marginTop: 0, fontSize: "0.86rem" }}>Identity, Applicability &amp; Location<ScopeTag label="FACILITY" /></h4>
-            <FieldGrid
+            <SimpleFactGrid
               items={[
-                ["Data Center Name", disp(ov.entity_name)],
-                ["Facility ID (Hist)", disp(ov.historical_facility_id)],
-                ["Canonical Entity ID", disp(ov.canonical_entity_id)],
-                ["Operator", disp(ov.operator)],
-                ["Parent Company", disp(ov.parent_company)],
-                ["Ownership Structure", disp(ov.ownership_structure)],
-                ["Facility Type", disp(ov.facility_type)],
-                ["Operational Status", disp(ov.operational_status)],
-                ["V3 Applicability Class", disp(ov.applicability_class)],
-                ["Operating Consumption Applicable?", ov.operating_consumption_applicable === 1 ? "Yes" : "No"],
-                ["Design Specs Applicable?", ov.design_specs_applicable === 1 ? "Yes" : "No"],
-                ["Sensitive / Withheld?", ov.is_sensitive_withheld === 1 ? "Yes (Protected)" : "No"],
-                ["Commissioning Year", disp(ov.commissioning_year)],
-                ["Evidence Grade", disp(ov.evidence_grade)],
-                ["State / UT", disp(ov.state_ut)],
-                ["District", disp(ov.district)],
-                ["City / Locality", disp(ov.city)],
-                ["Authorized Public Address", disp(ov.authorized_public_address)],
-                ["Display Coordinates", ov.display_lat != null && ov.display_lon != null ? `${ov.display_lat}, ${ov.display_lon}` : "Data unavailable (Inventory-Only)"],
-                ["Coordinate Precision", disp(ov.coordinate_precision)],
-                ["Location Category", disp(ov.location_category)],
-                ["Exact Distance Eligible", ov.exact_distance_eligible === 1 ? "Yes (IN-MH-039)" : "No (Prohibited)"],
-                ["Verification Confidence", disp(ov.verification_confidence)],
-                ["Production Eligibility", "NULL (Unapproved Research Candidate)"],
+                ["Where is this data center?", locationText],
+                ["Who owns or operates it?", hasRealValue(ov.parent_company) ? `${ov.operator || ""} (${ov.parent_company})`.trim() : cleanValue(ov.operator)],
+                ["Is it operating?", friendlyLifecycle(ov.operational_status)],
+                ["What kind of facility is it?", friendlyApplicability(ov.applicability_class)],
+                ["Map location accuracy", ov.display_lat != null ? friendlyPrecision(ov.coordinate_precision) : "No map pin available (listed in directory only)"],
+                ["Year opened", hasRealValue(ov.commissioning_year) ? String(ov.commissioning_year) : "Not publicly available"],
               ]}
             />
-            {appAudit.applicability_note && (
-              <div style={{ fontSize: "0.75rem", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 6, padding: "7px 9px", marginBottom: 10 }}>
-                <strong>Applicability Note:</strong> {appAudit.applicability_note}
+            {ov.is_sensitive_withheld === 1 && (
+              <div className="banner-warn" style={{ fontSize: "0.84rem" }}>
+                Some details for this location are restricted and not shown publicly for safety or privacy reasons.
               </div>
             )}
-            <h4 style={{ fontSize: "0.84rem" }}>V3 14-Parameter Availability Snapshot</h4>
-            <DataTable
-              rows={(detail.parameter_matrix || []).map((p) => ({
-                parameter_id: p.parameter_id,
-                availability_status: p.availability_status,
-                observation_level: p.observation_level,
-                value_text: p.value_text ? String(p.value_text).slice(0, 90) : null,
-                evidence_grade: p.evidence_grade,
-              }))}
-              maxCols={5}
-            />
+            <h4 style={{ margin: "14px 0 8px", fontSize: "0.92rem", color: "#142c4c" }}>What Information Is Available?</h4>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              {(detail.parameter_matrix || []).map((p) => (
+                <div
+                  key={p.parameter_id}
+                  style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "7px 10px", background: "#f8fafc", borderRadius: 7, border: "1px solid #e2e8f0" }}
+                >
+                  <span style={{ fontSize: "0.84rem", color: "#1e293b" }}>
+                    {friendlyParamName(p.parameter_id, p.parameter_name)}
+                  </span>
+                  <StatusPill status={p.availability_status} observationLevel={p.observation_level} />
+                </div>
+              ))}
+            </div>
+            <details className="adv-details">
+              <summary>Advanced technical details</summary>
+              <SimpleFactGrid
+                items={[
+                  ["Reference ID", cleanValue(ov.historical_facility_id)],
+                  ["Internal Record ID", cleanValue(ov.canonical_entity_id)],
+                  ["Map Coordinates", ov.display_lat != null && ov.display_lon != null ? `${ov.display_lat}, ${ov.display_lon}` : "Not publicly available"],
+                  ["Confidence Rating", friendlyConfidence(ov.verification_confidence)],
+                  ["Evidence Grade", cleanValue(ov.evidence_grade)],
+                ]}
+              />
+            </details>
           </div>
         )}
 
         {!loading && !error && detail && tab === "infrastructure" && (
           <div>
-            <p style={{ fontSize: "0.75rem", color: "#475569", marginTop: 0 }}>{inf.scope_note}</p>
-            <h4 style={{ fontSize: "0.85rem", marginTop: 4 }}>V3 Infrastructure Parameters (<code>v_v3_tab2_infrastructure</code>)</h4>
-            <V3ParameterCards rows={inf.v3_parameters} />
-            <FieldGrid
-              items={[
-                ["Frozen Disclosed IT Load (MW)", disp(inf.frozen_it_load_mw, " MW")],
-                ["Typed Capacity Records", String(inf.typed_capacity_observations?.length || 0)],
-                ["Hardware / Rack Records", String((inf.hardware_gpu_tpu_racks?.length || 0) + (inf.atomic_hardware_observations?.length || 0))],
-              ]}
-            />
-            <h4 style={{ fontSize: "0.84rem" }}>Typed Capacity Observations<ScopeTag label="FACILITY" /></h4>
-            <DataTable rows={inf.typed_capacity_observations} />
-            <h4 style={{ fontSize: "0.84rem" }}>GPU / Accelerator / Rack Disclosures<ScopeTag label="FACILITY" /></h4>
-            <DataTable rows={inf.hardware_gpu_tpu_racks} />
-            <h4 style={{ fontSize: "0.84rem" }}>Atomic Hardware &amp; Compute Systems<ScopeTag label="FACILITY" /></h4>
-            <DataTable rows={inf.atomic_hardware_observations} />
-            <h4 style={{ fontSize: "0.84rem" }}>Cooling Technology &amp; Water Sources<ScopeTag label="FACILITY" /></h4>
-            <DataTable rows={inf.cooling_and_water_sources} />
-            <h4 style={{ fontSize: "0.84rem" }}>Academic HPC Links (Non-Additive)<ScopeTag label="ACADEMIC_HOST" /></h4>
-            <DataTable rows={inf.academic_hpc_links} />
+            {renderParamCards(inf.v3_parameters)}
+            {hasRealValue(inf.frozen_it_load_mw) && (
+              <SimpleFactGrid items={[["Listed IT power capacity", `${inf.frozen_it_load_mw} MW`, "it_capacity"]]} />
+            )}
+            <details className="adv-details">
+              <summary>Show detailed capacity, cooling &amp; hardware records</summary>
+              <h4>Capacity notes</h4>
+              <SimpleTable rows={inf.typed_capacity_observations} />
+              <h4>Cooling &amp; water setup</h4>
+              <SimpleTable rows={inf.cooling_and_water_sources} />
+              <h4>Hardware &amp; server racks</h4>
+              <SimpleTable rows={[...(inf.hardware_gpu_tpu_racks || []), ...(inf.atomic_hardware_observations || [])]} />
+              {inf.academic_hpc_links?.length > 0 && (
+                <>
+                  <h4>University / research links</h4>
+                  <SimpleTable rows={inf.academic_hpc_links} />
+                </>
+              )}
+            </details>
           </div>
         )}
 
         {!loading && !error && detail && tab === "electricity" && (
           <div>
-            <p style={{ fontSize: "0.75rem", color: "#475569", marginTop: 0 }}>{elec.scope_note}</p>
-            <h4 style={{ fontSize: "0.85rem", marginTop: 4 }}>V3 Electricity, PUE, Carbon &amp; Renewables (<code>v_v3_tab3_electricity_carbon</code>)</h4>
-            <V3ParameterCards rows={elec.v3_parameters} />
-            <ContextBox
-              title="State Electricity Tariff Context"
-              scope="STATE"
+            {renderParamCards(elec.v3_parameters)}
+            <ContextNote
+              title="Local state electricity rates (background)"
               text={geoCtx.state_electricity_tariff_context}
-              disclaimer={geoCtx.boundary_disclaimer}
+              note="These are general state electricity rates — not this facility's exact electricity bill."
             />
-            <ContextBox
-              title="Regional Grid Emission Factor Context"
-              scope="REGIONAL_GRID"
+            <ContextNote
+              title="Regional power grid carbon intensity (background)"
               text={geoCtx.grid_emission_context}
-              disclaimer="Grid average factor — NOT facility-specific metered emissions."
+              tipKey="scope2"
+              note="Average emissions of the wider power grid — not a direct meter reading from this facility."
             />
-            <h4 style={{ fontSize: "0.84rem" }}>Facility Electricity Observations<ScopeTag label="FACILITY" /></h4>
-            <DataTable rows={elec.facility_electricity_observations} />
-            <h4 style={{ fontSize: "0.84rem" }}>Facility PUE &amp; Carbon<ScopeTag label="FACILITY" /></h4>
-            <DataTable rows={elec.facility_pue_and_carbon} />
-            <h4 style={{ fontSize: "0.84rem" }}>Renewable Energy Disclosures<ScopeTag label="FACILITY" /></h4>
-            <DataTable rows={elec.facility_renewable_disclosures} />
-            <h4 style={{ fontSize: "0.84rem" }}>Applicable State Electricity Tariffs<ScopeTag label="STATE" /></h4>
-            <DataTable rows={elec.state_electricity_tariffs} />
-            <h4 style={{ fontSize: "0.84rem" }}>State Generation &amp; Emission Factors (NAT-I33)<ScopeTag label="STATE" /></h4>
-            <DataTable rows={elec.state_generation_and_emissions} />
+            <details className="adv-details">
+              <summary>Show detailed electricity &amp; tariff records</summary>
+              <h4>Reported facility electricity</h4>
+              <SimpleTable rows={elec.facility_electricity_observations} />
+              <h4>Reported efficiency (PUE) &amp; carbon</h4>
+              <SimpleTable rows={elec.facility_pue_and_carbon} />
+              <h4>Renewable energy disclosures</h4>
+              <SimpleTable rows={elec.facility_renewable_disclosures} />
+              <h4>State electricity tariff references</h4>
+              <SimpleTable rows={elec.state_electricity_tariffs} />
+            </details>
           </div>
         )}
 
         {!loading && !error && detail && tab === "water" && (
           <div>
-            <p style={{ fontSize: "0.75rem", color: "#475569", marginTop: 0 }}>{wat.scope_note}</p>
-            <h4 style={{ fontSize: "0.85rem", marginTop: 4 }}>V3 Water Source, Consumption &amp; WUE (<code>v_v3_tab4_water_environment</code>)</h4>
-            <V3ParameterCards rows={wat.v3_parameters} />
-            <ContextBox
-              title={`CGWB Groundwater Context (${geoCtx.cgwb_context_level || "REGIONAL"})`}
-              scope={geoCtx.cgwb_context_level || "DISTRICT"}
+            {renderParamCards(wat.v3_parameters)}
+            <ContextNote
+              title="Nearby groundwater levels (regional background)"
               text={geoCtx.cgwb_groundwater_context}
-              disclaimer={geoCtx.boundary_disclaimer || "Spatial proximity does NOT establish aquifer connectivity or data-center-caused depletion."}
+              tipKey="groundwater"
+              note="Being near a groundwater monitoring well does not prove that a data center caused water levels to change."
             />
-            <ContextBox
-              title="IMD Climate &amp; Rainfall Context"
-              scope="STATE"
+            <ContextNote
+              title="Local climate & rainfall (regional background)"
               text={geoCtx.imd_climate_context}
-              disclaimer="Regional climatology context only."
+              note="General weather and rainfall context for the area."
             />
-            <h4 style={{ fontSize: "0.84rem" }}>Facility Water &amp; WUE Observations<ScopeTag label="FACILITY" /></h4>
-            <DataTable rows={wat.facility_water_observations} />
-            <h4 style={{ fontSize: "0.84rem" }}>CGWB District Groundwater (NAT-I34)<ScopeTag label="DISTRICT" /></h4>
-            <DataTable rows={wat.cgwb_district_year_observations} />
-            <h4 style={{ fontSize: "0.84rem" }}>CGWB Statewide Groundwater Context<ScopeTag label="STATE" /></h4>
-            <DataTable rows={wat.cgwb_statewide_year_observations} />
-            <h4 style={{ fontSize: "0.84rem" }}>Water Quality Samples<ScopeTag label="STATE" /></h4>
-            <DataTable rows={wat.water_quality_samples} />
-            <h4 style={{ fontSize: "0.84rem" }}>State Water &amp; Wastewater<ScopeTag label="STATE" /></h4>
-            <DataTable rows={wat.state_water_wastewater} />
-            <h4 style={{ fontSize: "0.84rem" }}>IMD Climate &amp; Rainfall<ScopeTag label="STATE" /></h4>
-            <DataTable rows={wat.imd_climate_observations} />
-            <h4 style={{ fontSize: "0.84rem" }}>Environmental Regulations<ScopeTag label="STATE" /></h4>
-            <DataTable rows={wat.environmental_regulations} />
+            <details className="adv-details">
+              <summary>Show detailed water &amp; groundwater records</summary>
+              <h4>Reported facility water records</h4>
+              <SimpleTable rows={wat.facility_water_observations} />
+              <h4>District groundwater measurements</h4>
+              <SimpleTable rows={wat.cgwb_district_year_observations} />
+              <h4>Statewide groundwater summary</h4>
+              <SimpleTable rows={wat.cgwb_statewide_year_observations} />
+              <h4>Local climate records</h4>
+              <SimpleTable rows={wat.imd_climate_observations} />
+              <h4>Water rules &amp; regulations</h4>
+              <SimpleTable rows={wat.environmental_regulations} />
+            </details>
           </div>
         )}
 
         {!loading && !error && detail && tab === "financial" && (
           <div>
-            <p style={{ fontSize: "0.75rem", color: "#475569", marginTop: 0 }}>{fin.scope_note}</p>
-            <h4 style={{ fontSize: "0.85rem", marginTop: 4 }}>V3 Corporate &amp; Investment Parameters (<code>v_v3_tab5_financial_corporate</code>)</h4>
-            <V3ParameterCards rows={fin.v3_parameters} />
-            <ContextBox
-              title="State Data Center Policy &amp; Incentive Context"
-              scope="STATE"
-              text={geoCtx.state_dc_policy_context}
-            />
-            <h4 style={{ fontSize: "0.84rem" }}>Corporate Identity &amp; Ownership<ScopeTag label="COMPANY" /></h4>
-            <FieldGrid
+            {renderParamCards(fin.v3_parameters)}
+            <SimpleFactGrid
               items={[
-                ["Canonical Company", disp(fin.canonical_company?.canonical_company_name)],
-                ["Operating Legal Entity", disp(fin.canonical_company?.operating_entity_legal_name)],
-                ["Ultimate Parent", disp(fin.canonical_company?.ultimate_parent_name)],
-                ["HQ Country", disp(fin.canonical_company?.hq_country)],
-                ["Ownership Type", disp(fin.corporate_ownership?.ownership_structure_type)],
-                ["Listing Status", disp(fin.corporate_ownership?.public_listing_status)],
+                ["Parent company", cleanValue(fin.canonical_company?.ultimate_parent_name)],
+                ["Operating company", cleanValue(fin.canonical_company?.operating_entity_legal_name)],
+                ["Headquarters country", cleanValue(fin.canonical_company?.hq_country)],
+                ["Ownership type", cleanValue(fin.corporate_ownership?.ownership_structure_type)],
               ]}
             />
-            <h4 style={{ fontSize: "0.84rem" }}>Company Financial Performance<ScopeTag label="COMPANY" /></h4>
-            <DataTable rows={fin.company_financial_performance} />
-            <h4 style={{ fontSize: "0.84rem" }}>CapEx / OpEx / Utility Expenditure<ScopeTag label="COMPANY" /></h4>
-            <DataTable rows={fin.company_capex_opex_utility} />
-            <h4 style={{ fontSize: "0.84rem" }}>Company Debt Summary<ScopeTag label="COMPANY" /></h4>
-            <DataTable rows={fin.company_debt_summary} />
-            <h4 style={{ fontSize: "0.84rem" }}>State Financing &amp; Project Costs<ScopeTag label="STATE" /></h4>
-            <DataTable rows={fin.state_financing_and_debt} />
-            <h4 style={{ fontSize: "0.84rem" }}>State Budgets &amp; Schemes (Umbrella)<ScopeTag label="STATE" /></h4>
-            <DataTable rows={fin.state_budgets_and_schemes} />
-            <h4 style={{ fontSize: "0.84rem" }}>Policies &amp; Incentives<ScopeTag label="STATE" /></h4>
-            <DataTable rows={fin.state_policies_and_incentives} />
+            <p className="muted-footnote">
+              Company-wide revenue, debt, and investments apply to the whole business — we never divide them equally across individual buildings.
+            </p>
+            <ContextNote
+              title="State policies & incentives (background)"
+              text={geoCtx.state_dc_policy_context}
+            />
+            <details className="adv-details">
+              <summary>Show company financials &amp; state policy details</summary>
+              <h4>Company financial performance</h4>
+              <SimpleTable rows={fin.company_financial_performance} />
+              <h4>Company spending &amp; debt</h4>
+              <SimpleTable rows={[...(fin.company_capex_opex_utility || []), ...(fin.company_debt_summary || [])]} />
+              <h4>State programs &amp; incentives</h4>
+              <SimpleTable rows={fin.state_policies_and_incentives} />
+            </details>
           </div>
         )}
 
         {!loading && !error && detail && tab === "sources" && (
           <div>
-            <FieldGrid
-              items={[
-                ["V2 Transition Category", disp(src.transition_category)],
-                ["Mapped in V1?", src.was_mapped_in_v1 === 1 ? "Yes" : "No (Recovered/Added in V2)"],
-                ["Verification Confidence", disp(src.verification_confidence)],
-                ["Location Category", disp(src.location_category)],
-                ["Coordinate Precision", disp(src.coordinate_precision)],
-                ["V3 Web-Verified Obs", String(src.v3_web_verified_observations?.length || 0)],
-                ["V3 Recovered Existing Obs", String(src.v3_existing_observation_recovery?.length || 0)],
-                ["Source Workbook", disp(src.source_workbook_metadata?.filename)],
-                ["Sheet / Row", `${disp(src.sheet)} / ${disp(src.source_row)}`],
-                ["Production Eligibility", "NULL (Locked)"],
-              ]}
-            />
-            <h4 style={{ fontSize: "0.84rem" }}>V3 Web-Verified Observations ({src.v3_web_verified_observations?.length || 0})</h4>
-            <DataTable
-              rows={(src.v3_web_verified_observations || []).map((r) => ({
-                parameter_id: r.parameter_id,
-                value_text: r.value_text,
-                observation_level: r.observation_level,
-                availability_status: r.availability_status,
-                publisher: r.publisher,
-                source_url: r.source_url,
-              }))}
-              emptyMsg="No newly web-verified V3 observations linked to this entity."
-              maxCols={6}
-            />
-            <h4 style={{ fontSize: "0.84rem" }}>V3 Cited Web Sources ({src.v3_web_sources?.length || 0})</h4>
-            <DataTable rows={src.v3_web_sources} emptyMsg="No V3 primary web source documents linked to this entity." maxCols={6} />
-            <h4 style={{ fontSize: "0.84rem" }}>V3 Existing Observation Recovery ({src.v3_existing_observation_recovery?.length || 0})</h4>
-            <DataTable
-              rows={(src.v3_existing_observation_recovery || []).slice(0, 25).map((r) => ({
-                parameter_id: r.parameter_id,
-                value_text: r.value_text ? String(r.value_text).slice(0, 80) : null,
-                availability_status: r.availability_status,
-                original_artifact: r.original_artifact,
-                original_sheet_or_table: r.original_sheet_or_table,
-              }))}
-              emptyMsg="No recovered existing observations for this entity."
-              maxCols={5}
-            />
-            <h4 style={{ fontSize: "0.84rem" }}>V3 Complete Source Matrix (<code>v_v3_tab6_sources_verification</code>)</h4>
-            <DataTable rows={src.v3_parameters} maxCols={6} />
-            <h4 style={{ fontSize: "0.84rem" }}>Location Evidence &amp; Conflicts</h4>
-            <p style={{ fontSize: "0.78rem", color: "#334155", marginTop: 2 }}>
-              <strong>Evidence Summary:</strong> {disp(src.location_evidence_summary)}<br />
-              <strong>Conflicting Evidence:</strong> {disp(src.conflicting_evidence)}<br />
-              <strong>Review Note:</strong> {disp(src.review_note)}
+            <p className="muted-meta" style={{ marginTop: 0 }}>
+              Every number on this page links back to a public filing, official report, or documented research record. Missing numbers are always labeled clearly.
             </p>
-            <h4 style={{ fontSize: "0.84rem" }}>Verified Web Sources (Phase 16C V2)</h4>
-            <DataTable rows={src.map_web_sources_v2} maxCols={6} />
-            <h4 style={{ fontSize: "0.84rem" }}>Direct Source Links</h4>
-            <div style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: "0.8rem" }}>
-              {src.primary_web_url ? <a href={src.primary_web_url} target="_blank" rel="noreferrer">{src.primary_web_url}</a> : <span style={{ color: "#94a3b8" }}>Primary web URL: Data unavailable</span>}
-              {src.area_url && <a href={src.area_url} target="_blank" rel="noreferrer">Area reference: {src.area_url}</a>}
-              {src.source_url && <a href={src.source_url} target="_blank" rel="noreferrer">Archive source: {src.source_url}</a>}
+            {allSources.length > 0 ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 }}>
+                {allSources.map((s, i) => (
+                  <div key={i} style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: "9px 11px" }}>
+                    <div style={{ fontWeight: 600, fontSize: "0.86rem", color: "#142c4c" }} className="word-safe">{s.title}</div>
+                    <div style={{ fontSize: "0.78rem", color: "#5b6b7f", margin: "2px 0 4px" }}>
+                      {s.publisher}{s.date ? ` • ${s.date}` : ""}
+                    </div>
+                    <a href={s.url} target="_blank" rel="noreferrer" className="source-link">Open original source →</a>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="subcard" style={{ marginBottom: 14, fontSize: "0.86rem", color: "#475569" }}>
+                {src.primary_web_url ? (
+                  <a href={src.primary_web_url} target="_blank" rel="noreferrer" className="source-link">Open primary reference →</a>
+                ) : (
+                  "No direct web links listed yet for this record."
+                )}
+              </div>
+            )}
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 5, fontSize: "0.84rem", marginBottom: 12 }}>
+              {src.area_url && <a href={src.area_url} target="_blank" rel="noreferrer" className="source-link">Area / neighborhood reference →</a>}
               {src.source_workbook_metadata?.drive_url && (
-                <a href={src.source_workbook_metadata.drive_url} target="_blank" rel="noreferrer">
-                  Source workbook (Drive): {src.source_workbook_metadata.filename}
+                <a href={src.source_workbook_metadata.drive_url} target="_blank" rel="noreferrer" className="source-link">
+                  Research workbook ({src.source_workbook_metadata.filename}) →
                 </a>
               )}
             </div>
+
+            <details className="adv-details">
+              <summary>Advanced verification &amp; research notes</summary>
+              <SimpleFactGrid
+                items={[
+                  ["Confidence rating", friendlyConfidence(src.verification_confidence)],
+                  ["Location accuracy", friendlyPrecision(src.coordinate_precision)],
+                  ["Original file", cleanValue(src.source_workbook_metadata?.filename)],
+                  ["Sheet / Row", hasRealValue(src.sheet) ? `${src.sheet} / ${src.source_row ?? "—"}` : "Not publicly available"],
+                ]}
+              />
+              {hasRealValue(src.location_evidence_summary) && (
+                <p style={{ fontSize: "0.82rem", color: "#334155" }}><strong>Location notes:</strong> {cleanContextText(src.location_evidence_summary)}</p>
+              )}
+              {hasRealValue(src.conflicting_evidence) && (
+                <p style={{ fontSize: "0.82rem", color: "#92400e" }}><strong>Conflicting notes:</strong> {cleanContextText(src.conflicting_evidence)}</p>
+              )}
+              <h4>All 14 parameter sources</h4>
+              <SimpleTable
+                rows={(src.v3_parameters || []).map((r) => ({
+                  parameter: friendlyParamName(r.parameter_id),
+                  status: r.availability_status,
+                  source: r.source_url,
+                  artifact: r.original_artifact,
+                }))}
+              />
+            </details>
           </div>
         )}
       </div>

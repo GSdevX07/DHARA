@@ -1,15 +1,26 @@
 import React, { useState } from "react";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+import { InfoTip } from "../utils/plainEnglish.jsx";
 
 const PARAM_LABELS = {
-  load_factor: { name: "Load Factor", unit: "ratio (0–1)" },
-  pue: { name: "PUE", unit: "dimensionless" },
-  wue_site_l_per_kwh: { name: "Site WUE", unit: "L/kWh" },
-  grid_wcf_l_per_kwh: { name: "Grid WCF (Illustrative)", unit: "L/kWh" },
+  load_factor: { name: "Average usage", unit: "0 to 1" },
+  pue: { name: "Energy efficiency (PUE)", unit: "ratio" },
+  wue_site_l_per_kwh: { name: "On-site water use (WUE)", unit: "liters per kWh" },
+  grid_wcf_l_per_kwh: { name: "Power plant water use", unit: "liters per kWh" },
 };
 
+const INPUT_GUIDE = [
+  { key: "rated_it_power_mw", label: "IT power size (MW)", step: 1, tip: "it_capacity", hint: "Maximum power for servers. Example: 10 MW is a mid-sized site." },
+  { key: "load_factor", label: "Average usage (0 to 1)", step: 0.05, tip: "load_factor", hint: "How busy the servers are on average (0.8 = 80% used)." },
+  { key: "pue", label: "Energy efficiency (PUE)", step: 0.02, tip: "pue", hint: "Extra electricity for cooling. Typical modern sites range from 1.15 to 1.6." },
+  { key: "wue_site_l_per_kwh", label: "On-site water use (L/kWh)", step: 0.1, tip: "wue", hint: "Liters of water evaporated at the building per kWh of IT electricity." },
+  { key: "grid_wcf_l_per_kwh", label: "Power plant water (L/kWh)", step: 0.05, tip: "grid_wcf", hint: "Estimated water used by power plants generating electricity." },
+  { key: "grid_ef_kg_co2_per_kwh", label: "Grid carbon (kg CO₂/kWh)", step: 0.01, tip: "scope2", hint: "CO₂ released per kWh on the local power grid." },
+  { key: "hours_per_year", label: "Operating hours per year", step: 24, customTip: "Standard years have 8,760 hours. Leap years have 8,784 hours.", hint: "8,760 for a normal year, 8,784 for a leap year." },
+];
+
 function fmtNum(val, decimals = 1) {
-  if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
+  if (val === null || val === undefined || !Number.isFinite(Number(val))) return "Not available";
   const num = Number(val);
   return num.toLocaleString(undefined, {
     minimumFractionDigits: Number.isInteger(num) ? 0 : decimals,
@@ -34,10 +45,12 @@ export default function SimulatorPanel() {
   });
   const [output, setOutput] = useState(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const runSim = async (overrideForm) => {
     const payload = overrideForm || form;
     setError("");
+    setLoading(true);
     try {
       const res = await fetch("/api/simulate", {
         method: "POST",
@@ -45,10 +58,12 @@ export default function SimulatorPanel() {
         body: JSON.stringify(payload),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Simulation error");
+      if (!res.ok) throw new Error(data.detail || "Please check your numbers and try again.");
       setOutput(data);
     } catch (e) {
       setError(e.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -78,83 +93,40 @@ export default function SimulatorPanel() {
 
   const jointChartData = output
     ? [
-        {
-          scenario: "Low Bound (Joint Min)",
-          direct_water_m3: Number(joint.low_bound.direct_water_m3.toFixed(1)),
-          indirect_water_m3: Number(joint.low_bound.indirect_water_m3.toFixed(1)),
-          combined_water_m3: Number(joint.low_bound.combined_water_m3.toFixed(1)),
-          scope2_tonnes_co2: Number(joint.low_bound.scope2_tonnes_co2.toFixed(1)),
-        },
-        {
-          scenario: "Baseline Scenario",
-          direct_water_m3: Number(baseline.direct_water_m3.toFixed(1)),
-          indirect_water_m3: Number(baseline.indirect_water_m3.toFixed(1)),
-          combined_water_m3: Number(baseline.combined_water_m3.toFixed(1)),
-          scope2_tonnes_co2: Number(baseline.scope2_tonnes_co2.toFixed(1)),
-        },
-        {
-          scenario: "High Bound (Joint Max)",
-          direct_water_m3: Number(joint.high_bound.direct_water_m3.toFixed(1)),
-          indirect_water_m3: Number(joint.high_bound.indirect_water_m3.toFixed(1)),
-          combined_water_m3: Number(joint.high_bound.combined_water_m3.toFixed(1)),
-          scope2_tonnes_co2: Number(joint.high_bound.scope2_tonnes_co2.toFixed(1)),
-        },
+        { scenario: "Low estimate", total_water: Math.round(joint.low_bound.combined_water_m3), direct: Math.round(joint.low_bound.direct_water_m3), indirect: Math.round(joint.low_bound.indirect_water_m3) },
+        { scenario: "Your scenario", total_water: Math.round(baseline.combined_water_m3), direct: Math.round(baseline.direct_water_m3), indirect: Math.round(baseline.indirect_water_m3) },
+        { scenario: "High estimate", total_water: Math.round(joint.high_bound.combined_water_m3), direct: Math.round(joint.high_bound.direct_water_m3), indirect: Math.round(joint.high_bound.indirect_water_m3) },
       ]
     : [];
 
   const exportCsv = () => {
     if (!output || !baseline) return;
     const lines = [
-      ["Classification", output.classification],
-      ["Range Disclaimer", "Deterministic OAT & Joint Min-Max Scenario Bounds ONLY (NOT statistical confidence intervals or reported site measurements)."],
+      ["Note", "Calculated estimate — NOT a reported measurement from an actual building."],
       [],
-      ["Section", "Parameter / Metric", "Value", "Unit"],
-      ["Input", "Rated IT Power", form.rated_it_power_mw, "MW"],
-      ["Input", "Load Factor", form.load_factor, "ratio (0-1)"],
-      ["Input", "PUE", form.pue, "dimensionless"],
-      ["Input", "Site WUE", form.wue_site_l_per_kwh, "L/kWh"],
-      ["Input", "Grid WCF (Illustrative)", form.grid_wcf_l_per_kwh, "L/kWh"],
-      ["Input", "Grid Carbon EF", form.grid_ef_kg_co2_per_kwh, "kgCO2/kWh"],
-      ["Input", "Hours per Year", form.hours_per_year, "hours"],
+      ["Type", "Item", "Value", "Unit"],
+      ["Input", "IT power size", form.rated_it_power_mw, "MW"],
+      ["Input", "Average usage", form.load_factor, "0-1"],
+      ["Input", "Energy efficiency (PUE)", form.pue, "ratio"],
+      ["Input", "On-site water use (WUE)", form.wue_site_l_per_kwh, "L/kWh"],
+      ["Input", "Power plant water use", form.grid_wcf_l_per_kwh, "L/kWh"],
+      ["Input", "Grid carbon factor", form.grid_ef_kg_co2_per_kwh, "kgCO2/kWh"],
+      ["Input", "Hours per year", form.hours_per_year, "hours"],
       [],
-      ["Baseline Output", "Annual IT Electricity", baseline.annual_it_energy_mwh, "MWh"],
-      ["Baseline Output", "Annual Facility Electricity", baseline.annual_facility_electricity_mwh, "MWh"],
-      ["Baseline Output", "Direct Water Consumption (On-Site)", baseline.direct_water_m3, "m3"],
-      ["Baseline Output", "Indirect Water Consumption (Grid)", baseline.indirect_water_m3, "m3"],
-      ["Baseline Output", "Combined Water Consumption", baseline.combined_water_m3, "m3"],
-      ["Baseline Output", "Combined Source WUE", baseline.wue_source_l_per_kwh, "L/kWh"],
-      ["Baseline Output", "Scope 2 Carbon Emissions", baseline.scope2_tonnes_co2, "tCO2"],
-      [],
-      ["OAT Assumptions & Sensitivity", "Parameter", "Low Input", "Base Input", "High Input", "Low Combined Water (m3)", "High Combined Water (m3)", "Water Swing (m3)", "Carbon Swing (tCO2)"],
-      ...oatRows.map((r) => [
-        "OAT",
-        `${r.label} (${r.unit})`,
-        r.lowInput,
-        r.baseInput,
-        r.highInput,
-        r.lowWater,
-        r.highWater,
-        r.waterSwing,
-        r.carbonSwing,
-      ]),
-      [],
-      ["Joint Scenario Bounds", "Scenario", "Direct Water (m3)", "Indirect Water (m3)", "Combined Water (m3)", "Scope 2 Carbon (tCO2)"],
-      ...jointChartData.map((j) => [
-        "Joint Bound",
-        j.scenario,
-        j.direct_water_m3,
-        j.indirect_water_m3,
-        j.combined_water_m3,
-        j.scope2_tonnes_co2,
-      ]),
+      ["Estimate", "IT electricity used", baseline.annual_it_energy_mwh, "MWh/year"],
+      ["Estimate", "Total facility electricity", baseline.annual_facility_electricity_mwh, "MWh/year"],
+      ["Estimate", "Direct water (on-site)", baseline.direct_water_m3, "cubic meters/year"],
+      ["Estimate", "Indirect water (power plants)", baseline.indirect_water_m3, "cubic meters/year"],
+      ["Estimate", "Combined water total", baseline.combined_water_m3, "cubic meters/year"],
+      ["Estimate", "Combined water efficiency", baseline.wue_source_l_per_kwh, "L/kWh"],
+      ["Estimate", "Electricity carbon emissions", baseline.scope2_tonnes_co2, "tonnes CO2/year"],
     ];
-
     const csvText = lines.map((row) => row.map(csvEscape).join(",")).join("\n");
     const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `dc_scenario_simulation_${form.rated_it_power_mw}MW.csv`;
+    a.download = `data_center_estimate_${form.rated_it_power_mw}MW.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -162,171 +134,169 @@ export default function SimulatorPanel() {
   return (
     <div className="card">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-        <h3 style={{ margin: 0 }}>Hypothetical Scenario &amp; Sensitivity Simulator (calculation_engine_v4.py)</h3>
-        <span className="badge badge-warn">Hypothetical Modelling — NOT Reported Observations</span>
+        <h3 style={{ margin: 0 }}>Simple Energy &amp; Water Calculator</h3>
+        <span className="pe-pill pe-pill-warn">Calculated estimate — not a real site report</span>
       </div>
+      <p className="muted-meta" style={{ marginTop: 6 }}>
+        Enter basic numbers below to estimate how much electricity, water, and carbon a hypothetical data center would use in one year.
+        Try one of the example buttons if you are not sure where to start.
+      </p>
 
-      <div className="banner-warn" style={{ marginTop: 12 }}>
-        <strong>Separation of Hypothetical Simulations vs. Reported Observations:</strong> All outputs below are <strong>hypothetical illustrative scenario calculations</strong> generated from user inputs — NOT verified site measurements. Sensitivity ranges represent <strong>deterministic OAT &amp; joint min–max parameter bounds</strong>, NOT statistical confidence intervals. Grid WCF carries wide literature uncertainty (0.00–4.4 L/kWh thermoelectric, Mytton 2021; 0.18–2.0 thermoelectric / 0.67–1,194 L/kWh hydro, Lei et al. 2025).
-      </div>
-
-      <div className="grid-4" style={{ marginBottom: 14 }}>
-        {[
-          ["rated_it_power_mw", "Rated IT Power (MW)", 1],
-          ["load_factor", "Explicit Load Factor (0–1)", 0.05],
-          ["pue", "PUE (>= 1.0)", 0.02],
-          ["wue_site_l_per_kwh", "Site WUE (L/kWh)", 0.1],
-          ["grid_wcf_l_per_kwh", "Illustrative Grid WCF (L/kWh)", 0.05],
-          ["grid_ef_kg_co2_per_kwh", "Grid Carbon EF (kgCO2/kWh)", 0.01],
-          ["hours_per_year", "Hours/Yr (8760 or 8784)", 24],
-        ].map(([k, label, step]) => (
-          <div key={k}>
-            <label style={{ fontSize: "0.82rem", fontWeight: 600 }}>{label}</label>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12, margin: "14px 0" }}>
+        {INPUT_GUIDE.map((f) => (
+          <div key={f.key} className="subcard" style={{ padding: "11px 12px" }}>
+            <label style={{ fontSize: "0.86rem", fontWeight: 700, color: "#142c4c", display: "block", marginBottom: 5 }}>
+              {f.label}
+              <InfoTip termKey={f.tip} customText={f.customTip} />
+            </label>
             <input
               className="input"
               type="number"
-              step={step}
-              value={form[k]}
-              onChange={(e) => setForm({ ...form, [k]: Number(e.target.value) })}
+              step={f.step}
+              value={form[f.key]}
+              onChange={(e) => setForm({ ...form, [f.key]: Number(e.target.value) })}
             />
+            <div style={{ fontSize: "0.75rem", color: "#5b6b7f", marginTop: 4 }}>{f.hint}</div>
           </div>
         ))}
       </div>
 
       <div className="filter-bar">
-        <button className="btn" onClick={() => runSim()}>Run OAT Sensitivity Simulation</button>
-        <button
-          className="btn-secondary"
-          onClick={() =>
-            loadPreset({
-              rated_it_power_mw: 10,
-              load_factor: 0.8,
-              pue: 1.3,
-              wue_site_l_per_kwh: 0.5,
-              grid_wcf_l_per_kwh: 1.25,
-              grid_ef_kg_co2_per_kwh: 0.675,
-              hours_per_year: 8760,
-            })
-          }
-        >
-          10 MW Hypothetical Benchmark
+        <button type="button" className="btn" onClick={() => runSim()} disabled={loading}>
+          {loading ? "Calculating..." : "Calculate Estimate"}
         </button>
         <button
+          type="button"
           className="btn-secondary"
           onClick={() =>
-            loadPreset({
-              rated_it_power_mw: 40,
-              load_factor: 0.65,
-              pue: 1.35,
-              wue_site_l_per_kwh: 1.8,
-              grid_wcf_l_per_kwh: 1.25,
-              grid_ef_kg_co2_per_kwh: 0.675,
-              hours_per_year: 8760,
-            })
+            loadPreset({ rated_it_power_mw: 10, load_factor: 0.8, pue: 1.3, wue_site_l_per_kwh: 0.5, grid_wcf_l_per_kwh: 1.25, grid_ef_kg_co2_per_kwh: 0.675, hours_per_year: 8760 })
           }
         >
-          40 MW India Scenario Preset
+          Example: 10 MW mid-sized site
+        </button>
+        <button
+          type="button"
+          className="btn-secondary"
+          onClick={() =>
+            loadPreset({ rated_it_power_mw: 40, load_factor: 0.65, pue: 1.35, wue_site_l_per_kwh: 1.8, grid_wcf_l_per_kwh: 1.25, grid_ef_kg_co2_per_kwh: 0.675, hours_per_year: 8760 })
+          }
+        >
+          Example: 40 MW large site
         </button>
         {output && (
-          <button className="btn-secondary" onClick={exportCsv}>
-            Export CSV
+          <button type="button" className="btn-secondary" onClick={exportCsv}>
+            Download results (CSV)
           </button>
         )}
       </div>
 
-      {error && <div className="banner-warn" style={{ marginTop: 12 }}>{error}</div>}
+      {error && <div className="banner-err" style={{ marginTop: 10 }}>{error}</div>}
 
       {output && baseline && (
         <div style={{ marginTop: 18 }}>
-          <h4>Hypothetical Baseline Outputs ({output.classification})</h4>
+          <h4 style={{ marginTop: 0 }}>Estimated Yearly Use (Hypothetical Scenario)</h4>
           <div className="grid-4" style={{ marginBottom: 16 }}>
-            <div className="kpi"><div className="label">Annual IT Electricity</div><div className="val">{fmtNum(baseline.annual_it_energy_mwh, 1)} MWh</div></div>
-            <div className="kpi"><div className="label">Facility Electricity</div><div className="val">{fmtNum(baseline.annual_facility_electricity_mwh, 1)} MWh</div></div>
-            <div className="kpi kpi-water-direct"><div className="label">Direct Water (On-Site)</div><div className="val">{fmtNum(baseline.direct_water_m3, 1)} m³</div></div>
-            <div className="kpi kpi-water-indirect"><div className="label">Indirect Water (Grid)</div><div className="val">{fmtNum(baseline.indirect_water_m3, 1)} m³</div></div>
-            <div className="kpi"><div className="label">Combined Water (Dir + Ind)</div><div className="val">{fmtNum(baseline.combined_water_m3, 1)} m³</div></div>
-            <div className="kpi"><div className="label">Combined Source WUE</div><div className="val">{fmtNum(baseline.wue_source_l_per_kwh, 3)} L/kWh</div></div>
-            <div className="kpi"><div className="label">Scope 2 Carbon Emissions</div><div className="val">{fmtNum(baseline.scope2_tonnes_co2, 1)} tCO₂</div></div>
+            <div className="kpi">
+              <div className="label">Total Electricity</div>
+              <div className="val">{fmtNum(baseline.annual_facility_electricity_mwh, 0)} MWh</div>
+              <div className="kpi-sub">Servers use {fmtNum(baseline.annual_it_energy_mwh, 0)} MWh</div>
+            </div>
+            <div className="kpi kpi-water-direct">
+              <div className="label">On-Site Water</div>
+              <div className="val">{fmtNum(baseline.direct_water_m3, 0)} m³</div>
+              <div className="kpi-sub">Used directly for cooling</div>
+            </div>
+            <div className="kpi kpi-water-indirect">
+              <div className="label">Power Plant Water</div>
+              <div className="val">{fmtNum(baseline.indirect_water_m3, 0)} m³</div>
+              <div className="kpi-sub">Estimated upstream electricity water</div>
+            </div>
+            <div className="kpi kpi-orange">
+              <div className="label">Carbon Emissions</div>
+              <div className="val">{fmtNum(baseline.scope2_tonnes_co2, 0)} tonnes</div>
+              <div className="kpi-sub">CO₂ from grid electricity per year</div>
+            </div>
           </div>
 
-          <div className="subcard" style={{ marginBottom: 16 }}>
-            <h4 style={{ marginTop: 0, marginBottom: 8 }}>Visible Low / Base / High Parameter Assumptions (Deterministic Scenario Bounds)</h4>
+          <div className="grid-2">
+            <div className="subcard">
+              <h4 style={{ marginTop: 0 }}>Low vs. Your Scenario vs. High Water Estimate</h4>
+              <p className="muted-footnote" style={{ marginTop: 0 }}>
+                Total water (in cubic meters per year) if efficiency and usage move lower or higher.
+              </p>
+              <div style={{ height: 250 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={jointChartData} margin={{ top: 10, right: 16, left: 12, bottom: 8 }}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="scenario" />
+                    <YAxis />
+                    <Tooltip formatter={(val) => [`${Number(val).toLocaleString()} m³`, "Water per year"]} />
+                    <Bar dataKey="total_water" fill="#0284c7" name="Combined water (m³)" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            <div className="subcard">
+              <h4 style={{ marginTop: 0 }}>Which Input Changes Water Most?</h4>
+              <p className="muted-footnote" style={{ marginTop: 0 }}>
+                Shows the water difference when changing one assumption from low to high while keeping the rest fixed.
+              </p>
+              <div style={{ height: 250 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={oatRows} layout="vertical" margin={{ top: 10, right: 18, left: 20, bottom: 8 }}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis type="number" />
+                    <YAxis type="category" dataKey="label" width={135} tick={{ fontSize: 11 }} />
+                    <Tooltip formatter={(val) => [`${Number(val).toLocaleString()} m³`, "Water swing"]} />
+                    <Bar dataKey="waterSwing" fill="#0f766e" name="Water swing (m³)" radius={[0, 4, 4, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+
+          <details className="adv-details" style={{ marginTop: 14 }}>
+            <summary>Advanced formulas, methodology &amp; exact sensitivity table</summary>
             <p className="muted-meta" style={{ marginTop: 0 }}>
-              One-at-a-time (OAT) parameter variations around your baseline. These are deterministic low/base/high scenario assumptions — <strong>not</strong> statistical confidence intervals.
+              <strong>Formulas used (unchanged scientific engine):</strong><br />
+              • IT Energy (MWh/yr) = IT Power (MW) × Average Usage × Hours/year<br />
+              • Total Electricity (MWh/yr) = IT Energy × PUE<br />
+              • On-site Water (m³/yr) = IT Energy (MWh) × Site WUE (L/kWh)<br />
+              • Indirect Grid Water (m³/yr) = Total Electricity (MWh) × Grid Water Factor (L/kWh)<br />
+              • Combined Source WUE (L/kWh) = (On-site + Indirect Water) ÷ IT Energy<br />
+              • Electricity Carbon (tonnes CO₂/yr) = Total Electricity (MWh) × Grid Carbon Factor (kg CO₂/kWh)
+            </p>
+            <p className="muted-footnote">
+              These ranges are simple low/high scenario tests — not statistical confidence intervals or verified facility reports.
             </p>
             <div className="table-scroll">
               <table>
                 <thead>
                   <tr>
-                    <th>Parameter</th>
-                    <th>Low Assumption</th>
-                    <th>Base Input</th>
-                    <th>High Assumption</th>
-                    <th>Low Combined Water</th>
-                    <th>High Combined Water</th>
-                    <th>Water Swing</th>
-                    <th>Carbon Swing</th>
+                    <th>Input</th>
+                    <th>Low</th>
+                    <th>Base</th>
+                    <th>High</th>
+                    <th>Water Swing (m³)</th>
+                    <th>Carbon Swing (tCO₂)</th>
                   </tr>
                 </thead>
                 <tbody>
                   {oatRows.map((r) => (
                     <tr key={r.key}>
-                      <td><strong>{r.label}</strong><br /><small>{r.unit}</small></td>
+                      <td><strong>{r.label}</strong></td>
                       <td>{r.lowInput}</td>
                       <td><strong>{r.baseInput}</strong></td>
                       <td>{r.highInput}</td>
-                      <td>{r.lowWater.toLocaleString()} m³</td>
-                      <td>{r.highWater.toLocaleString()} m³</td>
-                      <td><strong>{r.waterSwing.toLocaleString()} m³</strong></td>
+                      <td>{r.waterSwing.toLocaleString()} m³</td>
                       <td>{r.carbonSwing.toLocaleString()} tCO₂</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          </div>
-
-          <div className="grid-2">
-            <div className="subcard">
-              <h4 style={{ marginTop: 0, marginBottom: 4 }}>OAT Sensitivity Chart — Combined Water Swing (m³)</h4>
-              <p className="muted-meta" style={{ marginTop: 0 }}>
-                Change in combined water (High minus Low input) holding all other inputs at baseline.
-              </p>
-              <div style={{ height: 270 }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={oatRows} margin={{ top: 10, right: 16, left: 10, bottom: 25 }}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="label" />
-                    <YAxis />
-                    <Tooltip formatter={(val) => `${Number(val).toLocaleString()} m³`} />
-                    <Legend />
-                    <Bar dataKey="lowWater" fill="#64748b" name="Low Assumption (m³)" />
-                    <Bar dataKey="highWater" fill="#0e7490" name="High Assumption (m³)" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
-            <div className="subcard">
-              <h4 style={{ marginTop: 0, marginBottom: 4 }}>Joint Scenario Range Chart — Direct vs. Indirect Water (m³)</h4>
-              <p className="muted-meta" style={{ marginTop: 0 }}>
-                Deterministic joint min–max bounds when all varied inputs take low vs. high values simultaneously (NOT a statistical confidence interval).
-              </p>
-              <div style={{ height: 270 }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={jointChartData} margin={{ top: 10, right: 16, left: 10, bottom: 25 }}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="scenario" />
-                    <YAxis />
-                    <Tooltip formatter={(val) => `${Number(val).toLocaleString()} m³`} />
-                    <Legend />
-                    <Bar dataKey="direct_water_m3" stackId="water" fill="#0284c7" name="Direct Water (m³)" />
-                    <Bar dataKey="indirect_water_m3" stackId="water" fill="#1b365d" name="Indirect Water (m³)" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          </div>
+          </details>
         </div>
       )}
     </div>

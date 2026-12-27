@@ -139,7 +139,7 @@ export default function NationalCandidatePreview() {
         <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
           <div>
             <h3 style={{ margin: 0, color: "var(--navy)" }}>
-              Phase 15C V1.1 Production Candidate Preview (Read-Only /api/v2/national/*)
+              India Research Summary View
             </h3>
             <p className="muted-meta" style={{ margin: "4px 0 0" }}>
               Isolated development preview • actual_production_eligibility:{" "}
@@ -181,7 +181,7 @@ export default function NationalCandidatePreview() {
       </div>
 
       {error && <ErrorRetryBox message={error} onRetry={retry} />}
-      {loading && <LoadingState label="Loading read-only Phase 15C V1.1 candidate data..." />}
+      {loading && <LoadingState label="Loading India research summary..." />}
 
       {!loading && !error && subtab === "governance" && gov && (
         <div className="card">

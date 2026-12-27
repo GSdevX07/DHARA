@@ -16,8 +16,8 @@ function renderTextWithLinks(text) {
   );
 }
 
-export default function ComparisonView({ entities = [] }) {
-  const [mode, setMode] = useState("pair"); // "pair" (Two-DC) | "groups" (Groups A-D)
+export default function ComparisonView({ entities = [], defaultMode = "pair" }) {
+  const [mode, setMode] = useState(defaultMode); // "pair" | "groups"
   const [leftId, setLeftId] = useState("US-IA-01C");
   const [rightId, setRightId] = useState("SG-01");
   const [pairData, setPairData] = useState(null);
@@ -54,19 +54,19 @@ export default function ComparisonView({ entities = [] }) {
     <div>
       <div className="filter-bar" style={{ marginBottom: 14 }}>
         <button className={mode === "pair" ? "btn" : "btn-secondary"} onClick={() => setMode("pair")}>
-          Two-Data-Center Side-by-Side Comparison
+          Compare Two Sites
         </button>
         <button className={mode === "groups" ? "btn" : "btn-secondary"} onClick={() => setMode("groups")}>
-          Research Comparison Groups (Groups A–D)
+          Compare Benchmark Groups
         </button>
       </div>
 
       {mode === "pair" && (
         <div className="card">
-          <h3>Two-Data-Center Side-by-Side Comparison (Boundary-Checked)</h3>
-          <div className="banner-warn">
-            <strong>Scientific Integrity Rule:</strong> Select any two entities independently. Unavailable values are shown explicitly as <em>Unavailable</em> (never fabricated). Incompatible boundaries (e.g., corporate design PUE vs. operational TTM PUE, differing Grid EF reporting years, or campus water vs. undisclosed facility water) are flagged explicitly.
-          </div>
+          <h3>Compare Two Data Centers Side by Side</h3>
+          <p className="muted-meta" style={{ marginTop: 0 }}>
+            Pick any two facilities below to compare what is publicly known. If one site reports a number differently (or hasn't shared it), we flag that clearly instead of guessing.
+          </p>
 
           <div className="grid-2" style={{ marginBottom: 14 }}>
             <div>
@@ -161,9 +161,9 @@ export default function ComparisonView({ entities = [] }) {
 
               {(pairData.left?.country === "India" || pairData.right?.country === "India") && (
                 <div className="subcard" style={{ marginBottom: 16 }}>
-                  <h4 style={{ marginTop: 0, marginBottom: 8 }}>CGWB Regional Groundwater Screening Context (Phase 7)</h4>
+                  <h4 style={{ marginTop: 0, marginBottom: 8 }}>Nearby Groundwater Context (India)</h4>
                   <p className="muted-footnote" style={{ marginTop: 0 }}>
-                    <em>15 km preliminary local-screening threshold; spatial proximity does NOT establish aquifer connectivity or data-center-caused depletion, and regional well readings (m bgl) are not facility water consumption.</em>
+                    <em>Nearby monitoring wells provide local background only. Being close to a well does not prove a data center caused water levels to change, and well depth is not facility water use.</em>
                   </p>
                   <div className="grid-2">
                     {[
