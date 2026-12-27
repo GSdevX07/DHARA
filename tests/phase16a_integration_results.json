@@ -7,77 +7,77 @@
       "id": "P16A-01",
       "desc": "Governance metadata, H733 & population reconciliation",
       "passed": true,
-      "ms": 306.18,
+      "ms": 114.23,
       "detail": "all 15 governance/population invariants exact"
     },
     {
       "id": "P16A-02",
       "desc": "43 jurisdictions & 792 legally effective districts",
       "passed": true,
-      "ms": 27.24,
+      "ms": 10.81,
       "detail": "43 jurisdictions (36 IN / 1 SG / 6 US), 792 revenue districts"
     },
     {
       "id": "P16A-03",
       "desc": "Canonical entities filters & IN-MH-039 detail",
       "passed": true,
-      "ms": 123.42,
+      "ms": 51.04,
       "detail": "654 canonical, 184 proposed operating, 114 academic subset, detail OK"
     },
     {
       "id": "P16A-04",
       "desc": "Public-safe spatial layer & nearest-DC refusal guard",
       "passed": true,
-      "ms": 78.06,
+      "ms": 31.2,
       "detail": "65 markers (1 exact, 64 generalized), 589 null, 0 restricted coords leaked"
     },
     {
       "id": "P16A-05",
       "desc": "NAT-I34 groundwater population separation",
       "passed": true,
-      "ms": 238.94,
+      "ms": 81.99,
       "detail": "all 7 separated CGWB populations exact"
     },
     {
       "id": "P16A-06",
       "desc": "Tariffs, NAT-I33 emissions, water, typed capacities & hardware",
       "passed": true,
-      "ms": 243.9,
+      "ms": 67.05,
       "detail": "341 tariffs, 105 emissions (A&N sep), 361 water, 547 typed cap, 312 hardware"
     },
     {
       "id": "P16A-07",
       "desc": "Disclosure matrix, NAT-I36 documents & 16-row decimal audit",
       "passed": true,
-      "ms": 94.76,
+      "ms": 30.07,
       "detail": "13832 disclosure rows, 2410 canonical docs (5 dispositions), 16 decimal audits"
     },
     {
       "id": "P16A-08",
       "desc": "Strict read-only SQLite connection enforcement",
       "passed": true,
-      "ms": 5.09,
+      "ms": 2.64,
       "detail": "SQLite URI mode=ro + query_only=ON blocks writes"
     },
     {
       "id": "P16A-09",
       "desc": "Security hardening & error sanitization",
       "passed": true,
-      "ms": 136.31,
+      "ms": 53.63,
       "detail": "HTTP 400 unknown/sort guards, SQLi safe, zero path leakage on 404/503"
     },
     {
       "id": "P16A-10",
       "desc": "Scientific calculation engine preservation & edge cases",
       "passed": true,
-      "ms": 44.55,
+      "ms": 12.71,
       "detail": "engine SHA-256 unchanged; valid, zero, zero-denom, and negative-input checks pass"
     },
     {
       "id": "P16A-11",
       "desc": "Legacy & Phase 13C V1.4 API regression compatibility",
       "passed": true,
-      "ms": 209.66,
+      "ms": 63.66,
       "detail": "legacy /api/*, /api/cgwb/*, and /api/research/* (508 tracked, 291 operating) intact"
     }
   ]

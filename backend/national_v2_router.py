@@ -957,3 +957,174 @@ def national_decimal_audit():
         }
     finally:
         conn.close()
+
+
+# ---------------------------------------------------------------------------
+# 8. Public-Safe National India GeoJSON Layer (654 features: 65 markers + 589 null)
+# ---------------------------------------------------------------------------
+
+_INDIA_PUBLIC_GEOJSON_PATH = BASE_DIR / "data" / "geojson" / "india_national_public_inventory_v1_2.geojson"
+
+
+@router.get(
+    "/map/geojson",
+    dependencies=[
+        Depends(
+            _allow_params(
+                "jurisdiction_id", "proposed_operating_only", "markers_only", "exact_only", "q"
+            )
+        )
+    ],
+)
+def national_india_map_geojson(
+    jurisdiction_id: Optional[str] = Query(None),
+    proposed_operating_only: Optional[bool] = Query(None),
+    markers_only: bool = Query(False),
+    exact_only: bool = Query(False),
+    q: Optional[str] = Query(None),
+):
+    import json as _json
+
+    if not _INDIA_PUBLIC_GEOJSON_PATH.exists():
+        raise HTTPException(
+            status_code=503,
+            detail="Public-safe India national GeoJSON layer is unavailable in this environment.",
+        )
+    raw = _json.loads(_INDIA_PUBLIC_GEOJSON_PATH.read_text(encoding="utf-8"))
+    all_features = raw.get("features") or []
+
+    conn = _get_ro_conn()
+    try:
+        # Join authoritative candidate DB metadata (actual_production_eligibility stays NULL)
+        meta_rows = {
+            r["canonical_entity_id"]: dict(r)
+            for r in conn.execute(
+                """
+                SELECT
+                    c.canonical_entity_id,
+                    c.historical_facility_id,
+                    c.jurisdiction_id,
+                    j.jurisdiction_name,
+                    c.entity_name,
+                    c.district,
+                    c.primary_lifecycle_class,
+                    c.proposed_additive_operating_flag,
+                    c.is_academic_hpc_subset,
+                    c.in_frozen_db,
+                    c.actual_production_eligibility,
+                    s.public_map_marker_eligibility,
+                    s.generalized_geography_flag,
+                    s.exact_distance_calculation_eligibility,
+                    s.coordinate_status
+                FROM canonical_entities_654 c
+                LEFT JOIN nat_jurisdictions_43 j ON j.jurisdiction_id = c.jurisdiction_id
+                LEFT JOIN spatial_eligibility_audit_654 s ON s.canonical_entity_id = c.canonical_entity_id
+                """
+            ).fetchall()
+        }
+        state_summary = _rows(
+            conn.execute(
+                """
+                SELECT
+                    j.jurisdiction_id,
+                    j.jurisdiction_name,
+                    j.iso_code,
+                    COALESCE(e.total_canonical, 0) AS canonical_entity_count,
+                    COALESCE(e.proposed_operating, 0) AS proposed_operating_count,
+                    COALESCE(e.academic_hpc, 0) AS academic_hpc_count,
+                    COALESCE(e.pub_markers, 0) AS public_markers_count,
+                    COALESCE(e.null_geom, 0) AS null_geometry_count,
+                    COALESCE(e.exact_markers, 0) AS exact_markers_count,
+                    COALESCE(d.revenue_districts, 0) AS legally_effective_districts
+                FROM nat_jurisdictions_43 j
+                LEFT JOIN (
+                    SELECT
+                        c.jurisdiction_id,
+                        COUNT(*) AS total_canonical,
+                        SUM(CASE WHEN c.proposed_additive_operating_flag = 1 THEN 1 ELSE 0 END) AS proposed_operating,
+                        SUM(CASE WHEN c.is_academic_hpc_subset = 1 THEN 1 ELSE 0 END) AS academic_hpc,
+                        SUM(CASE WHEN s.public_map_marker_eligibility = 1 THEN 1 ELSE 0 END) AS pub_markers,
+                        SUM(CASE WHEN s.public_map_marker_eligibility = 0 THEN 1 ELSE 0 END) AS null_geom,
+                        SUM(CASE WHEN s.exact_distance_calculation_eligibility = 1 THEN 1 ELSE 0 END) AS exact_markers
+                    FROM canonical_entities_654 c
+                    LEFT JOIN spatial_eligibility_audit_654 s ON s.canonical_entity_id = c.canonical_entity_id
+                    GROUP BY c.jurisdiction_id
+                ) e ON e.jurisdiction_id = j.jurisdiction_id
+                LEFT JOIN (
+                    SELECT jurisdiction_id, COUNT(*) AS revenue_districts
+                    FROM administrative_districts_complete_v1_3
+                    WHERE administrative_record_class = 'LEGALLY_EFFECTIVE_REVENUE_DISTRICT'
+                    GROUP BY jurisdiction_id
+                ) d ON d.jurisdiction_id = j.jurisdiction_id
+                WHERE j.country = 'India'
+                ORDER BY j.jurisdiction_id ASC
+                """
+            )
+        )
+        reg = dict(conn.execute("SELECT * FROM candidate_spatial_coverage_registry LIMIT 1").fetchone())
+    finally:
+        conn.close()
+
+    q_low = q.strip().lower() if q else ""
+    filtered: List[Dict[str, Any]] = []
+    markers_cnt = 0
+    null_cnt = 0
+    exact_cnt = 0
+
+    for feat in all_features:
+        props = feat.get("properties") or {}
+        cid = props.get("canonical_entity_id")
+        db_row = meta_rows.get(cid, {})
+        # Strictly strip geometry unless DB authorizes public_map_marker_eligibility == 1
+        geom = feat.get("geometry") if db_row.get("public_map_marker_eligibility") == 1 else None
+        merged_props = {
+            **db_row,
+            "is_public_marker": geom is not None,
+        }
+        if jurisdiction_id and merged_props.get("jurisdiction_id") != jurisdiction_id.strip():
+            continue
+        if proposed_operating_only is True and merged_props.get("proposed_additive_operating_flag") != 1:
+            continue
+        if proposed_operating_only is False and merged_props.get("proposed_additive_operating_flag") != 0:
+            continue
+        if markers_only and geom is None:
+            continue
+        if exact_only and merged_props.get("exact_distance_calculation_eligibility") != 1:
+            continue
+        if q_low:
+            hay = " ".join(
+                str(merged_props.get(k) or "")
+                for k in ("canonical_entity_id", "historical_facility_id", "entity_name", "district", "jurisdiction_name")
+            ).lower()
+            if q_low not in hay:
+                continue
+
+        if geom is not None:
+            markers_cnt += 1
+            if merged_props.get("exact_distance_calculation_eligibility") == 1:
+                exact_cnt += 1
+        else:
+            null_cnt += 1
+
+        filtered.append({"type": "Feature", "geometry": geom, "properties": merged_props})
+
+    return {
+        "type": "FeatureCollection",
+        "api_version": "v2-candidate-preview",
+        "actual_production_eligibility": None,
+        "nearest_dc_service_status": reg["nearest_dc_service_status"],
+        "coverage_registry": reg,
+        "restricted_coordinates_exposed": False,
+        "summary": {
+            "total_matching_features": len(filtered),
+            "public_safe_markers": markers_cnt,
+            "exact_markers": exact_cnt,
+            "generalized_markers": markers_cnt - exact_cnt,
+            "null_geometry_features": null_cnt,
+            "india_jurisdictions_total": len(state_summary),
+        },
+        "all_36_india_jurisdictions": state_summary,
+        "features": filtered,
+        "notice": "Public-safe coordinates only (65 markers = 1 exact IN-MH-039 + 64 generalized park/locality markers; 589 withheld/NULL geometries). Never infer aquifer causality or compute exact distances on generalized markers.",
+    }
+

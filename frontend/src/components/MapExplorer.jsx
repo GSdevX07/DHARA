@@ -92,6 +92,11 @@ export default function MapExplorer({ onSelectEntity, onOpenResearchFacility }) 
   const [cgwbWells, setCgwbWells] = useState([]);
   const [researchPins, setResearchPins] = useState([]);
   const [researchPinsError, setResearchPinsError] = useState("");
+  const [natIndiaData, setNatIndiaData] = useState(null);
+  const [natIndiaError, setNatIndiaError] = useState("");
+  const [showNationalIndia, setShowNationalIndia] = useState(true);
+  const [indiaStateFilter, setIndiaStateFilter] = useState("ALL");
+  const [natOperatingOnly, setNatOperatingOnly] = useState(false);
   const [layerErrors, setLayerErrors] = useState([]);
   const [layerReloadKey, setLayerReloadKey] = useState(0);
   const [showWriBasins, setShowWriBasins] = useState(true);
@@ -128,6 +133,7 @@ export default function MapExplorer({ onSelectEntity, onOpenResearchFacility }) 
 
     setLayerErrors([]);
     setResearchPinsError("");
+    setNatIndiaError("");
     fetchLayer("/api/geojson/verified_facilities", "Verified Facilities", (d) => setVerified(d.features || []));
     fetchLayer("/api/geojson/approximate_regions", "Approximate Regions", (d) => setApprox(d.features || []));
     fetchLayer("/api/geojson/environmental_observations", "Environmental Stations", (d) => setEnvObs(d.features || []));
@@ -142,6 +148,15 @@ export default function MapExplorer({ onSelectEntity, onOpenResearchFacility }) 
       .then((d) => setResearchPins(d.features || []))
       .catch((e) => {
         if (e.name !== "AbortError") setResearchPinsError(e.message || "Research pin layer unavailable");
+      });
+    fetch("/api/v2/national/map/geojson", { signal: ctrl.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then(setNatIndiaData)
+      .catch((e) => {
+        if (e.name !== "AbortError") setNatIndiaError(e.message || "National India V2 layer unavailable");
       });
     runNearest("19.0760", "72.8777");
     return () => ctrl.abort();
@@ -202,6 +217,34 @@ export default function MapExplorer({ onSelectEntity, onOpenResearchFacility }) 
     });
   }, [cgwbWells, countryFilter, searchText]);
 
+  const natIndiaStates = useMemo(() => natIndiaData?.all_36_india_jurisdictions || [], [natIndiaData]);
+
+  const filteredNatIndiaFeatures = useMemo(() => {
+    if (!natIndiaData?.features) return [];
+    if (countryFilter !== "ALL" && countryFilter !== "India") return [];
+    const q = searchText.trim().toLowerCase();
+    return natIndiaData.features.filter((f) => {
+      const p = f.properties || {};
+      if (indiaStateFilter !== "ALL" && p.jurisdiction_id !== indiaStateFilter) return false;
+      if (natOperatingOnly && Number(p.proposed_additive_operating_flag) !== 1) return false;
+      if (q) {
+        const hay = `${p.entity_name || ""} ${p.canonical_entity_id || ""} ${p.historical_facility_id || ""} ${p.district || ""} ${p.jurisdiction_name || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [natIndiaData, countryFilter, indiaStateFilter, natOperatingOnly, searchText]);
+
+  const filteredNatIndiaMarkers = useMemo(
+    () => (showNationalIndia ? filteredNatIndiaFeatures.filter((f) => f.geometry && Array.isArray(f.geometry.coordinates)) : []),
+    [showNationalIndia, filteredNatIndiaFeatures]
+  );
+
+  const filteredNatIndiaNullCount = useMemo(
+    () => filteredNatIndiaFeatures.filter((f) => !f.geometry).length,
+    [filteredNatIndiaFeatures]
+  );
+
   const filteredWriGeoJson = useMemo(() => {
     if (!wriBasins || !wriBasins.features) return null;
     if (countryFilter === "ALL") return wriBasins;
@@ -249,6 +292,23 @@ export default function MapExplorer({ onSelectEntity, onOpenResearchFacility }) 
             <option value="ALL">All Cities</option>
             {cities.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
+          <select
+            className="input"
+            style={{ maxWidth: 215 }}
+            value={indiaStateFilter}
+            onChange={(e) => {
+              setIndiaStateFilter(e.target.value);
+              if (e.target.value !== "ALL") setCountryFilter("India");
+            }}
+            aria-label="Filter Indian State or UT"
+          >
+            <option value="ALL">All 36 India States/UTs</option>
+            {natIndiaStates.map((st) => (
+              <option key={st.jurisdiction_id} value={st.jurisdiction_id}>
+                {st.jurisdiction_name} ({st.canonical_entity_count} | {st.public_markers_count} pins)
+              </option>
+            ))}
+          </select>
           <input
             className="input"
             style={{ maxWidth: 205 }}
@@ -284,11 +344,24 @@ export default function MapExplorer({ onSelectEntity, onOpenResearchFacility }) 
             Environmental Stations ({filteredEnv.length})
           </label>
           <label style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <input type="checkbox" checked={showNationalIndia} onChange={(e) => setShowNationalIndia(e.target.checked)} />
+            <strong>Phase 15C V1.1 India Public-Safe</strong> ({filteredNatIndiaMarkers.length} pins, {filteredNatIndiaNullCount} NULL geom)
+          </label>
+          <label style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <input type="checkbox" checked={natOperatingOnly} onChange={(e) => setNatOperatingOnly(e.target.checked)} />
+            India Proposed Operating Only
+          </label>
+          <label style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
             <input type="checkbox" checked={showResearchPins} onChange={(e) => setShowResearchPins(e.target.checked)} />
-            Phase 13B Research Inventory ({researchPins.length} pins,{" "}
+            Phase 13B Frozen Inventory ({researchPins.length} pins,{" "}
             {researchPins.filter((f) => Number(f.properties?.facility_rooftop_verified) === 1).length} rooftops)
           </label>
         </div>
+        {natIndiaError && (
+          <div className="banner-warn" style={{ marginBottom: 10 }}>
+            <strong>Phase 15C V1.1 India Public-Safe Layer Warning:</strong> {natIndiaError}
+          </div>
+        )}
         {layerErrors.length > 0 && (
           <div className="banner-err" role="alert" style={{ marginBottom: 10 }}>
             <strong>Map Layer Load Warning:</strong> Failed to load {layerErrors.join(", ")}.
@@ -474,6 +547,34 @@ export default function MapExplorer({ onSelectEntity, onOpenResearchFacility }) 
                 );
               })}
 
+            {showNationalIndia &&
+              filteredNatIndiaMarkers.map((f) => {
+                const [lon, lat] = f.geometry.coordinates;
+                const p = f.properties || {};
+                const isExact = Number(p.exact_distance_calculation_eligibility) === 1;
+                return (
+                  <CircleMarker
+                    key={`nat-${p.canonical_entity_id}`}
+                    center={[lat, lon]}
+                    radius={isExact ? 8.5 : 6.5}
+                    pathOptions={
+                      isExact
+                        ? { color: "#064e3b", weight: 3, fillColor: "#10b981", fillOpacity: 0.95 }
+                        : { color: "#92400e", weight: 2, dashArray: "3 3", fillColor: "#f59e0b", fillOpacity: 0.65 }
+                    }
+                  >
+                    <Popup>
+                      <strong>{p.entity_name}</strong> ({p.canonical_entity_id} / {p.historical_facility_id})<br />
+                      State/UT: {p.jurisdiction_name || p.jurisdiction_id} • District: {p.district || "Unavailable"}<br />
+                      Lifecycle: <strong>{p.primary_lifecycle_class}</strong><br />
+                      Spatial Class: <strong>{isExact ? "EXACT PUBLIC BUILDING (Distance Eligible)" : "GENERALIZED MARKER (Exact Distance Prohibited)"}</strong><br />
+                      <small>{p.coordinate_status}</small><br />
+                      <small>actual_production_eligibility: <strong>NULL</strong> (Research candidate only)</small>
+                    </Popup>
+                  </CircleMarker>
+                );
+              })}
+
             {showResearchPins &&
               filteredResearchPins.map((f) => {
                 const [lon, lat] = f.geometry.coordinates;
@@ -558,6 +659,53 @@ export default function MapExplorer({ onSelectEntity, onOpenResearchFacility }) 
                     <td>{n.facility_name} ({n.city}, {n.country})</td>
                     <td><span className="badge badge-ok">{n.coordinate_classification}</span></td>
                     <td><strong>{n.distance_km.toLocaleString()} km</strong></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <h4 style={{ marginTop: 18 }}>Phase 15C V1.1 India State/UT Coverage ({natIndiaStates.length} Jurisdictions)</h4>
+        <p style={{ fontSize: "0.78rem", color: "#475569", marginTop: 0 }}>
+          Click any State/UT to filter the map. Nearest-DC nationwide status:{" "}
+          <strong>{natIndiaData?.nearest_dc_service_status || "Loading..."}</strong>{" "}
+          (only {natIndiaData?.coverage_registry?.exact_public_markers ?? "—"} exact public marker of{" "}
+          {natIndiaData?.coverage_registry?.proposed_operating_india ?? "—"} proposed operating India DCs;{" "}
+          {natIndiaData?.coverage_registry?.null_geometry_features ?? "—"} NULL/withheld geometries).
+        </p>
+        {natIndiaStates.length > 0 && (
+          <div className="table-scroll" style={{ maxHeight: 260, overflowY: "auto" }}>
+            <table>
+              <thead>
+                <tr>
+                  <th>State / UT</th>
+                  <th>Canonical</th>
+                  <th>Proposed Op</th>
+                  <th>Districts</th>
+                  <th>Public Pins</th>
+                  <th>NULL Geom</th>
+                </tr>
+              </thead>
+              <tbody>
+                {natIndiaStates.map((st) => (
+                  <tr
+                    key={st.jurisdiction_id}
+                    style={{
+                      cursor: "pointer",
+                      background: indiaStateFilter === st.jurisdiction_id ? "#eff6ff" : undefined,
+                    }}
+                    onClick={() => {
+                      setCountryFilter("India");
+                      setIndiaStateFilter(indiaStateFilter === st.jurisdiction_id ? "ALL" : st.jurisdiction_id);
+                    }}
+                  >
+                    <td><strong>{st.jurisdiction_name}</strong></td>
+                    <td>{st.canonical_entity_count}</td>
+                    <td>{st.proposed_operating_count}</td>
+                    <td>{st.legally_effective_districts}</td>
+                    <td>{st.public_markers_count}</td>
+                    <td>{st.null_geometry_count}</td>
                   </tr>
                 ))}
               </tbody>
