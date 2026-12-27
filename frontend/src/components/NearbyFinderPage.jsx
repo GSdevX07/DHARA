@@ -61,7 +61,7 @@ export default function NearbyFinderPage({ entities = [], onOpenFacility, initia
       });
       if (statusFilter !== "ALL") sp.set("status_group", statusFilter);
       if (companyFilter !== "ALL") sp.set("company", companyFilter);
-      url = `/api/v6/facilities/${encodeURIComponent(originId)}/nearby?${sp.toString()}`;
+      url = `/api/v7/facilities/${encodeURIComponent(originId)}/nearby?${sp.toString()}`;
     } else {
       const sp = new URLSearchParams({
         lat: String(pickedPoint[0]),
@@ -70,7 +70,7 @@ export default function NearbyFinderPage({ entities = [], onOpenFacility, initia
       });
       if (statusFilter !== "ALL") sp.set("status_group", statusFilter);
       if (companyFilter !== "ALL") sp.set("company", companyFilter);
-      url = `/api/v6/india-map/nearby-point?${sp.toString()}`;
+      url = `/api/v7/india-map/nearby-point?${sp.toString()}`;
     }
     setLoading(true);
     setError("");

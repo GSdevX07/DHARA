@@ -6,7 +6,7 @@ export default function HomePage({ health, v6Boot, onNavigate }) {
 
   useEffect(() => {
     if (v6Boot?.summary) return;
-    fetch("/api/v6/india-map/bootstrap")
+    fetch("/api/v7/india-map/bootstrap")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.summary) setFallbackSummary(d.summary);

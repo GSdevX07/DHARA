@@ -73,7 +73,7 @@ export default function App() {
     setDrawerError("");
     setDrawerDetail(null);
     try {
-      const r = await fetch(`/api/v6/india-map/facilities/${encodeURIComponent(entityId)}`);
+      const r = await fetch(`/api/v7/india-map/facilities/${encodeURIComponent(entityId)}`);
       if (!r.ok) throw new Error("Could not load details.");
       setDrawerDetail(await r.json());
     } catch {
@@ -137,7 +137,7 @@ export default function App() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("entities"))))
       .then((d) => setEntities(d.entities || []))
       .catch(() => {});
-    fetch("/api/v6/india-map/bootstrap", { signal: ctrl.signal })
+    fetch("/api/v7/india-map/bootstrap", { signal: ctrl.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("v6"))))
       .then(setV6Boot)
       .catch((e) => {

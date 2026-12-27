@@ -2,18 +2,21 @@ import React, { useEffect, useMemo, useState } from "react";
 import { cleanValue, friendlyLifecycle, friendlyParamName, hasRealValue, StatusPill } from "../utils/plainEnglish.jsx";
 
 const COMPARE_PARAMS = [
-  "P02_CAPACITY",
-  "P06_COOLING_TECHNOLOGY",
-  "P04_WATER_SOURCE",
-  "P05_WATER_CONSUMPTION",
-  "P03_ELECTRICITY_CONSUMPTION",
-  "P10_RENEWABLE_ENERGY",
-  "P07_PUE",
-  "P08_WUE",
-  "P09_CARBON_EMISSIONS",
-  "P13_FINANCIAL_INVESTMENT",
-  "P14_CERTIFICATIONS",
-  "P12_CORPORATE_IDENTITY",
+  "G08_OPERATIONAL_IT_MW",
+  "G09_PLANNED_IT_MW",
+  "G27_COOLING_TECHNOLOGY",
+  "G22_WATER_SOURCE",
+  "G23_WATER_CONSUMPTION_WITHDRAWAL",
+  "G24_DESIGN_WATER_COOLING_DEMAND",
+  "G25_WATER_RECYCLING_RAINWATER",
+  "G16_ELECTRICITY_CONSUMPTION",
+  "G17_RENEWABLE_ENERGY_USAGE_PCT",
+  "G20_PUE_MEASURED_OR_DESIGN",
+  "G26_WUE",
+  "G28_CARBON_EMISSIONS_CUE",
+  "G32_CAPEX_INVESTMENT_FINANCING",
+  "G34_UPTIME_TIER_CERTIFICATION",
+  "G35_GREEN_BUILDING_LEED_IGBC",
 ];
 
 export default function IndiaComparePage({ entities = [], onOpenFacility }) {
@@ -39,7 +42,7 @@ export default function IndiaComparePage({ entities = [], onOpenFacility }) {
       return;
     }
     setLoading(true);
-    fetch(`/api/v6/india-map/compare?ids=${encodeURIComponent(selectedIds.join(","))}`)
+    fetch(`/api/v7/india-map/compare?ids=${encodeURIComponent(selectedIds.join(","))}`)
       .then((r) => (r.ok ? r.json() : null))
       .then(setCompData)
       .catch(() => {})

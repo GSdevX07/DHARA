@@ -132,7 +132,7 @@ export default function IndiaNationalMapPanel({ v6Boot, onFindNearby, initialFac
     const ctrl = new AbortController();
     setLoading(true);
     setError("");
-    fetch("/api/v6/india-map/bootstrap", { signal: ctrl.signal })
+    fetch("/api/v7/india-map/bootstrap", { signal: ctrl.signal })
       .then((r) => {
         if (!r.ok) throw new Error("Could not load map locations.");
         return r.json();
@@ -170,7 +170,7 @@ export default function IndiaNationalMapPanel({ v6Boot, onFindNearby, initialFac
     setDrawerError("");
     setDrawerDetail(null);
     try {
-      const r = await fetch(`/api/v6/india-map/facilities/${encodeURIComponent(entityId)}`);
+      const r = await fetch(`/api/v7/india-map/facilities/${encodeURIComponent(entityId)}`);
       if (!r.ok) throw new Error("Could not load details.");
       setDrawerDetail(await r.json());
     } catch {
@@ -666,9 +666,9 @@ export default function IndiaNationalMapPanel({ v6Boot, onFindNearby, initialFac
             <div className="subcard"><strong>{summary.distinct_coordinate_positions}</strong> distinct map spots ({summary.overlapping_coordinate_groups} shared areas)</div>
             <div className="subcard"><strong>{summary.nearby_unique_pairs?.toLocaleString()}</strong> unique nearby pairs (≤250 km)</div>
             <div className="subcard"><strong>{summary.states_and_uts}</strong> states/UTs • <strong>{summary.revenue_districts}</strong> districts</div>
-            <div className="subcard"><strong>{summary.parameter_matrix_rows?.toLocaleString()}</strong> parameter availability rows</div>
-            <div className="subcard"><strong>{summary.directories_audited}</strong> directories audited • <strong>{summary.source_conflicts_logged}</strong> conflicts logged</div>
-            <div className="subcard"><strong>{summary.new_facilities_v6}</strong> new facilities • <strong>{summary.existing_enrichments_v6}</strong> enrichments</div>
+            <div className="subcard"><strong>{summary.granular_matrix_rows?.toLocaleString() || summary.parameter_matrix_rows?.toLocaleString()}</strong> parameter availability rows ({summary.granular_parameter_groups || 14} groups)</div>
+            <div className="subcard"><strong>{summary.new_v7_observations ?? 0}</strong> new detailed observations • <strong>{summary.web_sources_v7 ?? 0}</strong> latest source docs</div>
+            <div className="subcard"><strong>{summary.exact_distance_eligible_markers}</strong> exact location • <strong>{summary.approximate_displayed_locations}</strong> approximate</div>
           </div>
           {boot?.domain_completeness_summary && (
             <div className="table-scroll" style={{ maxHeight: 280 }}>

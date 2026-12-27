@@ -28,6 +28,11 @@ const PARAM_TIPS = {
   P07_PUE: "pue",
   P08_WUE: "wue",
   P09_CARBON_EMISSIONS: "scope2",
+  G08_OPERATIONAL_IT_MW: "it_capacity",
+  G09_PLANNED_IT_MW: "it_capacity",
+  G20_PUE_MEASURED_OR_DESIGN: "pue",
+  G26_WUE: "wue",
+  G28_CARBON_EMISSIONS_CUE: "scope2",
 };
 
 function AnswerCard({ question, value, status, observationLevel, period, missingReason, tipKey, extraNote }) {
@@ -194,6 +199,12 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
 
   const locationText = [ov.city, ov.district, ov.state_ut].filter((x) => hasRealValue(x)).join(", ") || "Not publicly available";
   const allSources = [
+    ...(src.v7_web_sources || []).map((s) => ({
+      title: s.source_title || s.publisher || "Source document",
+      publisher: s.publisher || "Reference",
+      date: s.publication_date || "",
+      url: s.url,
+    })),
     ...(src.v6_web_sources || []).map((s) => ({
       title: s.source_title || s.publisher || "Source document",
       publisher: s.publisher || "Reference",
@@ -475,6 +486,12 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
 
         {!loading && !error && detail && tab === "sources" && (
           <div>
+            {src.v3_parameters?.length > 0 && (
+              <>
+                <h4 style={{ marginTop: 0, fontSize: "0.9rem", color: "#142c4c" }}>Certifications &amp; Ratings</h4>
+                {renderParamCards(src.v3_parameters)}
+              </>
+            )}
             <p className="muted-meta" style={{ marginTop: 0 }}>
               Every number on this page links back to a public filing, official report, or documented research record. Missing numbers are always labeled clearly.
             </p>

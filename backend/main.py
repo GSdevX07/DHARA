@@ -33,7 +33,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from . import calculation_engine_v4 as ce
-from . import india_map_v2_router, india_map_v3_router, india_map_v6_router, india_research_router, national_v2_router, research_router, research_service
+from . import india_map_v2_router, india_map_v3_router, india_map_v6_router, india_map_v7_router, india_research_router, national_v2_router, research_router, research_service
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -180,6 +180,7 @@ app.include_router(india_research_router.router)
 app.include_router(india_map_v2_router.router)
 app.include_router(india_map_v3_router.router)
 app.include_router(india_map_v6_router.router)
+app.include_router(india_map_v7_router.router)
 
 
 def get_conn() -> sqlite3.Connection:
