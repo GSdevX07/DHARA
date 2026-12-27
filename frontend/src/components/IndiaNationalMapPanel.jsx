@@ -97,13 +97,14 @@ function MapSizeInvalidator({ trigger }) {
   return null;
 }
 
-export default function IndiaNationalMapPanel() {
-  const [boot, setBoot] = useState(null);
-  const [loading, setLoading] = useState(true);
+export default function IndiaNationalMapPanel({ v6Boot, onFindNearby, initialFacilityId = "" }) {
+  const [boot, setBoot] = useState(v6Boot || null);
+  const [loading, setLoading] = useState(!v6Boot);
   const [error, setError] = useState("");
 
   const [selectedState, setSelectedState] = useState("ALL");
   const [selectedDistrict, setSelectedDistrict] = useState("ALL");
+  const [selectedCity, setSelectedCity] = useState("ALL");
   const [selectedCompany, setSelectedCompany] = useState("ALL");
   const [searchQ, setSearchQ] = useState("");
   const [activeCategories, setActiveCategories] = useState(() => new Set(PIN_CATEGORIES.map((c) => c.key)));
@@ -123,10 +124,15 @@ export default function IndiaNationalMapPanel() {
   const boundaryKeyRef = useRef(0);
 
   useEffect(() => {
+    if (v6Boot) {
+      setBoot(v6Boot);
+      setLoading(false);
+      return;
+    }
     const ctrl = new AbortController();
     setLoading(true);
     setError("");
-    fetch("/api/v3/india-map/bootstrap", { signal: ctrl.signal })
+    fetch("/api/v6/india-map/bootstrap", { signal: ctrl.signal })
       .then((r) => {
         if (!r.ok) throw new Error("Could not load map locations.");
         return r.json();
@@ -139,7 +145,7 @@ export default function IndiaNationalMapPanel() {
         if (!ctrl.signal.aborted) setLoading(false);
       });
     return () => ctrl.abort();
-  }, []);
+  }, [v6Boot]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -164,7 +170,7 @@ export default function IndiaNationalMapPanel() {
     setDrawerError("");
     setDrawerDetail(null);
     try {
-      const r = await fetch(`/api/v3/india-map/facilities/${encodeURIComponent(entityId)}`);
+      const r = await fetch(`/api/v6/india-map/facilities/${encodeURIComponent(entityId)}`);
       if (!r.ok) throw new Error("Could not load details.");
       setDrawerDetail(await r.json());
     } catch {
@@ -222,11 +228,22 @@ export default function IndiaNationalMapPanel() {
     return boot.boundaries.features.find((f) => f.properties?.jurisdiction_id === selectedState) || null;
   }, [boot, selectedState]);
 
+  const citiesList = useMemo(() => {
+    const s = new Set();
+    allEntities.forEach((e) => {
+      if (selectedState !== "ALL" && e.jurisdiction_id !== selectedState) return;
+      const c = (e.web_place || e.district || "").trim();
+      if (c && c.length <= 45) s.add(c);
+    });
+    return Array.from(s).sort((a, b) => a.localeCompare(b));
+  }, [allEntities, selectedState]);
+
   const filteredEntities = useMemo(() => {
     const ql = searchQ.trim().toLowerCase();
     return allEntities.filter((e) => {
       if (selectedState !== "ALL" && e.jurisdiction_id !== selectedState) return false;
       if (selectedDistrict !== "ALL" && (e.district || "").toLowerCase() !== selectedDistrict.toLowerCase()) return false;
+      if (selectedCity !== "ALL" && ((e.web_place || e.district || "").trim().toLowerCase() !== selectedCity.toLowerCase())) return false;
       if (selectedCompany !== "ALL" && (e.operator_label || "").trim() !== selectedCompany) return false;
       if (e.display_lat != null && !activeCategories.has(e.pin_category)) return false;
       if (ql) {
@@ -235,7 +252,7 @@ export default function IndiaNationalMapPanel() {
       }
       return true;
     });
-  }, [allEntities, selectedState, selectedDistrict, selectedCompany, activeCategories, searchQ]);
+  }, [allEntities, selectedState, selectedDistrict, selectedCity, selectedCompany, activeCategories, searchQ]);
 
   const displayedPins = useMemo(
     () => filteredEntities.filter((e) => e.display_lat != null && e.display_lon != null),
@@ -281,6 +298,7 @@ export default function IndiaNationalMapPanel() {
   const resetAll = () => {
     setSelectedState("ALL");
     setSelectedDistrict("ALL");
+    setSelectedCity("ALL");
     setSelectedCompany("ALL");
     setSearchQ("");
     setExpandedStackKey(null);
@@ -359,6 +377,13 @@ export default function IndiaNationalMapPanel() {
             <option key={d.district_key} value={d.district}>
               {d.district}
             </option>
+          ))}
+        </select>
+
+        <select className="input" value={selectedCity} onChange={(e) => { setSelectedCity(e.target.value); setPage(1); }} aria-label="Filter by city">
+          <option value="ALL">All cities / areas</option>
+          {citiesList.map((city) => (
+            <option key={city} value={city}>{city}</option>
           ))}
         </select>
 
@@ -636,14 +661,14 @@ export default function IndiaNationalMapPanel() {
             These technical figures show how complete our underlying research records are across India.
           </p>
           <div className="grid-4" style={{ marginBottom: 12 }}>
-            <div className="subcard"><strong>{summary.total_historical_records}</strong> total records ({summary.deduplicated_tracked_entities} unique)</div>
+            <div className="subcard"><strong>{summary.total_records}</strong> total records ({summary.inventory_only_records} without map pin)</div>
             <div className="subcard"><strong>{summary.displayed_locations_total}</strong> mapped ({summary.public_facility_markers} public, {summary.research_context_markers} context)</div>
             <div className="subcard"><strong>{summary.distinct_coordinate_positions}</strong> distinct map spots ({summary.overlapping_coordinate_groups} shared areas)</div>
-            <div className="subcard"><strong>{summary.exact_distance_eligible_markers}</strong> exact building pin • <strong>{summary.approximate_displayed_locations}</strong> approximate</div>
+            <div className="subcard"><strong>{summary.nearby_unique_pairs?.toLocaleString()}</strong> unique nearby pairs (≤250 km)</div>
             <div className="subcard"><strong>{summary.states_and_uts}</strong> states/UTs • <strong>{summary.revenue_districts}</strong> districts</div>
-            <div className="subcard"><strong>{summary.v3_web_sources + summary.v2_web_sources}</strong> cited source documents</div>
-            <div className="subcard"><strong>{summary.v3_recovered_existing_observations}</strong> recovered • <strong>{summary.v3_web_verified_observations}</strong> web-verified notes</div>
-            <div className="subcard"><strong>{summary.sensitive_withheld_entities}</strong> records with restricted details</div>
+            <div className="subcard"><strong>{summary.parameter_matrix_rows?.toLocaleString()}</strong> parameter availability rows</div>
+            <div className="subcard"><strong>{summary.directories_audited}</strong> directories audited • <strong>{summary.source_conflicts_logged}</strong> conflicts logged</div>
+            <div className="subcard"><strong>{summary.new_facilities_v6}</strong> new facilities • <strong>{summary.existing_enrichments_v6}</strong> enrichments</div>
           </div>
           {boot?.domain_completeness_summary && (
             <div className="table-scroll" style={{ maxHeight: 280 }}>
@@ -684,6 +709,7 @@ export default function IndiaNationalMapPanel() {
         error={drawerError}
         onClose={() => { setDrawerDetail(null); setSelectedEntityId(null); }}
         onZoomTo={(lat, lon) => setTargetView({ center: [lat, lon], zoom: 13 })}
+        onFindNearby={onFindNearby}
       />
     </div>
   );

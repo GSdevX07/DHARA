@@ -63,7 +63,7 @@ function buildWriPopupHtml(p) {
   `;
 }
 
-export default function MapExplorer({ onSelectEntity, onOpenResearchFacility }) {
+export default function MapExplorer({ v6Boot, onSelectEntity, onOpenResearchFacility, onFindNearby }) {
   // Single coherent map mode — mutually exclusive so India never renders twice!
   const [mapMode, setMapMode] = useState("india"); // "india" | "global"
 
@@ -211,6 +211,8 @@ export default function MapExplorer({ onSelectEntity, onOpenResearchFacility }) 
 
       {mapMode === "india" ? (
         <IndiaNationalMapPanel
+          v6Boot={v6Boot}
+          onFindNearby={onFindNearby}
           externalEnvLayers={{ wriBasins, cgwbWells, imdPoints }}
         />
       ) : (

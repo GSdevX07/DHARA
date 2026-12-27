@@ -145,7 +145,7 @@ function SimpleTable({ rows, emptyText = "No records publicly available for this
   );
 }
 
-export default function FacilityDetailDrawer({ detail, loading, error, onClose, onZoomTo, initialTab = "overview" }) {
+export default function FacilityDetailDrawer({ detail, loading, error, onClose, onZoomTo, onFindNearby, initialTab = "overview" }) {
   const [tab, setTab] = useState(initialTab);
 
   useEffect(() => {
@@ -194,6 +194,12 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
 
   const locationText = [ov.city, ov.district, ov.state_ut].filter((x) => hasRealValue(x)).join(", ") || "Not publicly available";
   const allSources = [
+    ...(src.v6_web_sources || []).map((s) => ({
+      title: s.source_title || s.publisher || "Source document",
+      publisher: s.publisher || "Reference",
+      date: s.publication_or_snapshot_date || "",
+      url: s.url,
+    })),
     ...(src.v3_web_sources || []).map((s) => ({
       title: s.document_title || s.publisher || "Official source",
       publisher: s.publisher || "Source document",
@@ -238,7 +244,16 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
             </div>
           )}
         </div>
-        <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+        <div style={{ display: "flex", gap: 6, flexShrink: 0, flexWrap: "wrap", justifyContent: "flex-end" }}>
+          {ov.public_marker === 1 && onFindNearby && (
+            <button
+              type="button"
+              onClick={() => onFindNearby(ov.canonical_entity_id)}
+              style={{ background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, padding: "5px 10px", fontSize: "0.78rem", fontWeight: 600, cursor: "pointer" }}
+            >
+              Find nearby
+            </button>
+          )}
           {ov.display_lat != null && ov.display_lon != null && onZoomTo && (
             <button
               type="button"
@@ -303,6 +318,18 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
             {ov.is_sensitive_withheld === 1 && (
               <div className="banner-warn" style={{ fontSize: "0.84rem" }}>
                 Some details for this location are restricted and not shown publicly for safety or privacy reasons.
+              </div>
+            )}
+            {detail.nearby_summary && (
+              <div className="subcard" style={{ marginBottom: 12, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                <div style={{ fontSize: "0.84rem" }}>
+                  <strong>{detail.nearby_summary.nearby_within_250km}</strong> public data centers within 250 km ({detail.nearby_summary.nearby_within_25km} within 25 km).
+                </div>
+                {onFindNearby && (
+                  <button type="button" className="btn-secondary" style={{ padding: "4px 10px", fontSize: "0.78rem" }} onClick={() => onFindNearby(ov.canonical_entity_id)}>
+                    Explore nearby →
+                  </button>
+                )}
               </div>
             )}
             <h4 style={{ margin: "14px 0 8px", fontSize: "0.92rem", color: "#142c4c" }}>What Information Is Available?</h4>

@@ -1,60 +1,63 @@
 import React, { useEffect, useState } from "react";
 import { InfoTip } from "../utils/plainEnglish.jsx";
 
-export default function HomePage({ health, onNavigate }) {
-  const [indiaSummary, setIndiaSummary] = useState(null);
+export default function HomePage({ health, v6Boot, onNavigate }) {
+  const [fallbackSummary, setFallbackSummary] = useState(null);
 
   useEffect(() => {
-    fetch("/api/v3/india-map/bootstrap")
+    if (v6Boot?.summary) return;
+    fetch("/api/v6/india-map/bootstrap")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (d?.summary) setIndiaSummary(d.summary);
+        if (d?.summary) setFallbackSummary(d.summary);
       })
       .catch(() => {});
-  }, []);
+  }, [v6Boot]);
+
+  const indiaSummary = v6Boot?.summary || fallbackSummary;
 
   const quickCards = [
     {
       tab: "map",
-      title: "Explore the India Map",
-      desc: "See operating data centers, upcoming projects, and university computing centers across all 36 Indian states and union territories.",
+      title: "India Map",
+      desc: "Explore individual location pins for data centers, upcoming projects, and university computing centers across all 28 states and 8 union territories.",
       cta: "Open India Map",
       accent: "#16a34a",
     },
     {
+      tab: "nearby",
+      title: "Nearby Data Centers",
+      desc: "Pick any public data center or click a spot on the map to see nearby facilities within 5 to 250 km.",
+      cta: "Find Nearby",
+      accent: "#0d9488",
+    },
+    {
       tab: "data-centers",
-      title: "Browse & Compare Data Centers",
-      desc: "Look up individual facilities, inspect what is publicly known, and compare two sites side by side.",
-      cta: "Explore Data Centers",
+      title: "Explore by State, City & Company",
+      desc: "See regional totals with operating capacity kept separate from planned projects, plus simple charts.",
+      cta: "Browse Directory",
       accent: "#2563eb",
     },
     {
-      tab: "water",
-      title: "Water & Local Context",
-      desc: "Understand where facilities get their water, how local groundwater is changing, and regional water stress levels.",
-      cta: "View Water Data",
-      accent: "#0284c7",
-    },
-    {
-      tab: "electricity",
-      title: "Electricity & Calculators",
-      desc: "See electricity use, cooling efficiency, renewable energy notes, and estimate hypothetical energy and water demand.",
-      cta: "Try Electricity Tools",
-      accent: "#d97706",
-    },
-    {
-      tab: "sustainability",
-      title: "Community & Questions",
-      desc: "Read documented community concerns, compare sustainability benchmarks, or ask a question about the research data.",
-      cta: "Explore Sustainability",
+      tab: "compare",
+      title: "Compare Data Centers",
+      desc: "Compare 2 to 4 facilities side by side across size, cooling, water, electricity, investment, and certifications.",
+      cta: "Compare Sites",
       accent: "#7c3aed",
     },
     {
-      tab: "sources",
-      title: "Research Sources & Companies",
-      desc: "Inspect original reports, company ownership, investments, data gaps, and full methodology behind every number.",
-      cta: "View Sources",
-      accent: "#475569",
+      tab: "water",
+      title: "Water & Environment",
+      desc: "Understand water sources, cooling methods, nearby groundwater levels, rainfall, and regional water stress.",
+      cta: "Explore Water",
+      accent: "#0284c7",
+    },
+    {
+      tab: "calculator",
+      title: "Sustainability Calculator",
+      desc: "Estimate hypothetical electricity, water, and carbon use with plain-English instructions and instant charts.",
+      cta: "Open Calculator",
+      accent: "#d97706",
     },
   ];
 
@@ -71,7 +74,7 @@ export default function HomePage({ health, onNavigate }) {
           <button type="button" className="btn" onClick={() => onNavigate("map")}>
             Explore the India Map
           </button>
-          <button type="button" className="btn-secondary" onClick={() => onNavigate("electricity")}>
+          <button type="button" className="btn-secondary" onClick={() => onNavigate("calculator")}>
             Try the Simple Calculator
           </button>
         </div>
@@ -85,24 +88,24 @@ export default function HomePage({ health, onNavigate }) {
           </p>
           <div className="grid-4">
             <div className="kpi kpi-green">
-              <div className="label">Operating Facilities <InfoTip customText="Physical data centers identified as currently operating (commercial, government, or private)." /></div>
-              <div className="val">{indiaSummary.proposed_operating_physical}</div>
-              <div className="kpi-sub">Commercial, government &amp; private</div>
+              <div className="label">Public Facility Pins <InfoTip customText="Verified public commercial data center locations shown on the map and included in nearby search." /></div>
+              <div className="val">{indiaSummary.public_facility_markers}</div>
+              <div className="kpi-sub">{indiaSummary.operating_commercial_dcs} operating commercial sites</div>
             </div>
             <div className="kpi kpi-blue">
               <div className="label">Mapped Locations</div>
               <div className="val">{indiaSummary.displayed_locations_total}</div>
-              <div className="kpi-sub">Individual pins on the India map</div>
+              <div className="kpi-sub">{indiaSummary.research_context_markers} other research pins</div>
             </div>
             <div className="kpi kpi-teal">
-              <div className="label">States &amp; Union Territories</div>
-              <div className="val">{indiaSummary.states_and_uts}</div>
-              <div className="kpi-sub">Across {indiaSummary.revenue_districts} districts</div>
+              <div className="label">Nearby Pairs (≤250 km)</div>
+              <div className="val">{indiaSummary.nearby_unique_pairs?.toLocaleString()}</div>
+              <div className="kpi-sub">Across {indiaSummary.states_and_uts} states &amp; UTs</div>
             </div>
             <div className="kpi">
               <div className="label">Total Research Records</div>
-              <div className="val">{indiaSummary.total_historical_records}</div>
-              <div className="kpi-sub">Includes upcoming &amp; background items</div>
+              <div className="val">{indiaSummary.total_records}</div>
+              <div className="kpi-sub">{indiaSummary.inventory_only_records} without map pins yet</div>
             </div>
           </div>
         </section>

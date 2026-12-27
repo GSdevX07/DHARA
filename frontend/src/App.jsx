@@ -1,23 +1,28 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import HomePage from "./components/HomePage.jsx";
 import MapExplorer from "./components/MapExplorer.jsx";
+import IndiaDirectoryExplorer from "./components/IndiaDirectoryExplorer.jsx";
+import NearbyFinderPage from "./components/NearbyFinderPage.jsx";
+import IndiaComparePage from "./components/IndiaComparePage.jsx";
 import FacilityDashboard from "./components/FacilityDashboard.jsx";
 import ComparisonView from "./components/ComparisonView.jsx";
 import SimulatorPanel from "./components/SimulatorPanel.jsx";
 import CommunityConcerns from "./components/CommunityConcerns.jsx";
 import VoiceChatbot from "./components/VoiceChatbot.jsx";
+import FacilityDetailDrawer from "./components/FacilityDetailDrawer.jsx";
 import ResearchExplorer from "./research/ResearchExplorer.jsx";
 import WaterCoolingResearchSection from "./research/WaterCoolingResearchSection.jsx";
 import EnergyResearchSection from "./research/EnergyResearchSection.jsx";
-import GeographicFacilityExplorerSection from "./research/GeographicFacilityExplorerSection.jsx";
 
 const PRIMARY_TABS = [
   ["home", "Home"],
   ["map", "India Map"],
   ["data-centers", "Data Centers"],
-  ["water", "Water"],
+  ["nearby", "Nearby"],
+  ["compare", "Compare"],
+  ["water", "Water & Environment"],
   ["electricity", "Electricity"],
-  ["sustainability", "Sustainability"],
+  ["calculator", "Calculator"],
   ["sources", "Research Sources"],
 ];
 
@@ -26,15 +31,14 @@ function getInitialParam(name, fallback = "") {
   return new URLSearchParams(window.location.search).get(name) || fallback;
 }
 
-// Keep every legacy deep link (?tab=compare, ?tab=dashboard, ?tab=simulate, etc.) working smoothly!
 function resolveInitialState() {
   const raw = getInitialParam("tab", "home");
-  if (raw === "compare") return { tab: "data-centers", sub: "compare" };
-  if (raw === "dashboard") return { tab: "data-centers", sub: "profiles" };
-  if (raw === "simulate") return { tab: "electricity", sub: "calculator" };
-  if (raw === "concerns") return { tab: "sustainability", sub: "concerns" };
-  if (raw === "chat") return { tab: "sustainability", sub: "chat" };
+  if (raw === "dashboard") return { tab: "water", sub: "local" };
+  if (raw === "simulate") return { tab: "calculator", sub: "" };
+  if (raw === "concerns") return { tab: "water", sub: "concerns" };
+  if (raw === "chat") return { tab: "sources", sub: "chat" };
   if (raw === "research") return { tab: "sources", sub: "" };
+  if (raw === "sustainability") return { tab: "water", sub: "concerns" };
   const valid = new Set(PRIMARY_TABS.map(([k]) => k));
   return { tab: valid.has(raw) ? raw : "home", sub: getInitialParam("view", "") };
 }
@@ -42,30 +46,56 @@ function resolveInitialState() {
 export default function App() {
   const init = resolveInitialState();
   const [tab, setTab] = useState(init.tab);
-  const [dcView, setDcView] = useState(init.tab === "data-centers" && init.sub ? init.sub : "directory");
+  const [compareView, setCompareView] = useState("india"); // "india" | "global"
   const [waterView, setWaterView] = useState(init.tab === "water" && init.sub ? init.sub : "overview");
-  const [elecView, setElecView] = useState(init.tab === "electricity" && init.sub ? init.sub : "calculator");
-  const [sustView, setSustView] = useState(init.tab === "sustainability" && init.sub ? init.sub : "concerns");
+  const [sourcesView, setSourcesView] = useState(init.tab === "sources" && init.sub ? init.sub : "explorer");
+  const [nearbyOriginId, setNearbyOriginId] = useState("");
 
   const [researchSection, setResearchSection] = useState(() => getInitialParam("section", "overview"));
   const [researchFacilityId, setResearchFacilityId] = useState(() => getInitialParam("facilityId", "IN-MH-014"));
   const [researchCompanyId, setResearchCompanyId] = useState(() => getInitialParam("companyId", "COMP-014"));
+
   const [health, setHealth] = useState(null);
   const [healthError, setHealthError] = useState("");
   const [entities, setEntities] = useState([]);
-  const [entitiesError, setEntitiesError] = useState("");
+  const [v6Boot, setV6Boot] = useState(null);
+  const [v6Error, setV6Error] = useState("");
   const [bootstrapReload, setBootstrapReload] = useState(0);
   const [selectedId, setSelectedId] = useState("US-IA-01C");
+
+  // Shared 6-tab V6 drawer accessible from Directory, Nearby & Compare pages!
+  const [drawerDetail, setDrawerDetail] = useState(null);
+  const [drawerLoading, setDrawerLoading] = useState(false);
+  const [drawerError, setDrawerError] = useState("");
+
+  const openV6Drawer = useCallback(async (entityId) => {
+    setDrawerLoading(true);
+    setDrawerError("");
+    setDrawerDetail(null);
+    try {
+      const r = await fetch(`/api/v6/india-map/facilities/${encodeURIComponent(entityId)}`);
+      if (!r.ok) throw new Error("Could not load details.");
+      setDrawerDetail(await r.json());
+    } catch {
+      setDrawerError("We couldn't load details for this location.");
+    } finally {
+      setDrawerLoading(false);
+    }
+  }, []);
+
+  const handleFindNearby = useCallback((entityId) => {
+    setDrawerDetail(null);
+    setNearbyOriginId(entityId);
+    setTab("nearby");
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onPopState = () => {
       const next = resolveInitialState();
       setTab(next.tab);
-      if (next.tab === "data-centers" && next.sub) setDcView(next.sub);
       if (next.tab === "water" && next.sub) setWaterView(next.sub);
-      if (next.tab === "electricity" && next.sub) setElecView(next.sub);
-      if (next.tab === "sustainability" && next.sub) setSustView(next.sub);
+      if (next.tab === "sources" && next.sub) setSourcesView(next.sub);
       setResearchSection(getInitialParam("section", "overview"));
       setResearchFacilityId(getInitialParam("facilityId", "IN-MH-014"));
       setResearchCompanyId(getInitialParam("companyId", "COMP-014"));
@@ -79,7 +109,7 @@ export default function App() {
     const sp = new URLSearchParams(window.location.search);
     sp.set("tab", tab);
     sp.delete("view");
-    if (tab === "sources") {
+    if (tab === "sources" && sourcesView === "explorer") {
       sp.set("section", researchSection);
       if (researchFacilityId) sp.set("facilityId", researchFacilityId);
       if (researchCompanyId) sp.set("companyId", researchCompanyId);
@@ -91,42 +121,41 @@ export default function App() {
     const nextUrl = `${window.location.pathname}?${sp.toString()}`;
     const currentUrl = `${window.location.pathname}${window.location.search}`;
     if (nextUrl !== currentUrl) window.history.pushState(null, "", nextUrl);
-  }, [tab, researchSection, researchFacilityId, researchCompanyId]);
+  }, [tab, sourcesView, researchSection, researchFacilityId, researchCompanyId]);
 
   useEffect(() => {
     const ctrl = new AbortController();
     setHealthError("");
-    setEntitiesError("");
+    setV6Error("");
     fetch("/api/health", { signal: ctrl.signal })
-      .then((r) => {
-        if (!r.ok) throw new Error("Unable to reach server");
-        return r.json();
-      })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("health"))))
       .then(setHealth)
       .catch((e) => {
         if (e.name !== "AbortError") setHealthError("We couldn't connect to the data server right now.");
       });
     fetch("/api/entities", { signal: ctrl.signal })
-      .then((r) => {
-        if (!r.ok) throw new Error("Unable to load facilities");
-        return r.json();
-      })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("entities"))))
       .then((d) => setEntities(d.entities || []))
+      .catch(() => {});
+    fetch("/api/v6/india-map/bootstrap", { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("v6"))))
+      .then(setV6Boot)
       .catch((e) => {
-        if (e.name !== "AbortError") setEntitiesError("Some global facility records couldn't be loaded.");
+        if (e.name !== "AbortError") setV6Error("India data center records couldn't be loaded right now.");
       });
     return () => ctrl.abort();
   }, [bootstrapReload]);
 
   const handleSelectEntity = (id) => {
     setSelectedId(id);
-    setDcView("profiles");
-    setTab("data-centers");
+    setWaterView("local");
+    setTab("water");
   };
 
   const handleOpenResearchFacility = (facId) => {
     setResearchFacilityId(facId);
     setResearchSection("facility");
+    setSourcesView("explorer");
     setTab("sources");
   };
 
@@ -135,6 +164,7 @@ export default function App() {
     if (!["ownership", "financials", "capex-opex", "debt", "govt-funding"].includes(researchSection)) {
       setResearchSection("ownership");
     }
+    setSourcesView("explorer");
     setTab("sources");
   };
 
@@ -142,7 +172,7 @@ export default function App() {
     <div>
       <header className="header">
         <h1>Data Center Sustainability Research</h1>
-        <p>Public guide to how much water, electricity, and land data centers use across India, Singapore, and selected US locations.</p>
+        <p>Discover India&apos;s data centers, explore nearby facilities, and understand their impact on water, electricity, and the environment.</p>
       </header>
 
       <nav className="tabs" aria-label="Main navigation">
@@ -159,9 +189,9 @@ export default function App() {
       </nav>
 
       <main className="container">
-        {(healthError || entitiesError) && (
+        {(healthError || v6Error) && (
           <div className="banner-err" role="alert" style={{ marginBottom: 14 }}>
-            <strong>Connection issue:</strong> {healthError || entitiesError}{" "}
+            <strong>Connection issue:</strong> {v6Error || healthError}{" "}
             <button
               type="button"
               className="btn-secondary"
@@ -173,37 +203,49 @@ export default function App() {
           </div>
         )}
 
-        {tab === "home" && <HomePage health={health} onNavigate={setTab} />}
+        {tab === "home" && <HomePage health={health} v6Boot={v6Boot} onNavigate={setTab} />}
 
         {tab === "map" && (
           <MapExplorer
+            v6Boot={v6Boot}
             onSelectEntity={handleSelectEntity}
             onOpenResearchFacility={handleOpenResearchFacility}
+            onFindNearby={handleFindNearby}
           />
         )}
 
         {tab === "data-centers" && (
+          <IndiaDirectoryExplorer
+            boot={v6Boot}
+            onOpenFacility={openV6Drawer}
+          />
+        )}
+
+        {tab === "nearby" && (
+          <NearbyFinderPage
+            entities={v6Boot?.entities || []}
+            initialOriginId={nearbyOriginId}
+            onOpenFacility={openV6Drawer}
+          />
+        )}
+
+        {tab === "compare" && (
           <div>
             <div className="subnav-pills">
-              <button type="button" className={dcView === "directory" ? "btn" : "btn-secondary"} onClick={() => setDcView("directory")}>
-                Browse All Facilities
+              <button type="button" className={compareView === "india" ? "btn" : "btn-secondary"} onClick={() => setCompareView("india")}>
+                Compare India Data Centers
               </button>
-              <button type="button" className={dcView === "compare" ? "btn" : "btn-secondary"} onClick={() => setDcView("compare")}>
-                Compare Two Sites
-              </button>
-              <button type="button" className={dcView === "profiles" ? "btn" : "btn-secondary"} onClick={() => setDcView("profiles")}>
-                Detailed Site Profiles
+              <button type="button" className={compareView === "global" ? "btn" : "btn-secondary"} onClick={() => setCompareView("global")}>
+                Compare US &amp; Singapore Reference Sites
               </button>
             </div>
-            {dcView === "directory" && (
-              <GeographicFacilityExplorerSection
-                onSelectFacility={handleOpenResearchFacility}
-                onSelectCompany={handleOpenResearchCompany}
+            {compareView === "india" ? (
+              <IndiaComparePage
+                entities={v6Boot?.entities || []}
+                onOpenFacility={openV6Drawer}
               />
-            )}
-            {dcView === "compare" && <ComparisonView entities={entities} />}
-            {dcView === "profiles" && (
-              <FacilityDashboard entities={entities} selectedId={selectedId} onSelect={setSelectedId} />
+            ) : (
+              <ComparisonView entities={entities} />
             )}
           </div>
         )}
@@ -215,7 +257,10 @@ export default function App() {
                 Water Use &amp; Cooling
               </button>
               <button type="button" className={waterView === "local" ? "btn" : "btn-secondary"} onClick={() => setWaterView("local")}>
-                Local Groundwater &amp; Water Stress
+                Groundwater &amp; Water Stress
+              </button>
+              <button type="button" className={waterView === "concerns" ? "btn" : "btn-secondary"} onClick={() => setWaterView("concerns")}>
+                Community Concerns
               </button>
             </div>
             {waterView === "overview" && (
@@ -227,59 +272,52 @@ export default function App() {
             {waterView === "local" && (
               <FacilityDashboard entities={entities} selectedId={selectedId} onSelect={setSelectedId} />
             )}
+            {waterView === "concerns" && <CommunityConcerns />}
           </div>
         )}
 
         {tab === "electricity" && (
-          <div>
-            <div className="subnav-pills">
-              <button type="button" className={elecView === "calculator" ? "btn" : "btn-secondary"} onClick={() => setElecView("calculator")}>
-                Simple Energy &amp; Water Calculator
-              </button>
-              <button type="button" className={elecView === "data" ? "btn" : "btn-secondary"} onClick={() => setElecView("data")}>
-                Published Electricity &amp; Carbon Data
-              </button>
-            </div>
-            {elecView === "calculator" && <SimulatorPanel />}
-            {elecView === "data" && (
-              <EnergyResearchSection
-                onSelectFacility={handleOpenResearchFacility}
-                onSelectCompany={handleOpenResearchCompany}
-              />
-            )}
-          </div>
-        )}
-
-        {tab === "sustainability" && (
-          <div>
-            <div className="subnav-pills">
-              <button type="button" className={sustView === "concerns" ? "btn" : "btn-secondary"} onClick={() => setSustView("concerns")}>
-                Community Concerns
-              </button>
-              <button type="button" className={sustView === "chat" ? "btn" : "btn-secondary"} onClick={() => setSustView("chat")}>
-                Ask a Question
-              </button>
-              <button type="button" className={sustView === "groups" ? "btn" : "btn-secondary"} onClick={() => setSustView("groups")}>
-                Compare Groups
-              </button>
-            </div>
-            {sustView === "concerns" && <CommunityConcerns />}
-            {sustView === "chat" && <VoiceChatbot health={health} />}
-            {sustView === "groups" && <ComparisonView entities={entities} defaultMode="groups" />}
-          </div>
-        )}
-
-        {tab === "sources" && (
-          <ResearchExplorer
-            section={researchSection}
-            onChangeSection={setResearchSection}
-            selectedFacilityId={researchFacilityId}
+          <EnergyResearchSection
             onSelectFacility={handleOpenResearchFacility}
-            selectedCompanyId={researchCompanyId}
             onSelectCompany={handleOpenResearchCompany}
           />
         )}
+
+        {tab === "calculator" && <SimulatorPanel />}
+
+        {tab === "sources" && (
+          <div>
+            <div className="subnav-pills">
+              <button type="button" className={sourcesView === "explorer" ? "btn" : "btn-secondary"} onClick={() => setSourcesView("explorer")}>
+                Sources, Companies &amp; Methodology
+              </button>
+              <button type="button" className={sourcesView === "chat" ? "btn" : "btn-secondary"} onClick={() => setSourcesView("chat")}>
+                Ask a Question
+              </button>
+            </div>
+            {sourcesView === "explorer" ? (
+              <ResearchExplorer
+                section={researchSection}
+                onChangeSection={setResearchSection}
+                selectedFacilityId={researchFacilityId}
+                onSelectFacility={handleOpenResearchFacility}
+                selectedCompanyId={researchCompanyId}
+                onSelectCompany={handleOpenResearchCompany}
+              />
+            ) : (
+              <VoiceChatbot health={health} />
+            )}
+          </div>
+        )}
       </main>
+
+      <FacilityDetailDrawer
+        detail={drawerDetail}
+        loading={drawerLoading}
+        error={drawerError}
+        onClose={() => setDrawerDetail(null)}
+        onFindNearby={handleFindNearby}
+      />
     </div>
   );
 }
