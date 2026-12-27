@@ -27,21 +27,44 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DEFAULT_CANDIDATE_DB = BASE_DIR / "data" / "candidate_dev" / "dc_sustainability_production_candidate_v1_0_dev.db"
+_DEFAULT_RC_CANDIDATE = BASE_DIR / "data" / "candidate_rc" / "dc_sustainability_production_candidate_v1_0_rc.db"
+_DEFAULT_DEV_CANDIDATE = BASE_DIR / "data" / "candidate_dev" / "dc_sustainability_production_candidate_v1_0_dev.db"
+DEFAULT_CANDIDATE_DB = _DEFAULT_RC_CANDIDATE if _DEFAULT_RC_CANDIDATE.exists() else _DEFAULT_DEV_CANDIDATE
 
-_candidate_db_resolver: Callable[[], Path] = lambda: Path(
+_TRUSTED_DATA_DIR = (BASE_DIR / "data").resolve()
+_custom_resolver_override = False
+
+_DEFAULT_RESOLVER: Callable[[], Path] = lambda: Path(
     os.getenv("CANDIDATE_DB_PATH", str(DEFAULT_CANDIDATE_DB))
 )
+_candidate_db_resolver: Callable[[], Path] = _DEFAULT_RESOLVER
 
 
 def configure_candidate_db_resolver(resolver: Callable[[], Path]) -> None:
     """Allow isolated tests to point the adapter at a disposable candidate DB copy."""
-    global _candidate_db_resolver
+    global _candidate_db_resolver, _custom_resolver_override
     _candidate_db_resolver = resolver
+    _custom_resolver_override = resolver is not _DEFAULT_RESOLVER
 
 
 def _get_ro_conn() -> sqlite3.Connection:
-    db_path = Path(_candidate_db_resolver()).resolve()
+    raw_path = Path(_candidate_db_resolver())
+    # APP-R07: Reject path traversal or non-.db targets when driven by env configuration
+    if not _custom_resolver_override:
+        if ".." in raw_path.parts or raw_path.suffix.lower() not in (".db", ".sqlite", ".sqlite3"):
+            raise HTTPException(
+                status_code=503,
+                detail="Candidate national research database configuration rejected by path guard.",
+            )
+    db_path = raw_path.resolve()
+    if not _custom_resolver_override:
+        try:
+            db_path.relative_to(_TRUSTED_DATA_DIR)
+        except ValueError:
+            raise HTTPException(
+                status_code=503,
+                detail="Candidate national research database path must reside under the trusted data directory.",
+            )
     if not db_path.exists():
         raise HTTPException(
             status_code=503,

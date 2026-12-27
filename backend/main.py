@@ -154,6 +154,26 @@ app.add_middleware(
     allow_headers=["Content-Type", "X-Ingest-Key"],
 )
 
+MAX_REQUEST_BODY_BYTES = int(os.getenv("MAX_REQUEST_BODY_BYTES", "1048576"))
+
+
+@app.middleware("http")
+async def _security_headers_and_body_guard(request: Request, call_next):
+    cl = request.headers.get("content-length")
+    if cl:
+        try:
+            if int(cl) > MAX_REQUEST_BODY_BYTES:
+                from fastapi.responses import JSONResponse
+                return JSONResponse(status_code=413, content={"detail": "Request payload exceeds maximum allowed size."})
+        except ValueError:
+            pass
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    return response
+
+
 app.include_router(research_router.router)
 app.include_router(national_v2_router.router)
 
