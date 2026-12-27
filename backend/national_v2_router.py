@@ -1128,3 +1128,352 @@ def national_india_map_geojson(
         "notice": "Public-safe coordinates only (65 markers = 1 exact IN-MH-039 + 64 generalized park/locality markers; 589 withheld/NULL geometries). Never infer aquifer causality or compute exact distances on generalized markers.",
     }
 
+
+# ---------------------------------------------------------------------------
+# 9. Complete India States (36), Districts (792), Choropleth Boundaries,
+#    State Resource Profiles, and Spatial Reconciliation Register (654)
+# ---------------------------------------------------------------------------
+
+_INDIA_STATES_BOUNDARY_PATH = BASE_DIR / "data" / "geojson" / "india_states_36_geoboundaries_wgs84.geojson"
+
+
+def _query_india_states_metrics(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
+    rows = _rows(
+        conn.execute(
+            """
+            SELECT
+                j.jurisdiction_id,
+                j.jurisdiction_name,
+                j.jurisdiction_type,
+                j.iso_code,
+                COALESCE(e.total_canonical, 0) AS canonical_entity_count,
+                COALESCE(e.dedup_tracked, 0) AS deduplicated_tracked_count,
+                COALESCE(e.proposed_operating, 0) AS proposed_operating_count,
+                COALESCE(e.conditional_cnt, 0) AS conditional_count,
+                COALESCE(e.construction_cnt, 0) AS construction_count,
+                COALESCE(e.procurement_cnt, 0) AS procurement_count,
+                COALESCE(e.proposal_cnt, 0) AS proposal_count,
+                COALESCE(e.academic_cnt, 0) AS academic_hpc_count,
+                COALESCE(e.grade_c_cnt, 0) AS grade_c_count,
+                COALESCE(e.non_additive_cnt, 0) AS non_additive_count,
+                COALESCE(e.excluded_cnt, 0) AS excluded_count,
+                COALESCE(e.pub_markers, 0) AS public_markers_count,
+                COALESCE(e.gen_markers, 0) AS generalized_markers_count,
+                COALESCE(e.exact_markers, 0) AS exact_markers_count,
+                COALESCE(e.null_geom, 0) AS null_geometry_count,
+                COALESCE(d.revenue_districts, 0) AS revenue_districts_count,
+                COALESCE(gwd.cnt, 0) AS gw_district_year_count,
+                COALESCE(gws.cnt, 0) AS gw_statewide_year_count,
+                COALESCE(tar.cnt, 0) AS tariffs_count,
+                COALESCE(emi.cnt, 0) AS emissions_count,
+                COALESCE(wat.cnt, 0) AS water_count,
+                COALESCE(pol.cnt, 0) AS policies_count
+            FROM nat_jurisdictions_43 j
+            LEFT JOIN (
+                SELECT
+                    c.jurisdiction_id,
+                    COUNT(*) AS total_canonical,
+                    SUM(CASE WHEN c.primary_lifecycle_class != 'Excluded_or_External_Hosted' THEN 1 ELSE 0 END) AS dedup_tracked,
+                    SUM(CASE WHEN c.proposed_additive_operating_flag = 1 THEN 1 ELSE 0 END) AS proposed_operating,
+                    SUM(CASE WHEN c.primary_lifecycle_class = 'Conditional_Physical_Candidate' THEN 1 ELSE 0 END) AS conditional_cnt,
+                    SUM(CASE WHEN c.primary_lifecycle_class = 'Verified_Construction_Pipeline' THEN 1 ELSE 0 END) AS construction_cnt,
+                    SUM(CASE WHEN c.primary_lifecycle_class = 'Procurement_Stage_Project' THEN 1 ELSE 0 END) AS procurement_cnt,
+                    SUM(CASE WHEN c.primary_lifecycle_class = 'Pre_Construction_or_Uncommitted_Proposal' THEN 1 ELSE 0 END) AS proposal_cnt,
+                    SUM(CASE WHEN c.is_academic_hpc_subset = 1 THEN 1 ELSE 0 END) AS academic_cnt,
+                    SUM(CASE WHEN c.primary_lifecycle_class LIKE 'Grade_C%' THEN 1 ELSE 0 END) AS grade_c_cnt,
+                    SUM(CASE WHEN c.primary_lifecycle_class = 'Non_Additive_Utility_or_Telecom_Context' THEN 1 ELSE 0 END) AS non_additive_cnt,
+                    SUM(CASE WHEN c.primary_lifecycle_class = 'Excluded_or_External_Hosted' THEN 1 ELSE 0 END) AS excluded_cnt,
+                    SUM(CASE WHEN s.public_map_marker_eligibility = 1 THEN 1 ELSE 0 END) AS pub_markers,
+                    SUM(CASE WHEN s.public_map_marker_eligibility = 1 AND s.generalized_geography_flag = 1 THEN 1 ELSE 0 END) AS gen_markers,
+                    SUM(CASE WHEN s.exact_distance_calculation_eligibility = 1 THEN 1 ELSE 0 END) AS exact_markers,
+                    SUM(CASE WHEN s.public_map_marker_eligibility = 0 THEN 1 ELSE 0 END) AS null_geom
+                FROM canonical_entities_654 c
+                LEFT JOIN spatial_eligibility_audit_654 s ON s.canonical_entity_id = c.canonical_entity_id
+                GROUP BY c.jurisdiction_id
+            ) e ON e.jurisdiction_id = j.jurisdiction_id
+            LEFT JOIN (
+                SELECT jurisdiction_id, COUNT(*) AS revenue_districts
+                FROM administrative_districts_complete_v1_3
+                WHERE administrative_record_class = 'LEGALLY_EFFECTIVE_REVENUE_DISTRICT'
+                GROUP BY jurisdiction_id
+            ) d ON d.jurisdiction_id = j.jurisdiction_id
+            LEFT JOIN (SELECT jurisdiction_id, COUNT(*) AS cnt FROM cgwb_district_year_observations GROUP BY jurisdiction_id) gwd ON gwd.jurisdiction_id = j.jurisdiction_id
+            LEFT JOIN (SELECT jurisdiction_id, COUNT(*) AS cnt FROM cgwb_statewide_year_observations GROUP BY jurisdiction_id) gws ON gws.jurisdiction_id = j.jurisdiction_id
+            LEFT JOIN (SELECT jurisdiction_id, COUNT(*) AS cnt FROM electricity_tariff_observations GROUP BY jurisdiction_id) tar ON tar.jurisdiction_id = j.jurisdiction_id
+            LEFT JOIN (SELECT jurisdiction_id, COUNT(*) AS cnt FROM generation_emissions_observations GROUP BY jurisdiction_id) emi ON emi.jurisdiction_id = j.jurisdiction_id
+            LEFT JOIN (SELECT jurisdiction_id, COUNT(*) AS cnt FROM water_wastewater_observations GROUP BY jurisdiction_id) wat ON wat.jurisdiction_id = j.jurisdiction_id
+            LEFT JOIN (SELECT jurisdiction_id, COUNT(*) AS cnt FROM policy_regulatory_observations GROUP BY jurisdiction_id) pol ON pol.jurisdiction_id = j.jurisdiction_id
+            WHERE j.country = 'India'
+            ORDER BY j.jurisdiction_id ASC
+            """
+        )
+    )
+    for r in rows:
+        if r["proposed_operating_count"] > 0:
+            r["coverage_category"] = "VERIFIED_OPERATING_IDENTIFIED"
+        elif r["canonical_entity_count"] > 0:
+            r["coverage_category"] = "OTHER_TRACKED_ONLY"
+        else:
+            r["coverage_category"] = "NO_VERIFIED_FACILITY_IDENTIFIED"
+        r["state_boundary_available"] = True
+        r["district_polygon_status"] = "UNAVAILABLE"
+    return rows
+
+
+@router.get("/states", dependencies=[Depends(_allow_params("q"))])
+def national_india_states(q: Optional[str] = Query(None)):
+    conn = _get_ro_conn()
+    try:
+        items = _query_india_states_metrics(conn)
+        if q:
+            ql = q.strip().lower()
+            items = [x for x in items if ql in x["jurisdiction_name"].lower() or ql in x["jurisdiction_id"].lower()]
+        return {
+            "api_version": "v2-candidate-preview",
+            "actual_production_eligibility": None,
+            "india_jurisdictions_total": len(items),
+            "items": items,
+            "notice": "All 28 states and 8 Union Territories included. No verified facility identified does not prove absence of infrastructure.",
+        }
+    finally:
+        conn.close()
+
+
+@router.get(
+    "/districts",
+    dependencies=[Depends(_allow_params("jurisdiction_id", "include_historical", "q", "page", "page_size"))],
+)
+def national_india_districts(
+    jurisdiction_id: Optional[str] = Query(None),
+    include_historical: bool = Query(False),
+    q: Optional[str] = Query(None),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(200, ge=1, le=1000),
+):
+    where_clauses: List[str] = []
+    params: List[Any] = []
+    if not include_historical:
+        where_clauses.append("administrative_record_class = 'LEGALLY_EFFECTIVE_REVENUE_DISTRICT'")
+    if jurisdiction_id:
+        where_clauses.append("jurisdiction_id = ?")
+        params.append(jurisdiction_id.strip())
+    if q:
+        like = f"%{q.strip()}%"
+        where_clauses.append("(district_name LIKE ? OR jurisdiction_name LIKE ? OR district_id LIKE ?)")
+        params.extend([like, like, like])
+    where_sql = ("WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
+
+    conn = _get_ro_conn()
+    try:
+        total = conn.execute(f"SELECT COUNT(*) FROM administrative_districts_complete_v1_3 {where_sql}", params).fetchone()[0]
+        offset = (page - 1) * page_size
+        items = _rows(
+            conn.execute(
+                f"""
+                SELECT district_obs_id, district_id, jurisdiction_id, jurisdiction_name,
+                       district_name, administrative_record_class, effective_date,
+                       official_source_ref, origin_status
+                FROM administrative_districts_complete_v1_3
+                {where_sql}
+                ORDER BY jurisdiction_id ASC, district_name ASC
+                LIMIT ? OFFSET ?
+                """,
+                params + [page_size, offset],
+            )
+        )
+        for it in items:
+            it["boundary_geometry_status"] = "UNAVAILABLE"
+        return {
+            "api_version": "v2-candidate-preview",
+            "actual_production_eligibility": None,
+            "pagination": PaginationMeta(
+                page=page,
+                page_size=page_size,
+                total_items=total,
+                total_pages=max(1, (total + page_size - 1) // page_size),
+            ).model_dump(),
+            "items": items,
+            "notice": "Legally effective revenue districts (792) strictly separated from historical/non-revenue markers (4). District ADM2 polygons are UNAVAILABLE (not fabricated).",
+        }
+    finally:
+        conn.close()
+
+
+@router.get("/boundaries/india-states", dependencies=[Depends(_allow_params())])
+def national_india_state_boundaries():
+    import json as _json
+
+    if not _INDIA_STATES_BOUNDARY_PATH.exists():
+        raise HTTPException(status_code=503, detail="India state boundary GeoJSON is unavailable.")
+    gj = _json.loads(_INDIA_STATES_BOUNDARY_PATH.read_text(encoding="utf-8"))
+    conn = _get_ro_conn()
+    try:
+        metrics = {r["jurisdiction_id"]: r for r in _query_india_states_metrics(conn)}
+    finally:
+        conn.close()
+
+    enriched = []
+    for f in gj.get("features") or []:
+        p = dict(f.get("properties") or {})
+        m = metrics.get(p.get("jurisdiction_id"), {})
+        p.update(m)
+        enriched.append({"type": "Feature", "geometry": f.get("geometry"), "properties": p})
+
+    return {
+        "type": "FeatureCollection",
+        "metadata": gj.get("metadata", {}),
+        "actual_production_eligibility": None,
+        "features": enriched,
+    }
+
+
+@router.get(
+    "/state-detail/{jurisdiction_id}",
+    dependencies=[Depends(_allow_params("assessment_year"))],
+)
+def national_india_state_detail(jurisdiction_id: str, assessment_year: Optional[str] = Query(None)):
+    jid = jurisdiction_id.strip()
+    conn = _get_ro_conn()
+    try:
+        all_states = _query_india_states_metrics(conn)
+        st = next((x for x in all_states if x["jurisdiction_id"] == jid), None)
+        if not st:
+            raise HTTPException(status_code=404, detail=f"Indian jurisdiction '{jid}' not found.")
+
+        districts = _rows(
+            conn.execute(
+                """
+                SELECT district_obs_id, district_id, district_name, administrative_record_class, official_source_ref
+                FROM administrative_districts_complete_v1_3
+                WHERE jurisdiction_id = ? AND administrative_record_class = 'LEGALLY_EFFECTIVE_REVENUE_DISTRICT'
+                ORDER BY district_name ASC
+                """,
+                (jid,),
+            )
+        )
+        gw_years = [
+            r[0]
+            for r in conn.execute(
+                """
+                SELECT DISTINCT assessment_year FROM cgwb_district_year_observations WHERE jurisdiction_id = ?
+                UNION
+                SELECT DISTINCT assessment_year FROM cgwb_statewide_year_observations WHERE jurisdiction_id = ?
+                ORDER BY 1
+                """,
+                (jid, jid),
+            ).fetchall()
+            if r[0]
+        ]
+        yr_sql = " AND assessment_year = ?" if assessment_year else ""
+        yr_params: tuple[Any, ...] = (jid, assessment_year.strip()) if assessment_year else (jid,)
+
+        gw_dist = _rows(conn.execute(f"SELECT * FROM cgwb_district_year_observations WHERE jurisdiction_id = ?{yr_sql} ORDER BY district_name ASC, assessment_year ASC LIMIT 120", yr_params))
+        gw_sw = _rows(conn.execute(f"SELECT * FROM cgwb_statewide_year_observations WHERE jurisdiction_id = ?{yr_sql} ORDER BY assessment_year ASC LIMIT 50", yr_params))
+        tariffs = _rows(conn.execute("SELECT * FROM electricity_tariff_observations WHERE jurisdiction_id = ? ORDER BY tariff_obs_id ASC LIMIT 50", (jid,)))
+        emissions = _rows(conn.execute("SELECT * FROM generation_emissions_observations WHERE jurisdiction_id = ? ORDER BY gen_obs_id ASC LIMIT 50", (jid,)))
+        water = _rows(conn.execute("SELECT * FROM water_wastewater_observations WHERE jurisdiction_id = ? ORDER BY ww_obs_id ASC LIMIT 50", (jid,)))
+        climate = _rows(conn.execute("SELECT * FROM imd_climate_station_observations WHERE jurisdiction_id = ? ORDER BY clim_obs_id ASC LIMIT 30", (jid,)))
+        policies = _rows(conn.execute("SELECT * FROM policy_regulatory_observations WHERE jurisdiction_id = ? ORDER BY pol_obs_id ASC LIMIT 30", (jid,)))
+        env_reg = _rows(conn.execute("SELECT * FROM environmental_regulatory_observations WHERE jurisdiction_id = ? ORDER BY env_obs_id ASC LIMIT 30", (jid,)))
+
+        return {
+            "api_version": "v2-candidate-preview",
+            "actual_production_eligibility": None,
+            "state": st,
+            "districts": districts,
+            "district_polygon_status": "UNAVAILABLE",
+            "available_gw_assessment_years": gw_years,
+            "applied_assessment_year": assessment_year,
+            "groundwater_district_year": gw_dist,
+            "groundwater_statewide_year": gw_sw,
+            "tariffs": tariffs,
+            "emissions": emissions,
+            "water_wastewater": water,
+            "climate": climate,
+            "policies": policies,
+            "environmental_regulations": env_reg,
+            "boundary_notice": "Statewide observations are strictly separated from district observations (NAT-I34). Mainland emission factors are not substituted for isolated islands (NAT-I33).",
+        }
+    finally:
+        conn.close()
+
+
+@router.get(
+    "/spatial-reconciliation",
+    dependencies=[Depends(_allow_params("jurisdiction_id", "public_marker_only", "q", "page", "page_size"))],
+)
+def national_spatial_reconciliation(
+    jurisdiction_id: Optional[str] = Query(None),
+    public_marker_only: Optional[bool] = Query(None),
+    q: Optional[str] = Query(None),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(50, ge=1, le=200),
+):
+    where_clauses: List[str] = []
+    params: List[Any] = []
+    if jurisdiction_id:
+        where_clauses.append("c.jurisdiction_id = ?")
+        params.append(jurisdiction_id.strip())
+    if public_marker_only is True:
+        where_clauses.append("s.public_map_marker_eligibility = 1")
+    elif public_marker_only is False:
+        where_clauses.append("s.public_map_marker_eligibility = 0")
+    if q:
+        like = f"%{q.strip()}%"
+        where_clauses.append("(c.entity_name LIKE ? OR c.canonical_entity_id LIKE ? OR c.historical_facility_id LIKE ?)")
+        params.extend([like, like, like])
+    where_sql = ("WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
+
+    conn = _get_ro_conn()
+    try:
+        total = conn.execute(
+            f"SELECT COUNT(*) FROM canonical_entities_654 c JOIN spatial_eligibility_audit_654 s ON s.canonical_entity_id = c.canonical_entity_id {where_sql}",
+            params,
+        ).fetchone()[0]
+        offset = (page - 1) * page_size
+        items = _rows(
+            conn.execute(
+                f"""
+                SELECT
+                    c.historical_facility_id,
+                    c.canonical_entity_id,
+                    c.jurisdiction_id,
+                    c.district,
+                    c.entity_name,
+                    c.primary_lifecycle_class,
+                    c.proposed_additive_operating_flag,
+                    s.public_research_inventory_eligibility,
+                    s.public_map_marker_eligibility,
+                    s.generalized_geography_flag,
+                    s.exact_distance_calculation_eligibility,
+                    s.coordinate_status,
+                    CASE
+                        WHEN s.public_map_marker_eligibility = 1 AND s.exact_distance_calculation_eligibility = 1 THEN 'PUBLISHED_EXACT_COMMERCIAL'
+                        WHEN s.public_map_marker_eligibility = 1 THEN 'PUBLISHED_GENERALIZED_COMMERCIAL'
+                        WHEN s.coordinate_status LIKE 'SENSITIVE_%' THEN 'WITHHELD_SENSITIVE_GOVT_ACADEMIC_UTILITY'
+                        WHEN s.coordinate_status LIKE 'INELIGIBLE_CITY_%' THEN 'WITHHELD_INELIGIBLE_CITY_CENTROID_OR_NON_OPERATING'
+                        ELSE 'UNAVAILABLE_IN_SOURCE_ARCHIVES'
+                    END AS withholding_reason
+                FROM canonical_entities_654 c
+                JOIN spatial_eligibility_audit_654 s ON s.canonical_entity_id = c.canonical_entity_id
+                {where_sql}
+                ORDER BY c.jurisdiction_id ASC, c.canonical_entity_id ASC
+                LIMIT ? OFFSET ?
+                """,
+                params + [page_size, offset],
+            )
+        )
+        return {
+            "api_version": "v2-candidate-preview",
+            "actual_production_eligibility": None,
+            "pagination": PaginationMeta(
+                page=page,
+                page_size=page_size,
+                total_items=total,
+                total_pages=max(1, (total + page_size - 1) // page_size),
+            ).model_dump(),
+            "items": items,
+        }
+    finally:
+        conn.close()
+

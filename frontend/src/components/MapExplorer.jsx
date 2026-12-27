@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { MapContainer, TileLayer, WMSTileLayer, CircleMarker, GeoJSON, Popup, Pane, useMapEvents } from "react-leaflet";
+import IndiaNationalMapPanel from "./IndiaNationalMapPanel.jsx";
 
 function ClickLocator({ onPick }) {
   useMapEvents({
@@ -274,7 +275,9 @@ export default function MapExplorer({ onSelectEntity, onOpenResearchFacility }) 
   const wriCount = filteredWriGeoJson?.features?.length || 0;
 
   return (
-    <div className="grid-2">
+    <div>
+      <IndiaNationalMapPanel />
+      <div className="grid-2">
       <div className="card">
         <h3>Interactive GIS Map (Facilities + WRI Basins + IMD 0.25° Rainfall + ISRO Bhuvan WMS)</h3>
         <div className="banner-warn">
@@ -718,6 +721,7 @@ export default function MapExplorer({ onSelectEntity, onOpenResearchFacility }) 
           <strong>Completed &amp; Processed:</strong> WRI Aqueduct 4.0 HydroBASINS (10 basins), IMD Pune 0.25° Historical Rainfall 2021–2025 (5 Indian study locations), ISRO Bhuvan 1:50k LULC WMS (MH/TS/TN + QGIS <code>.qlr</code>), Singapore PUB / SingStat National Water Context (2015–2025), USGS OGC v1, Singapore NEA v2, NASA POWER, and <strong>CGWB India Groundwater Compilations</strong> (358 candidate monitoring locations, 10,943 observations, 1994–2025).<br />
           <strong>Pending Manual / Portal Additions:</strong> India-WRIS reservoir CSVs and ISRO Bhuvan vector water-body shapefiles (import via <code>scripts/import_phase6_manual_portals.py</code>).
         </p>
+      </div>
       </div>
     </div>
   );
