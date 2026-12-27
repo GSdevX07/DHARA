@@ -110,6 +110,7 @@ export default function IndiaNationalMapPanel() {
   const [searchQ, setSearchQ] = useState("");
   const [activeCategories, setActiveCategories] = useState(() => new Set(PIN_CATEGORIES.map((c) => c.key)));
   const [showBoundaries, setShowBoundaries] = useState(true);
+  const [showCompleteness, setShowCompleteness] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
 
   const [zoom, setZoom] = useState(5);
@@ -128,14 +129,14 @@ export default function IndiaNationalMapPanel() {
     const ctrl = new AbortController();
     setLoading(true);
     setError("");
-    fetch("/api/v2/india-map/bootstrap", { signal: ctrl.signal })
+    fetch("/api/v3/india-map/bootstrap", { signal: ctrl.signal })
       .then((r) => {
-        if (!r.ok) throw new Error(`India Map V2 Bootstrap HTTP ${r.status}`);
+        if (!r.ok) throw new Error(`India Map V3 Bootstrap HTTP ${r.status}`);
         return r.json();
       })
       .then(setBoot)
       .catch((e) => {
-        if (e.name !== "AbortError") setError(e.message || "Failed to load India Map V2 dataset.");
+        if (e.name !== "AbortError") setError(e.message || "Failed to load India Map V3 dataset.");
       })
       .finally(() => {
         if (!ctrl.signal.aborted) setLoading(false);
@@ -166,7 +167,7 @@ export default function IndiaNationalMapPanel() {
     setDrawerError("");
     setDrawerDetail(null);
     try {
-      const r = await fetch(`/api/v2/india-map/facilities/${encodeURIComponent(entityId)}`);
+      const r = await fetch(`/api/v3/india-map/facilities/${encodeURIComponent(entityId)}`);
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       setDrawerDetail(await r.json());
     } catch (e) {
@@ -266,11 +267,11 @@ export default function IndiaNationalMapPanel() {
       <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 10 }}>
         <div>
           <h3 style={{ margin: 0, color: "var(--navy)" }}>
-            India Data Center Research Map V2 — Individual Location Pins &amp; Complete 6-Tab Profiles
+            India Data Center Research Map V3 — Individual Location Pins &amp; Complete 6-Tab Sustainability Profiles
           </h3>
           <p className="muted-meta" style={{ margin: "2px 0 0" }}>
-            Phase 16C V2 Read-Only DB • <strong>Zero automatic clustering or bubbles</strong> •
-            Click any pin for complete 6-tab details; click overlapping stacks to fan out individually •
+            Phase 16C V3 Read-Only DB • <strong>Zero automatic clustering or bubbles</strong> •
+            Click any pin for V3 6-tab details across 14 domains; click overlapping stacks to fan out individually •
             Nearest-DC: <strong>{summary?.nearest_dc_service_status || "LIMITED_COVERAGE_UNAVAILABLE"}</strong> ({summary?.exact_nearest_dc_coverage_pct ?? "—"}% exact)
           </p>
         </div>
@@ -278,7 +279,29 @@ export default function IndiaNationalMapPanel() {
           <span style={{ background: "#fef3c7", color: "#92400e", padding: "3px 8px", borderRadius: 999, fontSize: "0.72rem", fontWeight: 600 }}>
             actual_production_eligibility: NULL
           </span>
-          <button type="button" className="btn-secondary" style={{ fontSize: "0.75rem", padding: "4px 9px" }} onClick={() => setTargetView({ center: [22.2, 82.0], zoom: 5 })}>
+          <button
+            type="button"
+            className="btn-secondary"
+            style={{ fontSize: "0.75rem", padding: "4px 9px" }}
+            onClick={() => setShowCompleteness((v) => !v)}
+          >
+            {showCompleteness ? "Hide V3 Completeness" : "V3 Domain Completeness (14)"}
+          </button>
+          <button
+            type="button"
+            className="btn-secondary"
+            style={{ fontSize: "0.75rem", padding: "4px 9px" }}
+            onClick={() => {
+              setSelectedState("ALL");
+              setSelectedDistrict("ALL");
+              setSearchQ("");
+              setExpandedStackKey(null);
+              setPage(1);
+              setActiveCategories(new Set(PIN_CATEGORIES.map((c) => c.key)));
+              boundaryKeyRef.current += 1;
+              setTargetView({ center: [22.2, 82.0], zoom: 5 });
+            }}
+          >
             Reset India View
           </button>
           <button type="button" className="btn-secondary" style={{ fontSize: "0.75rem", padding: "4px 9px" }} onClick={() => setFullscreen((f) => !f)}>
@@ -288,9 +311,9 @@ export default function IndiaNationalMapPanel() {
       </div>
 
       {error && <div className="banner-err" role="alert">{error}</div>}
-      {loading && <p className="muted-meta">Loading 654 V2 records, 357 individual pins, 36 states, and 792 districts...</p>}
+      {loading && <p className="muted-meta">Loading 654 V3 records, 357 individual pins, 9,156 matrix cells, 36 states, and 792 districts...</p>}
 
-      {/* Live API-Derived KPI Strip */}
+      {/* Live API-Derived V3 KPI Strip (Zero Hardcoded Counts!) */}
       {summary && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 7, marginBottom: 10 }}>
           <Kpi label="Historical Records" value={summary.total_historical_records} sub={`Dedup: ${summary.deduplicated_tracked_entities}`} />
@@ -300,7 +323,46 @@ export default function IndiaNationalMapPanel() {
           <Kpi label="Inventory-Only" value={summary.inventory_only_records} sub="NULL display geom" />
           <Kpi label="Approx / Exact" value={`${summary.approximate_displayed_locations} / ${summary.exact_distance_eligible_markers}`} sub="Exact: IN-MH-039 only" />
           <Kpi label="States / Districts" value={`${summary.states_and_uts} / ${summary.revenue_districts}`} sub="ADM2 poly: UNAVAILABLE" />
-          <Kpi label="V2 Web Sources" value={summary.new_web_sources_v2} sub="Live citations added" />
+          <Kpi label="V3 Matrix Cells" value={summary.v3_matrix_rows} sub={`Rec: ${summary.v3_recovered_existing_observations} | Web: ${summary.v3_web_verified_observations}`} />
+          <Kpi label="Web Sources" value={`${summary.v3_web_sources} V3 / ${summary.v2_web_sources} V2`} sub={`Withheld: ${summary.sensitive_withheld_entities}`} />
+        </div>
+      )}
+
+      {/* Collapsible Live 14-Domain V3 Completeness Summary */}
+      {showCompleteness && boot?.domain_completeness_summary && (
+        <div className="table-scroll" style={{ marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6, maxHeight: 280, overflowY: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.73rem" }}>
+            <thead>
+              <tr style={{ background: "#f1f5f9" }}>
+                <th>Parameter</th>
+                <th>Applicable</th>
+                <th>Pre-V3</th>
+                <th>Recovered</th>
+                <th>Web-Verified</th>
+                <th>Final Disclosed</th>
+                <th>Context Only</th>
+                <th>Unavailable</th>
+                <th>Withheld</th>
+                <th>Pre → Post %</th>
+              </tr>
+            </thead>
+            <tbody>
+              {boot.domain_completeness_summary.map((d) => (
+                <tr key={d.parameter_id}>
+                  <td><strong>{d.parameter_name}</strong><br /><small>{d.parameter_id}</small></td>
+                  <td>{d.applicable_facility_population}</td>
+                  <td>{d.previously_disclosed_count}</td>
+                  <td>{d.recovered_existing_obs_count}</td>
+                  <td>{d.newly_web_verified_obs_count}</td>
+                  <td><strong>{d.final_disclosed_facility_count}</strong></td>
+                  <td>{d.context_only_count}</td>
+                  <td>{d.remaining_unavailable_count}</td>
+                  <td>{d.withheld_sensitive_count}</td>
+                  <td>{d.pre_v3_completeness_pct}% → <strong>{d.post_v3_completeness_pct}%</strong></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
 
@@ -310,7 +372,7 @@ export default function IndiaNationalMapPanel() {
           <option value="ALL">All 36 States / UTs</option>
           {statesList.map((s) => (
             <option key={s.jurisdiction_id} value={s.jurisdiction_id}>
-              {s.state_ut} ({s.v2_total ?? s.records} rec | {s.v2_displayed ?? 0} pins)
+              {s.state_ut} ({s.v3_total ?? s.records} rec | {s.v3_displayed ?? 0} pins)
             </option>
           ))}
         </select>
@@ -531,7 +593,7 @@ export default function IndiaNationalMapPanel() {
       <div style={{ marginTop: 12 }}>
         <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 6 }}>
           <h4 style={{ margin: 0, fontSize: "0.9rem" }}>
-            Synchronized V2 Research Inventory ({filteredEntities.length} total — {displayedPins.length} mapped pins, {inventoryOnlyRows.length} inventory-only)
+            Synchronized V3 Research Inventory ({filteredEntities.length} total — {displayedPins.length} mapped pins, {inventoryOnlyRows.length} inventory-only)
           </h4>
           <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: "0.78rem" }}>
             <button type="button" className="btn-secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Prev</button>
