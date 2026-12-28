@@ -42,7 +42,7 @@ export default function IndiaComparePage({ entities = [], onOpenFacility }) {
       return;
     }
     setLoading(true);
-    fetch(`/api/v7/india-map/compare?ids=${encodeURIComponent(selectedIds.join(","))}`)
+    fetch(`/api/v8/india-map/compare?ids=${encodeURIComponent(selectedIds.join(","))}`)
       .then((r) => (r.ok ? r.json() : null))
       .then(setCompData)
       .catch(() => {})

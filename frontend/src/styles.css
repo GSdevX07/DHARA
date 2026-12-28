@@ -461,6 +461,19 @@ input, select, button { font-family: inherit; }
     min-width: 0;
   }
 }
+.calc-lbl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #334155;
+}
+.pe-pill-purple {
+  background: #f3e8ff;
+  color: #6b21a8;
+  border: 1px solid #d8b4fe;
+}
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,

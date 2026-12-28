@@ -132,7 +132,7 @@ export default function IndiaNationalMapPanel({ v6Boot, onFindNearby, initialFac
     const ctrl = new AbortController();
     setLoading(true);
     setError("");
-    fetch("/api/v7/india-map/bootstrap", { signal: ctrl.signal })
+    fetch("/api/v8/india-map/bootstrap", { signal: ctrl.signal })
       .then((r) => {
         if (!r.ok) throw new Error("Could not load map locations.");
         return r.json();
@@ -170,7 +170,7 @@ export default function IndiaNationalMapPanel({ v6Boot, onFindNearby, initialFac
     setDrawerError("");
     setDrawerDetail(null);
     try {
-      const r = await fetch(`/api/v7/india-map/facilities/${encodeURIComponent(entityId)}`);
+      const r = await fetch(`/api/v8/india-map/facilities/${encodeURIComponent(entityId)}`);
       if (!r.ok) throw new Error("Could not load details.");
       setDrawerDetail(await r.json());
     } catch {
@@ -666,9 +666,10 @@ export default function IndiaNationalMapPanel({ v6Boot, onFindNearby, initialFac
             <div className="subcard"><strong>{summary.distinct_coordinate_positions}</strong> distinct map spots ({summary.overlapping_coordinate_groups} shared areas)</div>
             <div className="subcard"><strong>{summary.nearby_unique_pairs?.toLocaleString()}</strong> unique nearby pairs (≤250 km)</div>
             <div className="subcard"><strong>{summary.states_and_uts}</strong> states/UTs • <strong>{summary.revenue_districts}</strong> districts</div>
-            <div className="subcard"><strong>{summary.granular_matrix_rows?.toLocaleString() || summary.parameter_matrix_rows?.toLocaleString()}</strong> parameter availability rows ({summary.granular_parameter_groups || 14} groups)</div>
-            <div className="subcard"><strong>{summary.new_v7_observations ?? 0}</strong> new detailed observations • <strong>{summary.web_sources_v7 ?? 0}</strong> latest source docs</div>
-            <div className="subcard"><strong>{summary.exact_distance_eligible_markers}</strong> exact location • <strong>{summary.approximate_displayed_locations}</strong> approximate</div>
+            <div className="subcard"><strong>{summary.verified_operational_it_facilities ?? "—"}</strong> operating IT facilities ({summary.verified_operational_it_mw != null ? `${Number(summary.verified_operational_it_mw).toLocaleString()} MW` : "—"})</div>
+            <div className="subcard"><strong>{summary.verified_planned_uc_projects ?? "—"}</strong> planned/UC projects ({summary.verified_planned_uc_mw != null ? `${Number(summary.verified_planned_uc_mw).toLocaleString()} MW` : "—"}, separate)</div>
+            <div className="subcard"><strong>{summary.estimatable_electricity_facilities ?? "—"}</strong> estimatable • <strong>{summary.refused_estimation_facilities ?? "—"}</strong> insufficient input data</div>
+            <div className="subcard"><strong>{summary.cgwb_2025_recovered ?? 0}</strong> CGWB 2025 district updates • <strong>{summary.climate_hubs_count ?? 0}</strong> NASA POWER climate hubs</div>
           </div>
           {boot?.domain_completeness_summary && (
             <div className="table-scroll" style={{ maxHeight: 280 }}>

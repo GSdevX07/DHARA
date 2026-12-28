@@ -343,6 +343,91 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
                 )}
               </div>
             )}
+            {detail.aecpi_assessment && (
+              <div
+                style={{
+                  background:
+                    detail.aecpi_assessment.overall_outcome === "REPORTED_MEASUREMENT"
+                      ? "#f0fdf4"
+                      : detail.aecpi_assessment.overall_outcome === "CONDITIONAL_ESTIMATE_RANGE"
+                      ? "#fffbeb"
+                      : "#f8fafc",
+                  border: `1px solid ${
+                    detail.aecpi_assessment.overall_outcome === "REPORTED_MEASUREMENT"
+                      ? "#bbf7d0"
+                      : detail.aecpi_assessment.overall_outcome === "CONDITIONAL_ESTIMATE_RANGE"
+                      ? "#fde68a"
+                      : "#cbd5e1"
+                  }`,
+                  borderRadius: 10,
+                  padding: "11px 13px",
+                  marginBottom: 12,
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6, marginBottom: 6 }}>
+                  <strong style={{ fontSize: "0.86rem", color: "#142c4c" }}>Can We Estimate Resource Use?</strong>
+                  <span
+                    className={`pe-pill ${
+                      detail.aecpi_assessment.overall_outcome === "REPORTED_MEASUREMENT"
+                        ? "pe-pill-ok"
+                        : detail.aecpi_assessment.overall_outcome === "CONDITIONAL_ESTIMATE_RANGE"
+                        ? "pe-pill-warn"
+                        : "pe-pill-muted"
+                    }`}
+                  >
+                    {detail.aecpi_assessment.overall_outcome === "REPORTED_MEASUREMENT"
+                      ? "Reported measurement"
+                      : detail.aecpi_assessment.overall_outcome === "CONDITIONAL_ESTIMATE_RANGE"
+                      ? "Estimated range (conditional)"
+                      : "Insufficient input data"}
+                  </span>
+                </div>
+                <p style={{ fontSize: "0.83rem", color: "#334155", margin: "0 0 6px" }}>
+                  {detail.aecpi_assessment.overall_outcome === "INSUFFICIENT_DATA"
+                    ? detail.aecpi_assessment.abstention_message
+                    : detail.aecpi_assessment.decisions?.M2_electricity?.message}
+                </p>
+                {detail.recovery_v1_overlay?.cooling?.length > 0 && (
+                  <div style={{ fontSize: "0.78rem", color: "#0f766e", marginBottom: 6 }}>
+                    <strong>Recovered cooling note:</strong>{" "}
+                    {detail.recovery_v1_overlay.cooling[0].cooling_architecture || detail.recovery_v1_overlay.cooling[0].raw_text || "Cooling technology documented."}
+                  </div>
+                )}
+                {detail.cgwb_2025_district?.length > 0 && (
+                  <div style={{ fontSize: "0.78rem", color: "#0369a1", marginBottom: 6 }}>
+                    <strong>District groundwater update (2025):</strong> {detail.cgwb_2025_district[0].district_name} — {detail.cgwb_2025_district[0].stage_of_extraction_pct != null ? `${detail.cgwb_2025_district[0].stage_of_extraction_pct}% extraction` : ""}{detail.cgwb_2025_district[0].cgwb_category ? ` (${detail.cgwb_2025_district[0].cgwb_category})` : ""}
+                  </div>
+                )}
+                <details className="adv-details" style={{ marginTop: 6, marginBottom: 0 }}>
+                  <summary>Why? (Inputs available &amp; missing)</summary>
+                  <div style={{ fontSize: "0.79rem", color: "#334155" }}>
+                    <div style={{ marginBottom: 6 }}>
+                      <strong>Available verified inputs:</strong>{" "}
+                      {detail.aecpi_assessment.available_inputs?.length > 0
+                        ? detail.aecpi_assessment.available_inputs.join(" • ")
+                        : "None verified at single-facility level yet."}
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 6 }}>
+                      {Object.entries(detail.aecpi_assessment.decisions || {}).map(([k, d]) => (
+                        <div key={k} style={{ padding: "5px 8px", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 6 }}>
+                          <strong>{k.replace(/_/g, " ")}:</strong> {d.label} — {d.message}
+                          {d.missing?.length > 0 && (
+                            <div style={{ fontSize: "0.74rem", color: "#64748b", marginTop: 2 }}>
+                              Missing: {d.missing.join(", ")}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    {detail.aecpi_assessment.tip_to_improve && (
+                      <div style={{ color: "#0c4a6e", fontStyle: "italic" }}>
+                        Tip: {detail.aecpi_assessment.tip_to_improve}
+                      </div>
+                    )}
+                  </div>
+                </details>
+              </div>
+            )}
             <h4 style={{ margin: "14px 0 8px", fontSize: "0.92rem", color: "#142c4c" }}>What Information Is Available?</h4>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               {(detail.parameter_matrix || []).map((p) => (

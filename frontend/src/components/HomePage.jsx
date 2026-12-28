@@ -6,7 +6,7 @@ export default function HomePage({ health, v6Boot, onNavigate }) {
 
   useEffect(() => {
     if (v6Boot?.summary) return;
-    fetch("/api/v7/india-map/bootstrap")
+    fetch("/api/v8/india-map/bootstrap")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.summary) setFallbackSummary(d.summary);
@@ -25,18 +25,25 @@ export default function HomePage({ health, v6Boot, onNavigate }) {
       accent: "#16a34a",
     },
     {
-      tab: "nearby",
-      title: "Nearby Data Centers",
-      desc: "Pick any public data center or click a spot on the map to see nearby facilities within 5 to 250 km.",
-      cta: "Find Nearby",
-      accent: "#0d9488",
+      tab: "calculator",
+      title: "Resource Calculator",
+      desc: "Estimate electricity, cooling water, indirect grid water, and carbon emissions with honest abstention when key inputs are missing.",
+      cta: "Open Calculator",
+      accent: "#d97706",
     },
     {
-      tab: "data-centers",
-      title: "Explore by State, City & Company",
-      desc: "See regional totals with operating capacity kept separate from planned projects, plus simple charts.",
-      cta: "Browse Directory",
-      accent: "#2563eb",
+      tab: "environment",
+      title: "Environment & Groundwater",
+      desc: "Understand water sources, cooling methods, nearby groundwater levels, electricity & carbon context, and community concerns.",
+      cta: "Explore Environment",
+      accent: "#0284c7",
+    },
+    {
+      tab: "nearby",
+      title: "Nearby Data Centers",
+      desc: "Find public data centers near your current location (with permission), near another facility, or near any spot you click on the map.",
+      cta: "Find Nearby",
+      accent: "#0d9488",
     },
     {
       tab: "compare",
@@ -46,18 +53,11 @@ export default function HomePage({ health, v6Boot, onNavigate }) {
       accent: "#7c3aed",
     },
     {
-      tab: "water",
-      title: "Water & Environment",
-      desc: "Understand water sources, cooling methods, nearby groundwater levels, rainfall, and regional water stress.",
-      cta: "Explore Water",
-      accent: "#0284c7",
-    },
-    {
-      tab: "calculator",
-      title: "Sustainability Calculator",
-      desc: "Estimate hypothetical electricity, water, and carbon use with plain-English instructions and instant charts.",
-      cta: "Open Calculator",
-      accent: "#d97706",
+      tab: "research",
+      title: "Scientific Method & Validation",
+      desc: "Read how our eight models work, inspect actual-vs-calculated tests (including models that did not beat baselines), and browse all sources.",
+      cta: "Explore Research",
+      accent: "#2563eb",
     },
   ];
 
@@ -93,14 +93,16 @@ export default function HomePage({ health, v6Boot, onNavigate }) {
               <div className="kpi-sub">{indiaSummary.operating_commercial_dcs} operating commercial sites</div>
             </div>
             <div className="kpi kpi-blue">
-              <div className="label">Mapped Locations</div>
-              <div className="val">{indiaSummary.displayed_locations_total}</div>
-              <div className="kpi-sub">{indiaSummary.research_context_markers} other research pins</div>
+              <div className="label">Verified Operating IT Capacity <InfoTip customText="Current operational IT capacity only — planned and under-construction projects are kept strictly separate." /></div>
+              <div className="val">{indiaSummary.verified_operational_it_mw != null ? `${Number(indiaSummary.verified_operational_it_mw).toLocaleString()} MW` : "—"}</div>
+              <div className="kpi-sub">
+                {indiaSummary.verified_operational_it_facilities} sites • {indiaSummary.verified_planned_uc_mw != null ? `${Number(indiaSummary.verified_planned_uc_mw).toLocaleString()} MW planned (separate)` : "planned kept separate"}
+              </div>
             </div>
             <div className="kpi kpi-teal">
-              <div className="label">Nearby Pairs (≤250 km)</div>
-              <div className="val">{indiaSummary.nearby_unique_pairs?.toLocaleString()}</div>
-              <div className="kpi-sub">Across {indiaSummary.states_and_uts} states &amp; UTs</div>
+              <div className="label">Mapped Locations</div>
+              <div className="val">{indiaSummary.displayed_locations_total}</div>
+              <div className="kpi-sub">{indiaSummary.nearby_unique_pairs?.toLocaleString()} nearby pairs • {indiaSummary.states_and_uts} states &amp; UTs</div>
             </div>
             <div className="kpi">
               <div className="label">Total Research Records</div>

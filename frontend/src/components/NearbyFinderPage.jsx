@@ -123,7 +123,7 @@ export default function NearbyFinderPage({ entities = [], onOpenFacility, initia
       });
       if (statusFilter !== "ALL") sp.set("status_group", statusFilter);
       if (companyFilter !== "ALL") sp.set("company", companyFilter);
-      url = `/api/v7/facilities/${encodeURIComponent(originId)}/nearby?${sp.toString()}`;
+      url = `/api/v8/facilities/${encodeURIComponent(originId)}/nearby?${sp.toString()}`;
     } else if (mode === "my-location") {
       if (!userLocation || !isInsideIndiaBounds(userLocation[0], userLocation[1])) {
         setData(null);
@@ -137,7 +137,7 @@ export default function NearbyFinderPage({ entities = [], onOpenFacility, initia
       });
       if (statusFilter !== "ALL") sp.set("status_group", statusFilter);
       if (companyFilter !== "ALL") sp.set("company", companyFilter);
-      url = `/api/v7/india-map/nearby-point?${sp.toString()}`;
+      url = `/api/v8/india-map/nearby-point?${sp.toString()}`;
     } else {
       const sp = new URLSearchParams({
         lat: String(pickedPoint[0]),
@@ -146,7 +146,7 @@ export default function NearbyFinderPage({ entities = [], onOpenFacility, initia
       });
       if (statusFilter !== "ALL") sp.set("status_group", statusFilter);
       if (companyFilter !== "ALL") sp.set("company", companyFilter);
-      url = `/api/v7/india-map/nearby-point?${sp.toString()}`;
+      url = `/api/v8/india-map/nearby-point?${sp.toString()}`;
     }
 
     setLoading(true);
