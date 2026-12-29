@@ -281,6 +281,18 @@ export default function ResourceCalculatorPage({ entities = [], climateHubs = []
       {output && (
         <div className="card" style={{ marginBottom: 0 }}>
           <h3 style={{ marginTop: 0 }}>Calculated Scenario Results</h3>
+          {output.m3_pue?.weather_provenance && (
+            <div
+              className={output.m3_pue.weather_provenance.is_synthetic ? "banner-warn" : "banner-info"}
+              style={{ fontSize: "0.82rem", marginBottom: 12 }}
+            >
+              <strong>Weather data source ({output.m3_pue.weather_provenance.hub_used}):</strong>{" "}
+              {output.m3_pue.weather_provenance.is_synthetic
+                ? "Synthetic hourly profile expanded from monthly NASA POWER climatology (NOT actual hourly ERA5 reanalysis)."
+                : `Genuine cached CY2025 hourly ERA5 reanalysis (${output.m3_pue.weather_provenance.n_hours} hrs).`}
+              {output.m3_pue.weather_provenance.warning ? ` ${output.m3_pue.weather_provenance.warning}` : ""}
+            </div>
+          )}
           <div className="grid-4" style={{ marginBottom: 14 }}>
             <div className="kpi">
               <div className="label">Annual Electricity</div>
@@ -338,6 +350,19 @@ export default function ResourceCalculatorPage({ entities = [], climateHubs = []
           <div className="banner-info" style={{ marginTop: 12, marginBottom: 0, fontSize: "0.84rem" }}>
             <strong>How to make this estimate more reliable:</strong> Knowing a facility&apos;s actual operating electrical load and verified external cooling system would dramatically narrow uncertainty.
           </div>
+          <details className="adv-details" style={{ marginTop: 10, marginBottom: 0 }}>
+            <summary>Original scientific package &amp; function provenance</summary>
+            <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: "0.78rem", color: "#475569" }}>
+              <li><strong>M1:</strong> {output.m1_capacity?.original_source}</li>
+              <li><strong>M2:</strong> {output.m2_electricity?.original_source}</li>
+              <li><strong>M3:</strong> {output.m3_pue?.original_source}</li>
+              <li><strong>M4:</strong> {output.m4_water?.original_source}</li>
+              <li><strong>M5:</strong> {output.m5_indirect_water?.original_source}</li>
+              <li><strong>M6:</strong> {output.m6_carbon?.original_source}</li>
+              <li><strong>M7:</strong> {output.m7_groundwater?.original_source}</li>
+              <li><strong>M8:</strong> {output.m8_future_demand?.original_source}</li>
+            </ul>
+          </details>
         </div>
       )}
     </div>

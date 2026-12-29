@@ -190,7 +190,11 @@ router = APIRouter(
 @router.get("/india-map/bootstrap", dependencies=[Depends(_allow_params())])
 def v8_bootstrap():
     conn = _open_ro(DEFAULT_V8_DB, EXPECTED_V8_DB_SHA256)
+    rconn = _open_ro(RECOVERY_DB) if RECOVERY_DB.exists() else None
     try:
+        recon = aec.reconcile_capacity_dataset(conn, rconn)
+        recon_by_id = recon["by_entity"]
+        recon_sum = recon["summary"]
         raw_entities = _rows(
             conn.execute(
                 """
@@ -230,7 +234,8 @@ def v8_bootstrap():
             lat, lon = r.get("display_lat"), r.get("display_lon")
             coord_key = f"{round(float(lat), 5)},{round(float(lon), 5)}" if lat is not None and lon is not None else None
             cid = r["canonical_entity_id"]
-            op_mw = r.get("operational_it_mw")
+            ri = recon_by_id.get(cid, {})
+            op_mw = ri.get("reconciled_operational_it_mw")
             entities.append({
                 "canonical_entity_id": cid,
                 "historical_facility_id": r["historical_facility_id"],
@@ -257,12 +262,15 @@ def v8_bootstrap():
                 "verification_confidence": r.get("verification_confidence"),
                 "applicability_class": r.get("applicability_class"),
                 "is_sensitive_withheld": int(r.get("is_sensitive_withheld") or 0),
+                "raw_v8_operational_it_mw": r.get("operational_it_mw"),
                 "operational_it_mw": op_mw,
+                "reconciliation_status": ri.get("reconciliation_status"),
                 "planned_or_uc_mw": r.get("planned_or_uc_mw"),
                 "rack_count": r.get("rack_count"),
                 "floor_area_sqft": r.get("floor_area_sqft"),
                 "gross_electrical_mw": r.get("gross_electrical_mw"),
                 "m1_m2_eligibility": r.get("m1_m2_eligibility"),
+                "model_eligibility": ri.get("model_eligibility", {}),
                 "estimate_status": "ESTIMATABLE" if (op_mw and op_mw > 0 and int(r.get("is_sensitive_withheld") or 0) == 0) else "INSUFFICIENT",
                 "nearby_within_250km": nearby_counts.get(cid, 0),
                 "nearby_eligible": cid in nearby_counts,
@@ -285,8 +293,8 @@ def v8_bootstrap():
         audit_rows = _safe_query(conn, "SELECT * FROM v8_claude_audit_verification ORDER BY audit_id ASC")
         cgwb_2025 = _safe_query(conn, "SELECT * FROM v8_groundwater_coverage_corrections ORDER BY state_ut ASC, district_name ASC")
 
-        op_mw_vals = [float(e["operational_it_mw"]) for e in entities if e["operational_it_mw"] is not None and float(e["operational_it_mw"]) > 0]
         pl_mw_vals = [float(e["planned_or_uc_mw"]) for e in entities if e["planned_or_uc_mw"] is not None and float(e["planned_or_uc_mw"]) > 0]
+        wcat = aec.get_hub_weather_catalog()
 
         boundaries = None
         if STATE_BOUNDARIES_PATH.exists():
@@ -309,12 +317,20 @@ def v8_bootstrap():
             "overlapping_coordinate_groups": sum(1 for _, c in overlap_counts.items() if c > 1),
             "approximate_displayed_locations": sum(1 for e in displayed if e["approximate_location_flag"] == 1),
             "exact_distance_eligible_markers": sum(1 for e in displayed if e["exact_distance_eligible"] == 1),
-            "verified_operational_it_mw": round(sum(op_mw_vals), 2),
-            "verified_operational_it_facilities": len(op_mw_vals),
+            "raw_v8_operational_it_mw": recon_sum["raw_v8_operational_it_mw"],
+            "raw_v8_operational_it_facilities": recon_sum["raw_v8_operational_it_facilities"],
+            "v1_1_admissible_it_mw": recon_sum["v1_1_admissible_it_mw"],
+            "v1_1_admissible_facilities": recon_sum["v1_1_admissible_facilities"],
+            "v1_1_quarantined_mw": recon_sum["v1_1_quarantined_mw"],
+            "recovery_v1_quarantined_mw": recon_sum["recovery_v1_quarantined_mw"],
+            "total_quarantined_mw": recon_sum["total_quarantined_mw"],
+            "verified_operational_it_mw": recon_sum["reconciled_operational_it_mw"],
+            "verified_operational_it_facilities": recon_sum["reconciled_operational_it_facilities"],
             "verified_planned_uc_mw": round(sum(pl_mw_vals), 2),
             "verified_planned_uc_projects": len(pl_mw_vals),
-            "estimatable_electricity_facilities": sum(1 for e in entities if e["estimate_status"] == "ESTIMATABLE"),
-            "refused_estimation_facilities": sum(1 for e in entities if e["estimate_status"] == "INSUFFICIENT"),
+            "per_model_eligibility": recon_sum["per_model_eligibility"],
+            "estimatable_electricity_facilities": recon_sum["per_model_eligibility"]["M2_electricity"],
+            "refused_estimation_facilities": len(entities) - recon_sum["per_model_eligibility"]["M2_electricity"],
             "operating_commercial_dcs": sum(int(s.get("operating_commercial_dcs") or 0) for s in state_stats),
             "under_construction_projects": sum(int(s.get("under_construction_projects") or 0) for s in state_stats),
             "proposed_or_planned_projects": sum(int(s.get("proposed_or_planned_projects") or 0) for s in state_stats),
@@ -322,7 +338,9 @@ def v8_bootstrap():
             "revenue_districts": len(districts),
             "nearby_unique_pairs": conn.execute("SELECT COUNT(*) FROM v5_nearby_facilities_distance").fetchone()[0] // 2,
             "cgwb_2025_recovered": len(cgwb_2025),
-            "climate_hubs_count": len(aec.load_climate_hubs()),
+            "climate_hubs_count": len(wcat["all_hubs"]),
+            "era5_hourly_hubs_count": len(wcat["era5_hourly_hubs"]),
+            "synthetic_monthly_hubs_count": len(wcat["synthetic_monthly_only_hubs"]),
             "pin_category_counts": dict(cat_counts),
             "cea_v22_weighted_avg": aec.CEA_V22_FACTORS["weighted_avg"],
             "actual_production_eligibility": None,
@@ -332,10 +350,15 @@ def v8_bootstrap():
             "database_sha256": EXPECTED_V8_DB_SHA256,
             "restricted_archival_coordinates_exposed": False,
             "summary": summary,
+            "capacity_reconciliation": {
+                "quarantined_records": recon["quarantined_records"],
+                "recovery_v1_deltas": recon["recovery_v1_deltas"],
+            },
+            "weather_catalog": wcat,
             "model_registers": model_registers,
             "audit_corrections": audit_rows,
             "cgwb_2025_corrections": cgwb_2025,
-            "climate_hubs": sorted(aec.load_climate_hubs().keys()),
+            "climate_hubs": wcat["all_hubs"],
             "states": states,
             "districts": districts,
             "state_stats": state_stats,
@@ -346,6 +369,8 @@ def v8_bootstrap():
         }
     finally:
         conn.close()
+        if rconn is not None:
+            rconn.close()
 
 
 # ---------------------------------------------------------------------------
@@ -423,7 +448,9 @@ def v8_facility_detail(entity_id: str):
         has_met_e = any(p["parameter_id"] == "G16_ELECTRICITY_CONSUMPTION" and p["availability_status"] == "REPORTED_MEASURED" for p in all_params)
         has_met_w = any(p["parameter_id"] == "G23_WATER_CONSUMPTION_WITHDRAWAL" and p["availability_status"] == "REPORTED_MEASURED" for p in all_params)
 
-        abstention = aec.evaluate_facility_abstention(ent, cap_row, has_cool, has_met_e, has_met_w, has_valid_pue)
+        recon = aec.reconcile_capacity_dataset(conn, rconn)
+        recon_info = recon["by_entity"].get(cid, {})
+        abstention = aec.evaluate_facility_abstention(ent, cap_row, recon_info, has_cool, has_met_e, has_met_w, has_valid_pue)
 
         by_group: Dict[str, List[Dict[str, Any]]] = {}
         for p in all_params:
@@ -460,6 +487,7 @@ def v8_facility_detail(entity_id: str):
             "actual_production_eligibility": None,
             "applicability_audit": app_row,
             "capacity_reconciled_v8": cap_row,
+            "reconciled_capacity_audit": recon_info,
             "recovery_v1_overlay": recovery_overlay,
             "aecpi_assessment": abstention,
             "geographic_context": geo_ctx,
@@ -712,14 +740,43 @@ class ModelCompareRequest(BaseModel):
 
 @router.get("/aecpi/models", dependencies=[Depends(_allow_params())])
 def get_aecpi_models():
+    wcat = aec.get_hub_weather_catalog()
     return {
         "models": MODEL_REGISTRY_PUBLIC(),
+        "research_only_modules": aec.RESEARCH_ONLY_MODULES,
         "cea_v22_factors": aec.CEA_V22_FACTORS,
-        "climate_hubs": sorted(aec.load_climate_hubs().keys()),
+        "weather_catalog": wcat,
+        "climate_hubs": wcat["all_hubs"],
         "cooling_architectures": [
             {"key": k, "name": v.name} for k, v in aec.FROZEN_ARCHITECTURES.items()
         ],
     }
+
+
+@router.get("/aecpi/reconciliation", dependencies=[Depends(_allow_params())])
+def get_capacity_reconciliation():
+    conn = _open_ro(DEFAULT_V8_DB, EXPECTED_V8_DB_SHA256)
+    rconn = _open_ro(RECOVERY_DB) if RECOVERY_DB.exists() else None
+    try:
+        rec = aec.reconcile_capacity_dataset(conn, rconn)
+        return {
+            "summary": rec["summary"],
+            "quarantined_records": rec["quarantined_records"],
+            "recovery_v1_deltas": rec["recovery_v1_deltas"],
+            "actual_production_eligibility": None,
+        }
+    finally:
+        conn.close()
+        if rconn is not None:
+            rconn.close()
+
+
+@router.get("/aecpi/sensitivity", dependencies=[Depends(_allow_params("it_mw", "n_samples"))])
+def get_sensitivity_analysis(it_mw: float = Query(20.0, ge=0.5, le=1000.0), n_samples: int = Query(1000, ge=200, le=3000)):
+    try:
+        return aec.run_sensitivity_and_voi(c_mw=it_mw, n_samples=n_samples)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 def MODEL_REGISTRY_PUBLIC() -> List[Dict[str, Any]]:
@@ -865,6 +922,7 @@ def get_actual_vs_calculated():
         "international_validation_count": intl_count,
         "audit_corrections": audit_corrections,
         "indian_measured_register": indian_measured,
+        "forensic_evidence_resolution": aec.FORENSIC_EVIDENCE_RESOLUTION,
         "disclaimers": [
             "NREL ESIF was purged from untouched V1.8 holdout metrics because it appeared in earlier research.",
             "AWS zero cooling water agreement (0 vs 0 L/kWh) is classified as a boundary-consistency check, not percentage-error accuracy.",

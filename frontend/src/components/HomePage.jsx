@@ -93,7 +93,7 @@ export default function HomePage({ health, v6Boot, onNavigate }) {
               <div className="kpi-sub">{indiaSummary.operating_commercial_dcs} operating commercial sites</div>
             </div>
             <div className="kpi kpi-blue">
-              <div className="label">Verified Operating IT Capacity <InfoTip customText="Current operational IT capacity only — planned and under-construction projects are kept strictly separate." /></div>
+              <div className="label">Reconciled Operating IT Capacity <InfoTip customText="Admissible operational IT capacity after removing quarantined master-plan/campus envelopes and unverified RFS records. Planned capacity is kept separate." /></div>
               <div className="val">{indiaSummary.verified_operational_it_mw != null ? `${Number(indiaSummary.verified_operational_it_mw).toLocaleString()} MW` : "—"}</div>
               <div className="kpi-sub">
                 {indiaSummary.verified_operational_it_facilities} sites • {indiaSummary.verified_planned_uc_mw != null ? `${Number(indiaSummary.verified_planned_uc_mw).toLocaleString()} MW planned (separate)` : "planned kept separate"}
@@ -110,6 +110,22 @@ export default function HomePage({ health, v6Boot, onNavigate }) {
               <div className="kpi-sub">{indiaSummary.inventory_only_records} without map pins yet</div>
             </div>
           </div>
+          {indiaSummary.raw_v8_operational_it_mw != null && (
+            <p className="muted-footnote" style={{ marginTop: 10, marginBottom: 8 }}>
+              <strong>Capacity reconciliation trail:</strong> Raw V8 ({Number(indiaSummary.raw_v8_operational_it_mw).toLocaleString()} MW, {indiaSummary.raw_v8_operational_it_facilities} rows)
+              {" → "}minus {Number(indiaSummary.v1_1_quarantined_mw || 0).toLocaleString()} MW master-plan/campus envelopes (V1.1 admissible: {Number(indiaSummary.v1_1_admissible_it_mw || 0).toLocaleString()} MW)
+              {" → "}after Recovery V1 quarantines &amp; primary corrections: <strong>{Number(indiaSummary.verified_operational_it_mw).toLocaleString()} MW</strong> ({indiaSummary.verified_operational_it_facilities} sites).
+            </p>
+          )}
+          {indiaSummary.per_model_eligibility && (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+              {Object.entries(indiaSummary.per_model_eligibility).map(([k, cnt]) => (
+                <span key={k} className="pe-pill pe-pill-info" style={{ fontSize: "0.73rem" }}>
+                  {k.replace("_", " ")}: <strong>{cnt}</strong>
+                </span>
+              ))}
+            </div>
+          )}
         </section>
       )}
 

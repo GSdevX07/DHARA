@@ -387,6 +387,12 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
                     ? detail.aecpi_assessment.abstention_message
                     : detail.aecpi_assessment.decisions?.M2_electricity?.message}
                 </p>
+                {detail.reconciled_capacity_audit?.reconciliation_status && detail.reconciled_capacity_audit.reconciliation_status !== "NO_OPERATIONAL_MW" && (
+                  <div style={{ fontSize: "0.78rem", color: detail.reconciled_capacity_audit.reconciliation_status.startsWith("QUARANTINED") ? "#9a3412" : "#334155", marginBottom: 6 }}>
+                    <strong>Capacity reconciliation:</strong> {detail.reconciled_capacity_audit.reconciliation_status.replace(/_/g, " ")}
+                    {detail.reconciled_capacity_audit.raw_v8_operational_it_mw != null && ` (raw V8: ${detail.reconciled_capacity_audit.raw_v8_operational_it_mw} MW → reconciled: ${detail.reconciled_capacity_audit.reconciled_operational_it_mw ?? "excluded"})`}
+                  </div>
+                )}
                 {detail.recovery_v1_overlay?.cooling?.length > 0 && (
                   <div style={{ fontSize: "0.78rem", color: "#0f766e", marginBottom: 6 }}>
                     <strong>Recovered cooling note:</strong>{" "}

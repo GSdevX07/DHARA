@@ -69,6 +69,18 @@ export default function ModelComparisonPage() {
 
         {cmp?.rows && (
           <div style={{ marginTop: 16 }}>
+            {cmp.weather_provenance && (
+              <div
+                className={cmp.weather_provenance.is_synthetic ? "banner-warn" : "banner-info"}
+                style={{ fontSize: "0.8rem", marginBottom: 10 }}
+              >
+                <strong>Weather source:</strong>{" "}
+                {cmp.weather_provenance.is_synthetic
+                  ? "Synthetic hourly profile from monthly NASA POWER climatology (NOT actual hourly ERA5 reanalysis)"
+                  : `Actual cached hourly ERA5 reanalysis (${cmp.weather_provenance.n_hours} hrs, ${cmp.weather_provenance.hub_used})`}
+                {cmp.weather_provenance.warning ? ` — ${cmp.weather_provenance.warning}` : ""}
+              </div>
+            )}
             <div style={{ height: 260, marginBottom: 12 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={cmp.rows} margin={{ top: 8, right: 16, left: 6, bottom: 32 }}>
@@ -116,28 +128,43 @@ export default function ModelComparisonPage() {
           <div className="table-scroll">
             <table style={{ fontSize: "0.81rem" }}>
               <thead>
-                <tr>
-                  <th>Model</th>
-                  <th>Version</th>
-                  <th>Status</th>
-                  <th>Output Unit</th>
-                  <th>Key Limitation</th>
-                </tr>
-              </thead>
-              <tbody>
-                {registry.models.map((m) => (
-                  <tr key={m.model_id}>
-                    <td><strong>{m.model_id}: {m.plain_name}</strong></td>
-                    <td>{m.version}</td>
-                    <td><span className={m.recommended_default ? "pe-pill pe-pill-ok" : "pe-pill pe-pill-purple"}>{m.status}</span></td>
-                    <td>{m.output_unit}</td>
-                    <td style={{ maxWidth: 320 }}>{m.limitations}</td>
+                  <tr>
+                    <th>Model</th>
+                    <th>Original Package &amp; Function</th>
+                    <th>Status</th>
+                    <th>Output Unit</th>
+                    <th>Key Limitation</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {registry.models.map((m) => (
+                    <tr key={m.model_id}>
+                      <td><strong>{m.model_id}: {m.plain_name}</strong></td>
+                      <td style={{ fontSize: "0.73rem", color: "#334155" }}>
+                        <div><strong>{m.original_package}</strong></div>
+                        <div>{m.original_function}</div>
+                      </td>
+                      <td><span className={m.recommended_default ? "pe-pill pe-pill-ok" : "pe-pill pe-pill-purple"}>{m.status}</span></td>
+                      <td>{m.output_unit}</td>
+                      <td style={{ maxWidth: 290 }}>{m.limitations}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {registry.research_only_modules?.length > 0 && (
+              <details className="adv-details" style={{ marginTop: 12 }}>
+                <summary>Research-only &amp; audit-only Python modules (not used as defaults)</summary>
+                <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: "0.8rem", color: "#475569" }}>
+                  {registry.research_only_modules.map((rm) => (
+                    <li key={rm.module} style={{ marginBottom: 4 }}>
+                      <strong>{rm.module}:</strong> {rm.components} — <em>{rm.status}</em>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </div>
-        </div>
       )}
     </div>
   );

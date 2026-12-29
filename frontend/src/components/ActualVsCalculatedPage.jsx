@@ -124,6 +124,28 @@ export default function ActualVsCalculatedPage() {
         </div>
       </div>
 
+      {data.forensic_evidence_resolution?.length > 0 && (
+        <div className="card" style={{ marginBottom: 0 }}>
+          <h3 style={{ marginTop: 0 }}>Forensic Evidence Resolution (Boundary &amp; Conflict Controls)</h3>
+          <p className="muted-meta" style={{ marginTop: 0 }}>
+            Resolved contradictions and boundary checks from the Primary Measurement Acquisition &amp; Outstanding Evidence Resolution reviews.
+          </p>
+          <div className="grid-2" style={{ gap: 10 }}>
+            {data.forensic_evidence_resolution.map((ev) => (
+              <div key={ev.id} className="subcard">
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 6, flexWrap: "wrap", marginBottom: 4 }}>
+                  <strong style={{ fontSize: "0.84rem", color: "#142c4c" }}>{ev.topic}</strong>
+                  <span className={`pe-pill ${ev.status === "QUARANTINED_CONFLICT" ? "pe-pill-warn" : "pe-pill-info"}`}>{ev.status.replace(/_/g, " ")}</span>
+                </div>
+                <div style={{ fontSize: "0.75rem", color: "#64748b", marginBottom: 4 }}>Boundary: {ev.boundary}</div>
+                <p style={{ fontSize: "0.8rem", color: "#334155", margin: "0 0 4px" }}>{ev.finding}</p>
+                <p style={{ fontSize: "0.78rem", color: "#0f766e", margin: 0 }}><strong>Action:</strong> {ev.governance_action}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="card" style={{ marginBottom: 0 }}>
         <h3 style={{ marginTop: 0 }}>Key Scientific Evidence Corrections Applied</h3>
         <div className="table-scroll" style={{ maxHeight: 340 }}>
