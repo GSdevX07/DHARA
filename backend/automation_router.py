@@ -36,7 +36,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urljoin, urlparse
 
 import httpx
-from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 
 from . import contributions_router as cr
@@ -2492,7 +2492,8 @@ def internal_stage_correction(req: ProposedCorrectionIn, _auth: str = Depends(_r
 # ---------------------------------------------------------------------------
 
 @router.get("/admin/overview")
-def admin_automation_overview(_admin: str = Depends(cr._require_admin)):
+def admin_automation_overview(response: Response, _admin: str = Depends(cr._require_admin)):
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
     conn = get_auto_conn()
     try:
         workflows = _rows(conn.execute("SELECT * FROM workflow_definitions ORDER BY code ASC"))
@@ -2751,10 +2752,12 @@ def _next_pub_facility_id(contrib_conn: sqlite3.Connection) -> str:
 
 @router.get("/admin/staged")
 def admin_automation_staged(
+    response: Response,
     kind: str = Query("corrections", pattern="^(corrections|facilities|observations|literature|findings|conflicts|monitoring_events|task_queue|activity_log)$"),
     status_filter: str = Query("all", pattern="^(all|pending|approved|published|duplicates|unresolved|rejected)$"),
     _admin: str = Depends(cr._require_admin),
 ):
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
     conn = get_auto_conn()
     try:
         table_map = {

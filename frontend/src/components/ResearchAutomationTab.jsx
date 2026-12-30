@@ -107,7 +107,7 @@ export default function ResearchAutomationTab({
 
   const loadOverview = useCallback(async () => {
     try {
-      const r = await fetch("/api/v1/automation/admin/overview", { headers: authHeaders() });
+      const r = await fetch("/api/v1/automation/admin/overview", { headers: authHeaders(), cache: "no-store" });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.detail || "Could not load automation overview.");
       setOverview(d);
@@ -122,7 +122,7 @@ export default function ResearchAutomationTab({
       try {
         const qp = new URLSearchParams({ kind });
         if (REVIEWABLE_KINDS.includes(kind)) qp.set("status_filter", sf);
-        const r = await fetch(`/api/v1/automation/admin/staged?${qp.toString()}`, { headers: authHeaders() });
+        const r = await fetch(`/api/v1/automation/admin/staged?${qp.toString()}`, { headers: authHeaders(), cache: "no-store" });
         const d = await r.json().catch(() => ({}));
         if (r.ok) {
           setStagedItems(d.items || []);
@@ -876,10 +876,10 @@ export default function ResearchAutomationTab({
                   </div>
                   <div style={{ fontSize: "0.86rem", color: "var(--text-secondary)", marginTop: 6 }}>{a.summary_note}</div>
                   <div className="muted-footnote" style={{ marginTop: 6, marginBottom: 0 }}>
-                    <strong>Scientific classification:</strong> Extracted: <strong>{a.observations_extracted}</strong> · Genuinely new/revised: <strong>{a.genuinely_new_count}</strong> · Existing: <strong>{a.existing_count ?? a.duplicate_or_no_change_count}</strong> · Conflicts: <strong>{a.conflicts_count}</strong> · Incomplete metadata: <strong>{a.incomplete_metadata_count ?? 0}</strong> · Unsupported/unresolved: <strong>{a.unsupported_or_unresolved_count ?? 0}</strong>
+                    <strong>Scientific classification:</strong> Extracted: <strong>{a.observations_extracted ?? "—"}</strong> · Genuinely new/revised: <strong>{a.genuinely_new_count ?? "—"}</strong> · Existing: <strong>{a.existing_count ?? "—"}</strong> · Conflicts: <strong>{a.conflicts_count ?? "—"}</strong> · Incomplete metadata: <strong>{a.incomplete_metadata_count ?? "—"}</strong> · Unsupported/unresolved: <strong>{a.unsupported_or_unresolved_count ?? "—"}</strong>
                   </div>
                   <div className="muted-footnote" style={{ marginTop: 3, marginBottom: 0 }}>
-                    <strong>DB storage &amp; retrieval:</strong> Inserted: <strong>{a.inserted_db_count ?? a.genuinely_new_count}</strong> · Deduplicated: <strong>{a.deduped_db_count ?? 0}</strong> · Sources OK: <strong>{a.sources_retrieved}</strong> (unavailable: {a.sources_unavailable}) · Model: <strong>{a.gemini_model || "none"}</strong> ({a.gemini_calls} calls) · No-result: {a.no_result_attempts}
+                    <strong>DB storage &amp; retrieval:</strong> Inserted: <strong>{a.inserted_db_count ?? "—"}</strong> · Deduplicated: <strong>{a.deduped_db_count ?? "—"}</strong> · Sources OK: <strong>{a.sources_retrieved}</strong> (unavailable: {a.sources_unavailable}) · Model: <strong>{a.gemini_model || "none"}</strong> ({a.gemini_calls} calls) · No-result: {a.no_result_attempts}
                   </div>
                 </div>
               ))}
