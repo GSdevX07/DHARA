@@ -1,36 +1,49 @@
 """
-Phase 23 — data.gov.in CPCB Real-Time Air Quality (NAQI) Client (DS-07)
-======================================================================
-Verified endpoint: https://api.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69
-License: Government Open Data License - India (GODL-India)
-Protections:
-  - Reads DATA_GOV_IN_API_KEY strictly on backend (never exposed to frontend or logs).
-  - Server-side SQLite TTL cache (45 minutes) to preserve free API quota.
-  - Coerces 'NA', '-', '', 'NULL' to None (never 0!).
-  - NEVER equates raw pollutant concentration with AQI.
-  - Validates coordinates within India bounds and deduplicates station+pollutant records.
+Phase 23B — Hardened data.gov.in CPCB Real-Time Air Quality Client (DS-07)
+=========================================================================
+Corrections applied:
+  - Pollutant-specific verified units (CO in mg/m³; PM2.5/PM10/NO2/SO2/NH3/OZONE in µg/m³; unknown -> None)
+  - Preserves actual station_observation_time separately from retrieved_at
+  - Flags stale readings (> 6 hours old)
+  - Uses DNS-pinned certifi-verified satellite_http transport
+  - NEVER equates pollutant concentrations with composite AQI
 """
 
 from __future__ import annotations
 
 import json
 import os
-import ssl
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
-from typing import Any, Dict, List, Optional
-
-import certifi
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, FrozenSet, List, Optional
 
 from . import satellite_db as sat_db
+from . import satellite_http as shttp
 from . import satellite_license_registry as lic
 
 CPCB_RESOURCE_ID = "3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69"
 CPCB_ENDPOINT = f"https://api.data.gov.in/resource/{CPCB_RESOURCE_ID}"
+DATAGOV_ALLOWED_HOSTS: FrozenSet[str] = frozenset({"api.data.gov.in"})
 CACHE_TTL_SECONDS = 45 * 60
+STALE_AFTER_HOURS = 6.0
 GODL_ATTRIBUTION = "CPCB CAAQMS via Open Government Data (OGD) Platform India (data.gov.in) — Licensed under GODL-India"
+
+# Official CPCB CAAQMS pollutant reporting units
+POLLUTANT_UNITS: Dict[str, str] = {
+    "PM2.5": "µg/m³",
+    "PM10": "µg/m³",
+    "NO2": "µg/m³",
+    "SO2": "µg/m³",
+    "NH3": "µg/m³",
+    "OZONE": "µg/m³",
+    "O3": "µg/m³",
+    "CO": "mg/m³",
+}
+
+
+def get_pollutant_unit(pollutant_id: str) -> Optional[str]:
+    return POLLUTANT_UNITS.get((pollutant_id or "").strip().upper())
 
 
 def parse_cpcb_value(val: Any) -> Optional[float]:
@@ -44,6 +57,23 @@ def parse_cpcb_value(val: Any) -> Optional[float]:
         return f if (f == f and abs(f) < 1e9) else None
     except ValueError:
         return None
+
+
+def assess_station_freshness(station_ts: str, *, now_utc: Optional[datetime] = None) -> Dict[str, Any]:
+    """Parse CPCB IST observation timestamp ('DD-MM-YYYY HH:MM:SS') and flag stale readings."""
+    if not station_ts:
+        return {"station_obs_utc": None, "age_hours": None, "is_stale": True}
+    now = now_utc or datetime.now(timezone.utc)
+    ist_tz = timezone(timedelta(hours=5, minutes=30))
+    for fmt in ("%d-%m-%Y %H:%M:%S", "%Y-%m-%d %H:%M:%S"):
+        try:
+            dt_ist = datetime.strptime(station_ts.strip(), fmt).replace(tzinfo=ist_tz)
+            dt_utc = dt_ist.astimezone(timezone.utc)
+            age_h = round((now - dt_utc).total_seconds() / 3600.0, 2)
+            return {"station_obs_utc": dt_utc.isoformat(), "age_hours": age_h, "is_stale": age_h > STALE_AFTER_HOURS}
+        except ValueError:
+            continue
+    return {"station_obs_utc": None, "age_hours": None, "is_stale": True}
 
 
 def _validate_india_lat_lon(raw_lat: Any, raw_lon: Any) -> tuple[Optional[float], Optional[float], bool]:
@@ -71,7 +101,7 @@ def fetch_cpcb_air_quality(
     if not key:
         return {"ok": False, "classification": "awaiting_credentials", "error": "DATA_GOV_IN_API_KEY not configured"}
 
-    cache_key = f"cpcb:{(city or 'ALL').strip().lower()}:{int(limit)}"
+    cache_key = f"cpcb_v2:{(city or 'ALL').strip().lower()}:{int(limit)}"
     conn = sat_db.get_sat_conn()
     try:
         if use_cache:
@@ -90,19 +120,28 @@ def fetch_cpcb_air_quality(
             params["filters[city]"] = city.strip()
 
         url = f"{CPCB_ENDPOINT}?{urllib.parse.urlencode(params)}"
-        ctx = ssl.create_default_context(cafile=certifi.where())
-        req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "DHARA-Research/2.3"})
-        t0 = time.monotonic()
-        with urllib.request.urlopen(req, timeout=timeout_s, context=ctx) as resp:
-            raw = resp.read(4 * 1024 * 1024)
-            dur = int((time.monotonic() - t0) * 1000)
-        data = json.loads(raw.decode("utf-8", errors="replace"))
+        res = shttp.pinned_provider_request(
+            "GET", url, allowed_hosts=DATAGOV_ALLOWED_HOSTS,
+            headers={"Accept": "application/json"},
+            timeout_s=timeout_s,
+            secret_values=(key,),
+        )
+        if not res["ok"]:
+            conn.execute(
+                "INSERT INTO retrieval_errors(provider_id, dataset_id, http_status, error_type, message, created_at) VALUES ('data_gov_in','DS-07',?,'network_error',?,?)",
+                (res.get("status"), str(res.get("error")), sat_db.now_utc_iso()),
+            )
+            conn.commit()
+            return {"ok": False, "status": res.get("status"), "error": res.get("error")}
+
+        data = json.loads(res["data"].decode("utf-8", errors="replace"))
         records_raw = data.get("records") or []
 
         seen: set[tuple[str, str, str]] = set()
         cleaned: List[Dict[str, Any]] = []
         na_count = 0
         dup_count = 0
+        stale_count = 0
         for r in records_raw:
             station = str(r.get("station") or "").strip()
             pollutant = str(r.get("pollutant_id") or "").strip().upper()
@@ -118,6 +157,10 @@ def fetch_cpcb_air_quality(
             if avg_v is None:
                 na_count += 1
             lat, lon, valid_coord = _validate_india_lat_lon(r.get("latitude"), r.get("longitude"))
+            fresh = assess_station_freshness(ts)
+            if fresh["is_stale"]:
+                stale_count += 1
+            unit = get_pollutant_unit(pollutant)
             cleaned.append({
                 "state": r.get("state"),
                 "city": r.get("city"),
@@ -125,14 +168,18 @@ def fetch_cpcb_air_quality(
                 "latitude": lat,
                 "longitude": lon,
                 "coord_valid": valid_coord,
-                "last_update": ts,
+                "station_observation_time": ts,
+                "station_obs_utc": fresh["station_obs_utc"],
+                "age_hours": fresh["age_hours"],
+                "is_stale": fresh["is_stale"],
                 "pollutant_id": pollutant,
                 "min_value": min_v,
                 "max_value": max_v,
                 "avg_value": avg_v,
-                "unit": "µg/m³ (CO in mg/m³; verify official CPCB bulletin)",
-                "official_aqi": None,  # Raw pollutant feed does NOT supply official composite AQI
-                "aqi_note": "Raw pollutant concentration — NOT composite AQI (do not equate pollutant value with AQI).",
+                "unit": unit,
+                "official_aqi": None,
+                "data_origin": "Ground-station CAAQMS continuous air quality monitor (CPCB)",
+                "aqi_note": "Raw pollutant concentration — NOT composite AQI.",
             })
 
         result = {
@@ -145,8 +192,9 @@ def fetch_cpcb_air_quality(
             "total_available": data.get("total"),
             "records_returned": len(cleaned),
             "na_avg_count": na_count,
+            "stale_count": stale_count,
             "duplicates_removed": dup_count,
-            "duration_ms": dur,
+            "duration_ms": res.get("duration_ms", 0),
             "retrieved_at": sat_db.now_utc_iso(),
             "from_cache": False,
             "records": cleaned,
@@ -157,24 +205,14 @@ def fetch_cpcb_air_quality(
         )
         conn.execute(
             "INSERT INTO retrieval_history(provider_id, dataset_id, operation, http_status, ok, items_count, duration_ms, retrieved_at) VALUES ('data_gov_in','DS-07','fetch_cpcb_aqi',200,1,?,?,?)",
-            (len(cleaned), dur, result["retrieved_at"]),
+            (len(cleaned), res.get("duration_ms", 0), result["retrieved_at"]),
         )
         conn.execute(
             "INSERT OR REPLACE INTO dataset_freshness(dataset_id, last_successful_fetch_at, latest_observation_period, freshness_status) VALUES ('DS-07', ?, ?, 'fresh')",
-            (result["retrieved_at"], cleaned[0]["last_update"] if cleaned else None),
+            (result["retrieved_at"], cleaned[0]["station_observation_time"] if cleaned else None),
         )
         sat_db.record_quota_hit(conn, "data_gov_in", "cpcb_naqi_3b01bcb8")
         conn.commit()
         return result
-    except urllib.error.HTTPError as e:
-        msg = f"HTTP {e.code}"
-        conn.execute("INSERT INTO retrieval_errors(provider_id, dataset_id, http_status, error_type, message, created_at) VALUES ('data_gov_in','DS-07',?,'http_error',?,?)", (e.code, msg, sat_db.now_utc_iso()))
-        conn.commit()
-        return {"ok": False, "status": e.code, "error": msg}
-    except Exception as exc:
-        msg = f"{type(exc).__name__}: {str(exc)[:180]}"
-        conn.execute("INSERT INTO retrieval_errors(provider_id, dataset_id, http_status, error_type, message, created_at) VALUES ('data_gov_in','DS-07',NULL,'network_error',?,?)", (msg, sat_db.now_utc_iso()))
-        conn.commit()
-        return {"ok": False, "error": msg}
     finally:
         conn.close()

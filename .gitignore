@@ -22,3 +22,6 @@ data/automation/
 data/contributions/
 
 data/candidate_rc/
+
+# Phase 23 private satellite rasters, archives, and sidecar DB (do not commit)
+data/satellite/

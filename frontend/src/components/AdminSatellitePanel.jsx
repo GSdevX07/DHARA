@@ -103,6 +103,45 @@ export default function AdminSatellitePanel({ authHeaders }) {
       </div>
 
       <div className="card" style={{ marginBottom: 0 }}>
+        <h4 style={{ marginTop: 0 }}>Private CartoDEM 30m Raster Processing Results (<code>LOCAL_RESEARCH_ONLY</code>)</h4>
+        <p className="muted-footnote" style={{ marginTop: 0 }}>
+          Actual processed GeoTIFF statistics (10 km geodesic buffer) retained strictly in the private admin interface pending NRSC EULA confirmation. Never exposed publicly.
+        </p>
+        {(status.private_raster_results || []).length === 0 ? (
+          <p className="muted-meta" style={{ marginBottom: 0 }}>No raster processing results stored yet.</p>
+        ) : (
+          <div className="table-scroll">
+            <table style={{ fontSize: "0.8rem" }}>
+              <thead>
+                <tr>
+                  <th>Hub</th>
+                  <th>Metric</th>
+                  <th>Value</th>
+                  <th>Unit</th>
+                  <th>Resolution / CRS</th>
+                  <th>Valid Px %</th>
+                  <th>Sensor</th>
+                </tr>
+              </thead>
+              <tbody>
+                {status.private_raster_results.map((r) => (
+                  <tr key={r.id}>
+                    <td><strong>{r.hub_name}</strong></td>
+                    <td>{r.metric}</td>
+                    <td><strong>{r.value}</strong></td>
+                    <td>{r.unit}</td>
+                    <td>{r.spatial_resolution} · {r.native_crs}</td>
+                    <td>{r.valid_pixel_fraction != null ? `${(r.valid_pixel_fraction * 100).toFixed(1)}%` : "—"}</td>
+                    <td>{r.sensor_identity}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <div className="card" style={{ marginBottom: 0 }}>
         <h4 style={{ marginTop: 0 }}>Indexed Bhoonidhi Catalogue Metadata ({(status.catalogue_items || []).length})</h4>
         {(status.catalogue_items || []).length === 0 ? (
           <p className="muted-meta" style={{ marginBottom: 0 }}>No catalogue items indexed yet. Click "Run Bhoonidhi Metadata Check" above.</p>

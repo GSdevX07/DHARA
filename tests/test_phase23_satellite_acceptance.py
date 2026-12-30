@@ -120,17 +120,19 @@ class Phase23SatelliteAcceptanceTests(unittest.TestCase):
             '1,Badusarai,Delhi SW GW,Delhi,New Delhi,76.9865,28.5268,01-05-2025,-10.58\n'
             '2,TSGWD_1001,Telangana GW,Telangana,Adilabad,19.67,78.52,01-05-2025,12.27\n'
         ).encode("utf-8")
-        out = nwdp.parse_nwdp_csv_stream(raw_csv, dataset_kind="groundwater_level")
-        self.assertEqual(out["records_parsed"], 2)
-        self.assertEqual(out["swapped_coords_corrected"], 1)
-        r0, r1 = out["records"]
-        self.assertTrue(r0["coord_corrected"])
-        self.assertAlmostEqual(r0["lat"], 28.5268)
-        self.assertAlmostEqual(r0["lon"], 76.9865)
-        self.assertEqual(r0["normalized_value"], 10.58)
-        self.assertEqual(r0["raw_sign_preserved"], "negative_mbgl_telemetry")
-        self.assertEqual(r1["normalized_value"], 12.27)
-        self.assertEqual(r1["raw_sign_preserved"], "positive_mbgl_manual")
+        # Without documented convention -> unresolved (NO blind abs()!)
+        out_unk = nwdp.parse_nwdp_csv_stream(raw_csv, dataset_kind="groundwater_level", convention_key=None)
+        self.assertEqual(out_unk["records_parsed"], 2)
+        self.assertEqual(out_unk["swapped_coords_corroborated"], 1)  # State='Delhi' bbox corroborates swap
+        self.assertEqual(out_unk["unresolved_conventions"], 2)
+        self.assertIsNone(out_unk["records"][0]["normalized_value"])
+        self.assertEqual(out_unk["records"][0]["normalization_status"], "unresolved_convention")
+
+        # With documented Telangana quarterly positive convention -> resolves cleanly!
+        out_ok = nwdp.parse_nwdp_csv_stream(raw_csv, dataset_kind="groundwater_level", convention_key="telangana_gw_quarterly")
+        self.assertEqual(out_ok["unresolved_conventions"], 0)
+        self.assertEqual(out_ok["records"][1]["normalized_value"], 12.27)
+        self.assertEqual(out_ok["records"][1]["raw_sign_preserved"], "documented_positive_mbgl")
 
     def test_07_cpcb_na_coercion_and_comparison_compatibility(self):
         self.assertIsNone(dg.parse_cpcb_value("NA"))
@@ -164,20 +166,36 @@ class Phase23SatelliteAcceptanceTests(unittest.TestCase):
                     INSERT INTO staged_observations(
                         dedup_key, dataset_id, provider_id, hub_name, parameter, proposed_value_text,
                         normalized_value, unit, observation_period, dataset_version, geographic_boundary,
-                        scientific_classification, quality_status, license_status, review_status, created_at
-                    ) VALUES ('k_pub','DS-07','data_gov_in','Hyderabad','PM2.5','42.5',42.5,'µg/m³','2026-12-30','v1','station','new_observation','verified','APPROVED_FOR_PUBLIC_DISPLAY','pending',?)
+                        source_url, scientific_classification, quality_status, license_status,
+                        review_status, details_json, created_at
+                    ) VALUES (
+                        'k_pub','DS-07','data_gov_in','Hyderabad','PM2.5','42.5',42.5,'µg/m³',
+                        '2026-12-30','v1','station','https://api.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69',
+                        'new_observation','verified','APPROVED_FOR_PUBLIC_DISPLAY','pending',?,?
+                    )
                     """,
-                    (sat_db.now_utc_iso(),),
+                    (
+                        json.dumps({"data_origin": "Ground-station CAAQMS (CPCB)", "normalization_status": "resolved", "coord_flag": "valid"}),
+                        sat_db.now_utc_iso(),
+                    ),
                 )
                 conn.execute(
                     """
                     INSERT INTO staged_observations(
                         dedup_key, dataset_id, provider_id, hub_name, parameter, proposed_value_text,
                         normalized_value, unit, observation_period, dataset_version, geographic_boundary,
-                        scientific_classification, quality_status, license_status, review_status, created_at
-                    ) VALUES ('k_blk','DS-05','imd_pune','Hyderabad','Rainfall','858.9',858.9,'mm','2024','v1','grid_0.25','new_observation','verified','LOCAL_RESEARCH_ONLY','pending',?)
+                        source_url, scientific_classification, quality_status, license_status,
+                        review_status, details_json, created_at
+                    ) VALUES (
+                        'k_blk','DS-05','imd_pune','Hyderabad','Rainfall','858.9',858.9,'mm',
+                        '2024','v1','grid_0.25','https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html',
+                        'new_observation','verified','LOCAL_RESEARCH_ONLY','pending',?,?
+                    )
                     """,
-                    (sat_db.now_utc_iso(),),
+                    (
+                        json.dumps({"data_origin": "Gridded rain-gauge reanalysis (IMD)", "normalization_status": "resolved", "coord_flag": "valid"}),
+                        sat_db.now_utc_iso(),
+                    ),
                 )
                 conn.commit()
                 conn.close()

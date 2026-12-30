@@ -311,8 +311,11 @@ def get_dataset_permission(dataset_id: str) -> Optional[Dict[str, Any]]:
 
 def check_dataset_action_allowed(dataset_id: str, action: str) -> tuple[bool, str]:
     """
-    Backend gate for actions: 'public_display' | 'numerical_analysis' | 'proxy' | 'cache' | 'export' | 'raw_redistribution'.
-    Always blocks paid or unconfirmed-pricing actions when SATELLITE_FREE_ONLY=true.
+    Phase 23B hardened backend gate for ALL actions:
+      'auth' | 'public_display' | 'numerical_analysis' | 'download' | 'processing' |
+      'proxy' | 'cache' | 'export' | 'raw_redistribution' | 'derived_redistribution' |
+      'scheduled_automation' | 'local_research'.
+    Strictly blocks paid AND unconfirmed-pricing actions when SATELLITE_FREE_ONLY=true.
     """
     ds = get_dataset_permission(dataset_id)
     if not ds:
@@ -321,10 +324,19 @@ def check_dataset_action_allowed(dataset_id: str, action: str) -> tuple[bool, st
         return False, f"{dataset_id} is PAID_SERVICE_BLOCKED under ₹0.00 zero-cost policy."
     if "SCIENTIFICALLY_UNSUITABLE" in ds["states"]:
         return False, f"{dataset_id} is SCIENTIFICALLY_UNSUITABLE ({ds['supporting_evidence']})."
-    if is_free_only_enforced() and ds["free_access_status"] == "PRICING_UNCONFIRMED" and action in ("public_display", "export", "raw_redistribution", "proxy"):
-        return False, f"{dataset_id} has PRICING_UNCONFIRMED — blocked for '{action}' under ₹0.00 free-only policy."
+    if is_free_only_enforced() and ds["free_access_status"] == "PRICING_UNCONFIRMED":
+        if action in (
+            "auth", "numerical_analysis", "download", "processing",
+            "public_display", "export", "raw_redistribution", "proxy",
+            "scheduled_automation", "cache",
+        ):
+            return False, f"{dataset_id} has PRICING_UNCONFIRMED — blocked for '{action}' under ₹0.00 free-only policy."
 
     field_map = {
+        "auth": "local_research_permission",
+        "download": "numerical_analysis_permission",
+        "processing": "numerical_analysis_permission",
+        "scheduled_automation": "numerical_analysis_permission",
         "public_display": "public_visualization_permission",
         "numerical_analysis": "numerical_analysis_permission",
         "proxy": "proxy_permission",

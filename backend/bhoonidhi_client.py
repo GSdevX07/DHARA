@@ -32,6 +32,7 @@ from typing import Any, Dict, List, Optional
 import certifi
 
 from . import satellite_db as sat_db
+from . import satellite_http as shttp
 from . import satellite_license_registry as lic
 
 BHOONIDHI_HOST = "bhoonidhi-api.nrsc.gov.in"
@@ -99,11 +100,7 @@ def _bhoonidhi_request(
     if not path.startswith("/"):
         return {"ok": False, "status": None, "error": "Invalid Bhoonidhi path"}
     url = f"{BHOONIDHI_BASE}{path}"
-    parsed = urllib.parse.urlparse(url)
-    if parsed.scheme != "https" or parsed.hostname != BHOONIDHI_HOST:
-        return {"ok": False, "status": None, "error": "Destination blocked by Bhoonidhi allowlist"}
-
-    headers = {"Accept": "application/json", "User-Agent": "DHARA-Research/2.3"}
+    headers = {"Accept": "application/json"}
     data = None
     if body is not None:
         headers["Content-Type"] = "application/json"
@@ -111,37 +108,31 @@ def _bhoonidhi_request(
     if bearer_token:
         headers["Authorization"] = f"Bearer {bearer_token}"
 
-    opener = urllib.request.build_opener(
-        urllib.request.HTTPSHandler(context=_ssl_ctx()),
-        _NoRedirectHandler(),
+    res = shttp.pinned_provider_request(
+        method, url,
+        allowed_hosts=frozenset({BHOONIDHI_HOST}),
+        headers=headers,
+        body_bytes=data,
+        max_bytes=10 * 1024 * 1024,
+        timeout_s=timeout_s,
+        allow_redirects=False,
+        secret_values=(
+            os.getenv("BHOONIDHI_USER_ID", ""),
+            os.getenv("BHOONIDHI_PASSWORD", ""),
+            _token_state.get("access_token") or "",
+            _token_state.get("refresh_token") or "",
+        ),
     )
-    req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    t0 = time.monotonic()
-    try:
-        with opener.open(req, timeout=timeout_s) as resp:
-            raw = resp.read(10 * 1024 * 1024)
-            dur = int((time.monotonic() - t0) * 1000)
-            return {"ok": True, "status": resp.status, "raw": raw, "content_type": resp.headers.get("Content-Type", ""), "duration_ms": dur}
-    except urllib.error.HTTPError as e:
-        dur = int((time.monotonic() - t0) * 1000)
-        err_body = _redact(e.read(2048).decode("utf-8", errors="replace"))
-        if e.code == 402:
-            return {"ok": False, "status": 402, "error": "HTTP 402 Payment Required — hard-blocked under ₹0.00 policy", "duration_ms": dur}
-        if e.code == 429:
-            retry_after = 60.0
-            try:
-                ra = e.headers.get("Retry-After")
-                if ra:
-                    retry_after = max(60.0, float(ra))
-            except ValueError:
-                pass
-            return {"ok": False, "status": 429, "error": f"HTTP 429 Rate limited (cooldown {int(retry_after)}s)", "retry_after": retry_after, "duration_ms": dur}
-        if e.code in (301, 302, 303, 307, 308):
-            return {"ok": False, "status": e.code, "error": "Redirect blocked (Authorization header never forwarded)", "duration_ms": dur}
-        return {"ok": False, "status": e.code, "error": f"HTTP {e.code}: {err_body[:180]}", "duration_ms": dur}
-    except Exception as exc:
-        dur = int((time.monotonic() - t0) * 1000)
-        return {"ok": False, "status": None, "error": _redact(f"{type(exc).__name__}: {exc}")[:200], "duration_ms": dur}
+    if not res["ok"]:
+        return res
+    return {
+        "ok": True,
+        "status": res["status"],
+        "raw": res["data"],
+        "content_type": res["content_type"],
+        "duration_ms": res["duration_ms"],
+        "pinned_ip": res.get("pinned_ip"),
+    }
 
 
 def get_valid_token(force_refresh: bool = False) -> Dict[str, Any]:

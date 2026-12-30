@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatIST } from "../utils/formatIST.js";
 
 const SECTIONS = [
@@ -18,6 +19,8 @@ export default function SatelliteIntelligencePanel() {
   const [aqiLoading, setAqiLoading] = useState(false);
   const [aqiError, setAqiError] = useState("");
   const [nwdpData, setNwdpData] = useState(null);
+  const [nwdpSamples, setNwdpSamples] = useState([]);
+  const [nwdpParam, setNwdpParam] = useState("Groundwater Depth");
   const [nwdpLoading, setNwdpLoading] = useState(false);
   const [nwdpError, setNwdpError] = useState("");
 
@@ -44,15 +47,20 @@ export default function SatelliteIntelligencePanel() {
   }, [section, selectedCity]);
 
   useEffect(() => {
-    if (section !== "water_portal" || nwdpData) return;
+    if (section !== "water_portal") return;
     setNwdpLoading(true);
     setNwdpError("");
-    fetch("/api/v1/satellite/water-portal/packages?q=Ground+Water+Level&rows=8")
-      .then((r) => (r.ok ? r.json() : r.json().then((d) => Promise.reject(new Error(d.detail || "NWDP unavailable")))))
-      .then(setNwdpData)
+    Promise.all([
+      fetch("/api/v1/satellite/water-portal/packages?q=Ground+Water+Level&rows=8").then((r) => (r.ok ? r.json() : Promise.reject(new Error("NWDP packages unavailable")))),
+      fetch(`/api/v1/satellite/water-portal/samples?parameter=${encodeURIComponent(nwdpParam)}&limit=20`).then((r) => (r.ok ? r.json() : { records: [] })),
+    ])
+      .then(([pkgRes, smpRes]) => {
+        setNwdpData(pkgRes);
+        setNwdpSamples(smpRes.records || []);
+      })
       .catch((e) => setNwdpError(e.message))
       .finally(() => setNwdpLoading(false));
-  }, [section, nwdpData]);
+  }, [section, nwdpParam]);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -143,10 +151,12 @@ export default function SatelliteIntelligencePanel() {
                     <tr>
                       <th>Station</th>
                       <th>Pollutant</th>
+                      <th>Unit</th>
                       <th>Min</th>
                       <th>Avg</th>
                       <th>Max</th>
-                      <th>Updated</th>
+                      <th>Obs. Time</th>
+                      <th>Freshness</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -154,16 +164,20 @@ export default function SatelliteIntelligencePanel() {
                       <tr key={i}>
                         <td>{r.station}</td>
                         <td><strong>{r.pollutant_id}</strong></td>
+                        <td style={{ whiteSpace: "nowrap" }}>{r.unit || "—"}</td>
                         <td>{r.min_value ?? "NA"}</td>
                         <td>{r.avg_value ?? "NA"}</td>
                         <td>{r.max_value ?? "NA"}</td>
-                        <td style={{ whiteSpace: "nowrap" }}>{r.last_update}</td>
+                        <td style={{ whiteSpace: "nowrap" }}>{r.station_observation_time || r.last_update}</td>
+                        <td><span className={r.is_stale ? "pe-pill pe-pill-warn" : "pe-pill pe-pill-ok"}>{r.is_stale ? "Stale" : "Recent"}</span></td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <p className="muted-footnote" style={{ marginTop: 10, marginBottom: 0 }}>{aqiData.attribution}</p>
+              <p className="muted-footnote" style={{ marginTop: 10, marginBottom: 0 }}>
+                {aqiData.attribution}. <strong>Unit note:</strong> Standard CPCB CAAQMS units are shown per pollutant; because OGD resource <code>3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69</code> omits an inline unit column, CO readings in the ~10–100 range may reflect dimensionless AQI sub-index values rather than physical mg/m³. Raw API values are preserved verbatim without computing composite AQI.
+              </p>
             </>
           )}
         </div>
@@ -171,19 +185,71 @@ export default function SatelliteIntelligencePanel() {
 
       {section === "water_portal" && (
         <div className="card" style={{ marginBottom: 0 }}>
-          <h4 style={{ marginTop: 0 }}>NWDP Open-License Water Data Packages (<code>license_id: other-open</code>)</h4>
-          <p className="muted-footnote" style={{ marginTop: 0 }}>
-            Ground-station groundwater depth (m below ground level) is distinct from CGWB extraction-stage classifications and reservoir surface elevation (m MSL).
-          </p>
-          {nwdpLoading && <p className="muted-meta">Querying NWIC CKAN open packages…</p>}
+          <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 8 }}>
+            <div>
+              <h4 style={{ margin: 0 }}>NWDP Open-License Numerical Station Observations &amp; Catalogue</h4>
+              <p className="muted-footnote" style={{ margin: "2px 0 0" }}>
+                Groundwater depth (m bgl) is strictly distinct from CGWB extraction-stage classifications and reservoir surface elevation (m MSL).
+              </p>
+            </div>
+            <select className="input" style={{ minWidth: 250, maxWidth: 290 }} value={nwdpParam} onChange={(e) => setNwdpParam(e.target.value)} aria-label="Select NWDP parameter">
+              <option value="Groundwater Depth">Groundwater Depth (m bgl)</option>
+              <option value="Reservoir Water Level">Reservoir Level (m MSL)</option>
+              <option value="Daily Rainfall">Daily Rainfall (mm/day)</option>
+              <option value="River Discharge">River Discharge (m³/s)</option>
+            </select>
+          </div>
+          {nwdpLoading && <p className="muted-meta">Loading verified NWDP observations…</p>}
           {nwdpError && <div className="banner-warn">{nwdpError}</div>}
+          {!nwdpLoading && !nwdpError && nwdpSamples.length === 0 && (
+            <div className="subcard" style={{ marginBottom: 14 }}>
+              <p className="muted-footnote" style={{ margin: 0 }}>
+                No verified public numerical station readings are currently eligible for <strong>{nwdpParam}</strong>. Staged rows missing station coordinates or with unresolved conventions are withheld pending review (e.g., 20 Daily Rainfall rows lack lat/lon metadata).
+              </p>
+            </div>
+          )}
+          {!nwdpLoading && nwdpSamples.length > 0 && (
+            <div className="subcard" style={{ marginBottom: 14 }}>
+              <h5 style={{ marginTop: 0, marginBottom: 2 }}>
+                Actual Verified Station Readings ({nwdpSamples.length}) — {nwdpParam}
+              </h5>
+              <p className="muted-footnote" style={{ marginTop: 0, marginBottom: 8 }}>
+                First station shown: <strong>{nwdpSamples[0]?.station || nwdpSamples[0]?.district || "Station"}</strong>
+                {nwdpSamples[0]?.district ? ` (${nwdpSamples[0].district})` : ""} · Dates plotted across sample sequence
+              </p>
+              <div style={{ height: 225 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={nwdpSamples.slice(0, 12).map((r, idx) => ({
+                      label: String(r.observation_period || `#${idx + 1}`).split(" ")[0].slice(0, 10),
+                      station: r.station || r.district || "Station",
+                      val: Number(r.normalized_value),
+                    }))}
+                    margin={{ top: 8, right: 12, left: 0, bottom: 26 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
+                    <XAxis dataKey="label" fontSize={10} angle={-30} textAnchor="end" interval="preserveStartEnd" />
+                    <YAxis fontSize={11} />
+                    <Tooltip
+                      formatter={(v) => [v, nwdpSamples[0]?.unit || ""]}
+                      labelFormatter={(lbl, payload) => payload?.[0]?.payload?.station ? `${payload[0].payload.station} · ${lbl}` : lbl}
+                    />
+                    <Bar dataKey="val" fill="var(--accent)" radius={[5, 5, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <p className="muted-footnote" style={{ marginBottom: 0 }}>
+                Unit: <strong>{nwdpSamples[0]?.unit}</strong> · Source: NWIC CKAN <code>other-open</code> verified Phase 23B numerical CSV samples. Unresolved sign conventions and missing/uncorroborated coordinates are excluded from charts.
+              </p>
+            </div>
+          )}
           {!nwdpLoading && nwdpData && (
             <>
               <p className="muted-footnote" style={{ marginTop: 0 }}>
-                Total open-license groundwater packages available: <strong>{nwdpData.total_open_count}</strong>.
+                Open-license groundwater catalogue count (separate from station measurements above): <strong>{nwdpData.total_open_count}</strong>.
               </p>
               <div className="table-scroll">
-                <table style={{ fontSize: "0.82rem" }}>
+                <table style={{ fontSize: "0.82rem", minWidth: 540 }}>
                   <thead>
                     <tr>
                       <th>Package Title</th>
