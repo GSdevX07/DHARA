@@ -192,7 +192,7 @@ class Phase23FinalAcceptanceTests(unittest.TestCase):
         vs = ved.get_vedas_status()
         self.assertEqual(vs["sdk_version"], "0.3")
         self.assertEqual(vs["sdk_sha256"], "cdc0c78853ea2477c4093e072d3c535b45613dbff1290fb5d8cec5c9a6281f07")
-        self.assertIn(vs["service_status"], ("awaiting_credentials", "sdk_verified_key_format_invalid_401", "sdk_verified_pricing_unconfirmed"))
+        self.assertIn(vs["service_status"], ("awaiting_credentials", "sdk_verified_key_format_invalid_401", "sdk_verified_auth_ok_pricing_unconfirmed"))
         veg = sgt.tool_get_regional_vegetation_profile({"hub": "Hyderabad"})
         self.assertFalse(veg["available"])
         self.assertEqual(veg["data_tier"], "status_only_awaiting_documentation")

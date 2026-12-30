@@ -42,8 +42,8 @@ class Phase23VedasVapiTests(unittest.TestCase):
         self.assertIn("https://vedas.sac.gov.in/vapi/ridam_server3/info/?X-API-KEY=DUMMY_TEST_KEY", url)
         self.assertEqual(pl["layer"], "T5S1I1")
         self.assertEqual(pl["args"]["dataset_id"], "T3S1P1")
-        self.assertEqual(pl["args"]["lon"], "78.4867")
-        self.assertEqual(pl["args"]["lat"], "17.385")
+        self.assertEqual(pl["args"]["lon"], 78.4867)
+        self.assertEqual(pl["args"]["lat"], 17.385)
         self.assertFalse(pl["args"]["composite"])
 
         # Reversed lat,lon MUST be rejected (17.385 is not an Indian longitude!)

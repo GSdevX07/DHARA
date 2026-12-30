@@ -639,8 +639,8 @@ def internal_run_satellite_workflow(
         return {"workflow": "M", **res, "auto_published": False}
 
     if code == "N":
-        # Real SDK-verified observation-date discovery (dataset_timestamp, HTTP 200, no key!)
-        # + honest check on authenticated /vapi/ key format & pricing gate (never bypasses /vapi/!)
+        # Live VAPI v0.3 timestamp discovery + authenticated LOCAL_RESEARCH_ONLY Hyderabad pilot
+        # (NEVER auto-publishes, NEVER exposes API key or private observations publicly!)
         vs = ved.get_vedas_status()
         date_checks = {}
         ok_dates = 0
@@ -652,31 +652,22 @@ def internal_run_satellite_workflow(
                 "count": tr.get("count", 0),
                 "earliest_date": tr.get("earliest_date"),
                 "latest_date": tr.get("latest_date"),
-                "error": tr.get("error"),
             }
             if tr.get("ok"):
                 ok_dates += 1
-        conn = sat_db.get_sat_conn()
-        try:
-            conn.execute(
-                "INSERT INTO retrieval_history(provider_id, dataset_id, operation, http_status, ok, items_count, error_message, retrieved_at) VALUES ('vedas','DS-10','vapi_timestamp_discovery',200,?,?,?,?)",
-                (int(ok_dates > 0), ok_dates, vs["service_status"], sat_db.now_utc_iso()),
-            )
-            conn.commit()
-        finally:
-            conn.close()
+        pilot = ved.run_hyderabad_local_research_pilot() if vs["credential_format_valid"] else {"ok": False, "staged_inserted": 0, "staged_deduped": 0}
         return {
             "workflow": "N",
-            "ok": ok_dates > 0,
+            "ok": bool(ok_dates > 0 and pilot.get("ok")),
             "sdk_version": ved.VAPI_SDK_VERSION,
             "sdk_sha256": ved.VAPI_SDK_SHA256,
             "timestamps_services_ok": ok_dates,
             "timestamps": date_checks,
-            "authenticated_numerical_retrieval": False,
+            "authenticated_numerical_retrieval": bool(pilot.get("ok")),
+            "staged_inserted": pilot.get("staged_inserted", 0),
+            "staged_deduped": pilot.get("staged_deduped", 0),
+            "license_state": "LOCAL_RESEARCH_ONLY (PRICING_UNCONFIRMED)",
             "classification": vs["service_status"],
-            "credential_format_valid": vs["credential_format_valid"],
-            "free_access_status": "PRICING_UNCONFIRMED",
-            "message": vs["connectivity_note"],
             "auto_published": False,
         }
 
