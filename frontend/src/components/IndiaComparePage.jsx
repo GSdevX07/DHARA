@@ -25,9 +25,15 @@ export default function IndiaComparePage({ entities = [], onOpenFacility }) {
   const [compData, setCompData] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // Pick 2 well-documented public facilities by default once entities load
+  // Pick facilities from ?compare=ID1,ID2 shareable link or default to well-documented sites
   useEffect(() => {
     if (selectedIds.length === 0 && entities.length > 0) {
+      const sp = new URLSearchParams(window.location.search);
+      const fromUrl = (sp.get("compare") || "").split(",").map((x) => x.trim()).filter((id) => id && entities.some((e) => e.canonical_entity_id === id));
+      if (fromUrl.length >= 2) {
+        setSelectedIds(fromUrl.slice(0, 4));
+        return;
+      }
       const defaults = ["NAT-DC-0246", "NAT-DC-0412", "NAT-DC-0497"].filter((id) =>
         entities.some((e) => e.canonical_entity_id === id)
       );
@@ -35,6 +41,16 @@ export default function IndiaComparePage({ entities = [], onOpenFacility }) {
       else setSelectedIds(entities.slice(0, 2).map((e) => e.canonical_entity_id));
     }
   }, [entities, selectedIds.length]);
+
+  const [shareMsg, setShareMsg] = useState("");
+  const copyShareLink = () => {
+    const u = `${window.location.origin}/?tab=compare&compare=${encodeURIComponent(selectedIds.join(","))}`;
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(u).then(() => { setShareMsg("Share link copied"); setTimeout(() => setShareMsg(""), 2500); }).catch(() => setShareMsg(u));
+    } else {
+      setShareMsg(u);
+    }
+  };
 
   useEffect(() => {
     if (selectedIds.length < 2) {
@@ -88,6 +104,11 @@ export default function IndiaComparePage({ entities = [], onOpenFacility }) {
           <span style={{ fontSize: "0.82rem", color: "#5b6b7f" }}>
             Selected: <strong>{selectedIds.length}</strong> / 4
           </span>
+          {selectedIds.length >= 2 && (
+            <button type="button" className="btn-secondary" style={{ padding: "4px 10px", fontSize: "0.78rem", marginLeft: "auto" }} onClick={copyShareLink}>
+              {shareMsg || "Copy share link"}
+            </button>
+          )}
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
           {selectedIds.map((id) => {
@@ -132,21 +153,21 @@ export default function IndiaComparePage({ entities = [], onOpenFacility }) {
 
       {facs.length >= 2 && (
         <div className="table-scroll" style={{ overflowX: "auto" }}>
-          <table style={{ fontSize: "0.82rem", width: "100%", tableLayout: "fixed" }}>
+          <table style={{ fontSize: "0.82rem", width: "100%", minWidth: 680, tableLayout: "fixed" }}>
             <thead>
               <tr>
-                <th style={{ width: "22%", minWidth: 130, wordBreak: "break-word" }}>What we&apos;re comparing</th>
+                <th style={{ width: "22%", minWidth: 130, whiteSpace: "normal", overflowWrap: "anywhere" }}>What we&apos;re comparing</th>
                 {facs.map((f) => (
-                  <th key={f.info.canonical_entity_id} style={{ width: `${78 / facs.length}%`, minWidth: 150, wordBreak: "break-word" }}>
+                  <th key={f.info.canonical_entity_id} style={{ width: `${78 / facs.length}%`, minWidth: 165, whiteSpace: "normal", overflowWrap: "anywhere", verticalAlign: "top" }}>
                     <button
                       type="button"
                       className="btn-link"
-                      style={{ color: "var(--text)", fontSize: "0.86rem", textAlign: "left" }}
+                      style={{ color: "var(--text)", fontSize: "0.86rem", textAlign: "left", whiteSpace: "normal", overflowWrap: "anywhere", maxWidth: "100%", display: "block", padding: 0 }}
                       onClick={() => onOpenFacility && onOpenFacility(f.info.canonical_entity_id)}
                     >
                       {f.info.entity_name}
                     </button>
-                    <div style={{ fontWeight: 400, fontSize: "0.74rem", color: "#5b6b7f" }}>
+                    <div style={{ fontWeight: 400, fontSize: "0.74rem", color: "#5b6b7f", whiteSpace: "normal", overflowWrap: "anywhere", marginTop: 2 }}>
                       {f.info.district ? `${f.info.district}, ` : ""}{f.info.state_ut}
                     </div>
                   </th>

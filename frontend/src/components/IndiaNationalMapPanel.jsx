@@ -604,7 +604,7 @@ export default function IndiaNationalMapPanel({ v6Boot, onFindNearby, initialFac
             <button type="button" className="btn-secondary" style={{ padding: "4px 10px" }} disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>Next</button>
           </div>
         </div>
-        <div className="table-scroll" style={{ maxHeight: 300 }}>
+        <div className="table-scroll map-matching-table-wrap">
           <table>
             <thead>
               <tr>

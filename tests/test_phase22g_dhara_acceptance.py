@@ -143,11 +143,12 @@ class Phase22GDharaTests(unittest.TestCase):
                 tok = client.post("/api/v1/contributions/admin/login", json={"password": pw}).json()["token"]
                 hdrs = {"Authorization": f"Bearer {tok}"}
 
-                # Check baseline NAT-DC-0001 M4 eligibility before overlay
-                base_det = client.get("/api/v8/india-map/facilities/NAT-DC-0001").json()
+                # Check baseline NAT-DC-0599 (STTGDC DEL3: 10.1 MW IT, missing cooling -> exact M4_water=False)
+                base_det = client.get("/api/v8/india-map/facilities/NAT-DC-0599").json()
                 base_m4 = base_det["aecpi_assessment"]["per_model_eligibility"].get("M4_water", False)
+                self.assertFalse(base_m4, "NAT-DC-0599 must start with M4_water=False (missing cooling)")
 
-                # Submit new facility + cooling update on NAT-DC-0001
+                # Submit new facility + cooling update on NAT-DC-0599
                 client.post("/api/v1/contributions/submit", json={
                     "category": "new_facility", "facility_name": "DHARA Test Campus Hyd-99",
                     "operator": "DharaGrid Corp", "city": "Hyderabad", "state_ut": "Telangana", "district": "Rangareddy",
@@ -157,7 +158,7 @@ class Phase22GDharaTests(unittest.TestCase):
                     "is_anonymous": True, "recognition_consent": False,
                 })
                 client.post("/api/v1/contributions/submit", json={
-                    "category": "missing_data", "canonical_entity_id": "NAT-DC-0001",
+                    "category": "missing_data", "canonical_entity_id": "NAT-DC-0599",
                     "parameter_key": "cooling_technology", "proposed_value": "Hybrid cooling tower",
                     "measurement_boundary": "design_specification",
                     "explanation": "DHARA 22G eligibility sync test.", "source_url": "https://www.example.org/dhara-cool",
@@ -166,31 +167,50 @@ class Phase22GDharaTests(unittest.TestCase):
                 subs = client.get("/api/v1/contributions/admin/submissions", headers=hdrs).json()["items"]
                 for s in subs:
                     client.post(f"/api/v1/contributions/admin/submissions/{s['id']}/review", headers=hdrs, json={"action": "approve", "verification_notes": "22G test approve."})
+
+                # Approval alone MUST NOT change scientific eligibility!
+                det_approved_only = client.get("/api/v8/india-map/facilities/NAT-DC-0599").json()
+                self.assertFalse(
+                    det_approved_only["aecpi_assessment"]["per_model_eligibility"].get("M4_water", False),
+                    "Approval alone must NOT alter M4_water eligibility before explicit publication",
+                )
+
                 ovs = client.get("/api/v1/contributions/admin/overlay", headers=hdrs).json()["items"]
                 pub_ids = []
+                pub_fac_id = None
                 for ov in ovs:
                     rp = client.post(f"/api/v1/contributions/admin/overlay/{ov['id']}/publish", headers=hdrs)
                     self.assertEqual(rp.status_code, 200)
                     pub_ids.append(ov["id"])
+                    if ov.get("entry_type") == "new_facility":
+                        pub_fac_id = rp.json().get("canonical_entity_id") or ov.get("canonical_entity_id")
 
                 # 1. Newly published facility AUTOMATICALLY enters priority batch!
                 batch_after = re_eng.get_priority_research_batch(limit=5)
                 self.assertTrue(any(b["entity_name"] == "DHARA Test Campus Hyd-99" for b in batch_after))
+                if not pub_fac_id:
+                    pub_fac_id = next(b["canonical_entity_id"] for b in batch_after if b["entity_name"] == "DHARA Test Campus Hyd-99")
 
-                # 2. Overlay-aware duplicate matcher catches the newly published facility!
+                # 2. Overlay-aware duplicate matcher returns EXACT duplicate classification and canonical ID!
                 dup_res = re_eng.smart_match_existing_facilities("DHARA Test Campus Hyd-99", operator="DharaGrid Corp", state_ut="Telangana", city="Hyderabad", planned_mw=40.0)
-                self.assertTrue(len(dup_res.get("candidates", [])) >= 1 or dup_res.get("status") != "NO_MATCH", dup_res)
+                self.assertEqual(dup_res.get("status"), "duplicate", dup_res)
+                matched_ids = [m["canonical_entity_id"] for m in dup_res.get("matches", [])]
+                self.assertIn(pub_fac_id, matched_ids, f"Expected {pub_fac_id} in {matched_ids}")
 
-                # 3. Scientific eligibility reflects published cooling update!
-                det_after = client.get("/api/v8/india-map/facilities/NAT-DC-0001").json()
-                self.assertTrue(det_after["aecpi_assessment"]["per_model_eligibility"].get("M4_water", False) or base_m4 is False)
+                # 3. Publishing cooling flips M4_water False -> True WITHOUT falsely marking actual water measured!
+                det_after = client.get("/api/v8/india-map/facilities/NAT-DC-0599").json()
+                self.assertTrue(det_after["aecpi_assessment"]["per_model_eligibility"].get("M4_water", False))
                 self.assertIn("Cooling technology reported", det_after["aecpi_assessment"]["available_inputs"])
+                # Verify cooling tech alone did NOT fabricate actual water consumption measurement
+                self.assertNotEqual(det_after["aecpi_assessment"]["decisions"]["M4_water"].get("status"), "MEASURED_ACTUAL")
 
-                # 4. Rollback restores baseline cleanly!
+                # 4. Rollback restores baseline cleanly (both priority batch AND exact M4_water=False)!
                 for oid in pub_ids:
-                    client.post(f"/api/v1/contributions/admin/overlay/{oid}/rollback", headers=hdrs, json={"reason": "22G rollback verify"})
+                    client.post(f"/api/v1/contributions/admin/overlay/{oid}/rollback", headers=hdrs, json={"reason": "22H rollback verify"})
                 batch_rb = re_eng.get_priority_research_batch(limit=5)
                 self.assertFalse(any(b["entity_name"] == "DHARA Test Campus Hyd-99" for b in batch_rb))
+                det_rb = client.get("/api/v8/india-map/facilities/NAT-DC-0599").json()
+                self.assertFalse(det_rb["aecpi_assessment"]["per_model_eligibility"].get("M4_water", False), "Rollback must restore M4_water=False")
         finally:
             shutil.rmtree(tmpdir, ignore_errors=True)
 

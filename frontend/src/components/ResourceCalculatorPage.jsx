@@ -59,6 +59,7 @@ export default function ResourceCalculatorPage({ entities = [], climateHubs = []
 
   const [calcMode, setCalcMode] = useState("scenario"); // "scenario" | "facility"
   const [facilityNote, setFacilityNote] = useState("");
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const STATE_TO_HUB = {
     Maharashtra: "Mumbai",
@@ -109,6 +110,74 @@ export default function ResourceCalculatorPage({ entities = [], climateHubs = []
     setFacilityNote(
       `Loaded verified fields for ${e.entity_name} (${e.canonical_entity_id}) in ${e.state_ut || "India"} (hub: ${resolvedHub}). Previous facility assumptions were reset. Missing / assumed inputs: ${missing.join(", ")}.`
     );
+  };
+
+  const copyShareLink = () => {
+    const params = new URLSearchParams();
+    params.set("tab", "calculator");
+    if (selectedFacility) params.set("facility", selectedFacility);
+    if (form.it_mw !== "" && form.it_mw != null) params.set("it_mw", String(form.it_mw));
+    if (form.pue !== "" && form.pue != null) params.set("pue", String(form.pue));
+    if (form.load_factor !== "" && form.load_factor != null) params.set("lf", String(form.load_factor));
+    if (form.city_hub) params.set("city_hub", form.city_hub);
+    if (form.cooling_mode) params.set("cooling_mode", form.cooling_mode);
+    if (form.state_ut) params.set("state_ut", form.state_ut);
+    if (Number(form.renewable_share_pct) > 0) params.set("ren", String(form.renewable_share_pct));
+    const shareUrl = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+    try {
+      window.history.replaceState({}, "", `?${params.toString()}`);
+    } catch {
+      // ignore history errors
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).catch(() => {});
+    }
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2400);
+  };
+
+  const downloadMarkdownSummary = () => {
+    if (!output) return;
+    const lines = [
+      `# DHARA — Resource Scenario Summary`,
+      ``,
+      `- **Generated:** ${new Date().toISOString()}`,
+      `- **Mode:** ${calcMode === "facility" ? `Facility evidence assessment (${selectedFacility})` : "Hypothetical user-defined scenario"}`,
+      `- **Classification:** \`CONDITIONAL_SCENARIO_NOT_MEASUREMENT\` (not metered facility data)`,
+      ``,
+      `## Inputs`,
+      `- Operating IT capacity: ${form.it_mw || "Estimated from proxy"} MW`,
+      `- Assumed load factor: ${Math.round(Number(form.load_factor) * 100)}%`,
+      `- Assumed baseline PUE: ${form.pue}`,
+      `- Weather hub: ${form.city_hub} (${form.state_ut})`,
+      `- Cooling method: ${form.cooling_mode}`,
+      `- Contractual renewable share (sensitivity only): ${form.renewable_share_pct}%`,
+      ``,
+      `## Outputs (AEC-PI M1–M8)`,
+      `- **Annual Facility Electricity (M2):** ${output.m2_electricity?.result?.facility_electricity_mwh != null ? `${output.m2_electricity.result.facility_electricity_mwh.toLocaleString()} MWh/yr` : "Unavailable"}`,
+      `- **Climate-Adjusted PUE (M3):** ${output.m3_pue?.result?.climate_adjusted_pue ?? "Unavailable"}`,
+      `- **On-Site Direct Cooling Water Consumption (M4):** ${output.m4_water?.result?.total_consumption_ml_yr != null ? `${output.m4_water.result.total_consumption_ml_yr} ML/yr (WUE ${output.m4_water.result.wue_l_per_kwh} L/kWh)` : "Unavailable"}`,
+      `- **Indirect Power-Plant Water (M5):** ${output.m5_indirect_water?.indirect_water_consumption_ml_yr ?? "N/A"} ML/yr consumed / ${output.m5_indirect_water?.indirect_water_withdrawal_ml_yr ?? "N/A"} ML/yr withdrawn`,
+      `- **Location-Based Scope 2 Carbon (M6):** ${output.m6_carbon?.scope2_tonnes_co2_yr != null ? `${output.m6_carbon.scope2_tonnes_co2_yr.toLocaleString()} tCO₂/yr (${output.m6_carbon.factor_name || "CEA"})` : "Not applicable"}`,
+      `- **District Groundwater Context (M7):** ${output.m7_groundwater?.additional_pct_of_extractable != null ? `+${output.m7_groundwater.additional_pct_of_extractable}% of extractable resource` : (output.m7_groundwater?.message || "N/A")}`,
+      `- **Future Planned Demand (M8):** ${output.m8_future_demand?.future_facility_electricity_mwh_yr != null ? `${output.m8_future_demand.future_facility_electricity_mwh_yr.toLocaleString()} MWh/yr (separate scenario)` : (output.m8_future_demand?.message || "N/A")}`,
+      ``,
+      `## Electricity Supply Boundary & Assumptions`,
+      `- Assumption tag: ${output.electricity_supply_boundaries?.assumption_tag || "GRID_ONLY_ASSUMPTION"}`,
+      `- Contractual renewable PPAs/RECs are **not subtracted** from location-based Scope 2 emissions.`,
+      `- Scenario envelopes reflect conditional assumption ranges, **not empirically calibrated prediction intervals**.`,
+      ``,
+      `## Sources & Governance`,
+      `- Emissions factor: CEA CO₂ Baseline Database v22.0 (mainland grid; island territories excluded).`,
+      `- Disclaimer: Calculated values are conditional scenarios for research exploration only — never metered facility disclosures.`,
+    ];
+    const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `dhara_scenario_summary_${selectedFacility || "custom"}_${new Date().toISOString().slice(0, 10)}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const downloadCalculationExplanation = () => {
@@ -182,7 +251,28 @@ export default function ResourceCalculatorPage({ entities = [], climateHubs = []
   };
 
   useEffect(() => {
-    runCalc(DEFAULTS);
+    const sp = new URLSearchParams(window.location.search);
+    const initial = { ...DEFAULTS };
+    let hasCustom = false;
+    for (const [qp, key] of [
+      ["it_mw", "it_mw"],
+      ["pue", "pue"],
+      ["lf", "load_factor"],
+      ["city_hub", "city_hub"],
+      ["cooling_mode", "cooling_mode"],
+      ["state_ut", "state_ut"],
+      ["ren", "renewable_share_pct"],
+    ]) {
+      const v = sp.get(qp);
+      if (v !== null && v !== "") {
+        initial[key] = ["it_mw", "pue", "lf", "ren"].includes(qp) ? Number(v) : v;
+        hasCustom = true;
+      }
+    }
+    const fac = sp.get("facility");
+    if (fac) setSelectedFacility(fac);
+    if (hasCustom) setForm(initial);
+    runCalc(initial);
   }, []);
 
   const waterChartData = useMemo(() => {
@@ -214,14 +304,22 @@ export default function ResourceCalculatorPage({ entities = [], climateHubs = []
         <div className="card" style={{ marginBottom: 0 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
             <h3 style={{ margin: 0, fontSize: "1.06rem" }}>{calcMode === "facility" ? "Facility Evidence Assessment" : "Scenario Inputs"}</h3>
-            <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+            <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
               <span className={calcMode === "facility" ? "pe-pill pe-pill-info" : "pe-pill pe-pill-warn"}>
                 {calcMode === "facility" ? "Facility + Assumptions" : "Hypothetical"}
               </span>
+              <button type="button" className="btn-secondary" style={{ padding: "3px 8px", fontSize: "0.74rem" }} onClick={copyShareLink}>
+                {copiedLink ? "Copied link" : "Copy share link"}
+              </button>
               {output && (
-                <button type="button" className="btn-secondary" style={{ padding: "3px 8px", fontSize: "0.74rem" }} onClick={downloadCalculationExplanation}>
-                  Download JSON
-                </button>
+                <>
+                  <button type="button" className="btn-secondary" style={{ padding: "3px 8px", fontSize: "0.74rem" }} onClick={downloadMarkdownSummary}>
+                    Download (.md)
+                  </button>
+                  <button type="button" className="btn-secondary" style={{ padding: "3px 8px", fontSize: "0.74rem" }} onClick={downloadCalculationExplanation}>
+                    JSON
+                  </button>
+                </>
               )}
             </div>
           </div>

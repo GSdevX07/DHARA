@@ -1661,39 +1661,104 @@ def _run_env_portal_check(conn: sqlite3.Connection, code: str, exec_id: int, sou
     t0 = time.monotonic()
     placeholders = ",".join("?" for _ in source_keys)
     sources = _rows(conn.execute(f"SELECT * FROM source_registry WHERE source_key IN ({placeholders})", source_keys))
+    from . import environmental_ingestion as env_ing
+
     scanned = 0
     ok_count = 0
     errors = 0
     staged = 0
+    dataset_obs_staged = 0
     queries: List[str] = []
     results = []
     extra_note = ""
+    domain_map = {"F": "groundwater", "G": "climate", "H": "carbon"}
+    domain = domain_map.get(code, "environmental")
 
     for s in sources:
         scanned += 1
         check_url = s["url"]
         if s["source_key"] == "env_nasa_power":
             check_url = f"{s['url']}?parameters=T2M,RH2M&community=RE&longitude=78.4867&latitude=17.3850&format=JSON"
-        res = _safe_http_get(check_url, timeout=8.0, respect_robots=False if s["source_key"] == "env_nasa_power" else True)
+        # Phase 22H Req #1: Wire actual DNS-pinned environmental_ingestion service into WF-F/G/H!
+        ing = env_ing.fetch_and_ingest_environmental_source(
+            check_url, source_name=s["name"], domain=domain, max_bytes=4 * 1024 * 1024, timeout_s=10.0,
+        )
         conn.execute(
             "INSERT INTO source_retrieval_history(source_key, url, http_status, accessible, content_hash, etag, size_bytes, classification, error_message, retrieved_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
-            (s["source_key"], check_url, res["status_code"], 1 if res["ok"] else 0, res["content_hash"], res.get("etag"), res.get("size_bytes"), res["classification"], res["error"], _now_iso()),
+            (s["source_key"], check_url, ing.get("http_status") or (200 if ing["ok"] else None), 1 if ing["ok"] else 0, _sha256_text(check_url + str(ing.get("observation_count", 0))), None, ing.get("bytes_read", 0), ing.get("classification"), ing.get("error"), _now_iso()),
         )
-        conn.execute("UPDATE source_registry SET last_checked_at=?, last_status_code=?, last_content_hash=COALESCE(?, last_content_hash) WHERE source_key=?", (_now_iso(), res["status_code"], res["content_hash"], s["source_key"]))
-        if res["ok"]:
+        conn.execute("UPDATE source_registry SET last_checked_at=?, last_status_code=? WHERE source_key=?", (_now_iso(), ing.get("http_status") or (200 if ing["ok"] else None), s["source_key"]))
+        if ing["ok"]:
             ok_count += 1
-            if s["source_key"] == "env_nasa_power" and res.get("text"):
-                try:
-                    np_data = json.loads(res["text"])
-                    t2m_ann = np_data.get("properties", {}).get("parameter", {}).get("T2M", {}).get("ANN")
-                    rh_ann = np_data.get("properties", {}).get("parameter", {}).get("RH2M", {}).get("ANN")
-                    extra_note = f"Live NASA POWER Hyderabad check: T2M ANN={t2m_ann} C, RH2M ANN={rh_ann}% (climatology/reanalysis, not hourly ground station)."
-                except Exception:
-                    pass
+            for obs in (ing.get("observations") or [])[:10]:
+                # Phase 22H Req #2: Run domain-specific scientific metadata validators on every observation!
+                is_pdf_mention = bool(obs.get("context_excerpt") and "matched_value" in obs)
+                if code == "F":
+                    vcheck = env_ing.validate_cgwb_observation({
+                        "assessment_year": obs.get("assessment_year") or (obs.get("row") or {}).get("assessment_year"),
+                        "state_ut": obs.get("state_ut") or (obs.get("row") or {}).get("state_ut"),
+                        "district": obs.get("district") or (obs.get("row") or {}).get("district"),
+                        "total_extraction": (obs.get("numeric_values") or {}).get("total_extraction"),
+                        "extractable_resource": (obs.get("numeric_values") or {}).get("extractable_resource"),
+                        "stage_pct": (obs.get("numeric_values") or {}).get("stage_pct"),
+                        "category": (obs.get("row") or {}).get("category"),
+                        "unit": obs.get("unit"),
+                        "source_url": obs.get("source_url") or check_url,
+                    })
+                elif code == "G":
+                    obs_basis = "reanalysis" if s["source_key"] == "env_nasa_power" else (obs.get("observation_basis") or "")
+                    vcheck = env_ing.validate_climate_observation({
+                        "location": obs.get("location") or ("Hyderabad (17.385N, 78.487E)" if s["source_key"] == "env_nasa_power" else ""),
+                        "period": obs.get("period") or ("climatology" if s["source_key"] == "env_nasa_power" else ""),
+                        "parameter": obs.get("parameter"),
+                        "unit": obs.get("unit") or ("degC" if obs.get("parameter") == "T2M" else ("%" if obs.get("parameter") == "RH2M" else "")),
+                        "dataset_version": obs.get("dataset_version") or ("NASA POWER RE API" if s["source_key"] == "env_nasa_power" else ""),
+                        "observation_basis": obs_basis,
+                        "source_url": obs.get("source_url") or check_url,
+                    })
+                else:
+                    vcheck = env_ing.validate_cea_observation({
+                        "financial_year": obs.get("financial_year") or (obs.get("row") or {}).get("year"),
+                        "publication_version": obs.get("publication_version") or "",
+                        "factor_type": obs.get("factor_type") or "",
+                        "value": (obs.get("numeric_values") or {}).get("emission_factor_tco2_mwh"),
+                        "unit": obs.get("unit") or "",
+                        "grid_boundary": obs.get("grid_boundary") or "",
+                        "source_url": obs.get("source_url") or check_url,
+                    })
+                obs_enriched = dict(obs)
+                obs_enriched["domain_validation"] = vcheck
+                obs_enriched["evidence_stage"] = (
+                    "preliminary_unverified_mention" if is_pdf_mention
+                    else ("validated_metadata_complete" if vcheck["valid_for_staging"] else "preliminary_metadata_incomplete")
+                )
+                dkey = _sha256_text(f"ENVOBS:{code}:{s['source_key']}:{obs.get('parameter') or obs.get('record_index') or obs.get('matched_value')}:{obs.get('page','')}")
+                obs_msg = (
+                    f"[{domain.upper()} | {obs_enriched['evidence_stage']}] {s['name']}: "
+                    + (f"{obs.get('parameter')} mean={obs.get('mean')} (n={obs.get('count')})" if obs.get("parameter") else f"value={obs.get('matched_value') or obs.get('numeric_values')}")
+                )
+                cur = conn.execute(
+                    """
+                    INSERT OR IGNORE INTO validation_findings(dedup_key, workflow_code, severity, finding_type, target_ref, message, details_json, status, created_at)
+                    VALUES (?,?, 'info', 'environmental_dataset_observation', ?, ?, ?, 'open', ?)
+                    """,
+                    (dkey, code, obs.get("source_url") or check_url, obs_msg[:400], json.dumps(obs_enriched)[:2500], _now_iso()),
+                )
+                if cur.rowcount:
+                    dataset_obs_staged += 1
+            if s["source_key"] == "env_nasa_power" and ing.get("observations"):
+                extra_note = f"NASA POWER live JSON ingested: {len(ing['observations'])} parameter summaries (reanalysis/climatology, NOT station observation)."
         else:
             errors += 1
-            _log_error(conn, code, exec_id, "source_access", f"{s['name']}: {res['error']}")
-        results.append({"source": s["name"], "status": res["status_code"], "accessible": res["ok"], "error": res["error"]})
+            _log_error(conn, code, exec_id, "source_access", f"{s['name']}: {ing.get('error')}")
+        results.append({
+            "source": s["name"],
+            "status": ing.get("http_status") or (200 if ing["ok"] else None),
+            "accessible": ing["ok"],
+            "classification": ing.get("classification"),
+            "numerical_observations": ing.get("observation_count", 0),
+            "error": ing.get("error"),
+        })
 
     # Real publication discovery via Google News RSS for CGWB / CEA / IMD
     rss_q = {
@@ -1718,19 +1783,26 @@ def _run_env_portal_check(conn: sqlite3.Connection, code: str, exec_id: int, sou
                     staged += 1
 
     dur_ms = int((time.monotonic() - t0) * 1000)
-    full_note = f"{note} {extra_note} News/release announcements staged (NOT numerical observations): {staged}.".strip()
+    full_note = f"{note} {extra_note} Numerical dataset observations staged: {dataset_obs_staged}. News/release announcements staged (separate): {staged}.".strip()
     _record_activity(
-        conn, exec_id, code, f"Environmental/Energy monitoring & announcement watch ({code})",
+        conn, exec_id, code, f"Environmental/Energy dataset ingestion & announcement watch ({code})",
         [], [s["source_key"] for s in sources], queries,
-        ok_count, errors, "", 0, 0, 0, 0, 0, 1 if staged == 0 else 0, dur_ms, full_note,
+        ok_count, errors, "", 0, dataset_obs_staged, 0, 0, 0, 1 if (staged == 0 and dataset_obs_staged == 0) else 0, dur_ms, full_note,
     )
     return {
         "status": "succeeded" if ok_count == scanned else ("partial" if ok_count > 0 else "failed"),
         "items_scanned": scanned,
-        "items_staged": staged,
+        "items_staged": staged + dataset_obs_staged,
         "conflicts_found": 0,
         "errors_count": errors,
-        "summary": {"sources": results, "search_queries": queries, "new_announcements_staged": staged, "note": full_note},
+        "summary": {
+            "sources": results,
+            "search_queries": queries,
+            "numerical_dataset_observations_staged": dataset_obs_staged,
+            "new_announcements_staged": staged,
+            "auto_published": False,
+            "note": full_note,
+        },
     }
 
 

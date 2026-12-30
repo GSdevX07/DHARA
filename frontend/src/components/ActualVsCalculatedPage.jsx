@@ -62,24 +62,24 @@ export default function ActualVsCalculatedPage() {
               Cooling WUE agreement (0 vs 0 L/kWh) is a boundary-consistency check, not percentage error.
             </p>
             <div className="table-scroll">
-              <table style={{ fontSize: "0.78rem", width: "100%", tableLayout: "fixed" }}>
+              <table style={{ fontSize: "0.78rem", width: "100%", minWidth: 500, tableLayout: "fixed" }}>
                 <thead>
                   <tr>
-                    <th style={{ width: "30%" }}>Region</th>
-                    <th style={{ width: "16%" }}>Actual PUE</th>
-                    <th style={{ width: "16%" }}>Model PUE</th>
-                    <th style={{ width: "16%" }}>Error %</th>
-                    <th style={{ width: "22%" }}>Cooling WUE</th>
+                    <th style={{ width: "30%", padding: "6px 8px" }}>Region</th>
+                    <th style={{ width: "16%", padding: "6px 8px" }}>Actual PUE</th>
+                    <th style={{ width: "16%", padding: "6px 8px" }}>Model PUE</th>
+                    <th style={{ width: "16%", padding: "6px 8px" }}>Error %</th>
+                    <th style={{ width: "22%", padding: "6px 8px" }}>Cooling WUE</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(data.aws_india_validation || []).map((r, i) => (
                     <tr key={i}>
-                      <td><strong>{String(r["Region (CY2025 Untouched)"] || "").replace(/_/g, " ")}</strong></td>
-                      <td>{r["Actual PUE"]}</td>
-                      <td>{r["Frozen V1.8 PUE (Mid)"]}</td>
-                      <td>{r["PUE Error (%)"]}%</td>
-                      <td>{r["Actual Cooling WUE"]} / {r["Frozen V1.8 Cooling WUE"]}</td>
+                      <td style={{ padding: "6px 8px" }}><strong>{String(r["Region (CY2025 Untouched)"] || "").replace(/_/g, " ")}</strong></td>
+                      <td style={{ padding: "6px 8px" }}>{r["Actual PUE"]}</td>
+                      <td style={{ padding: "6px 8px" }}>{r["Frozen V1.8 PUE (Mid)"]}</td>
+                      <td style={{ padding: "6px 8px" }}>{r["PUE Error (%)"]}%</td>
+                      <td style={{ padding: "6px 8px" }}>{r["Actual Cooling WUE"]} / {r["Frozen V1.8 Cooling WUE"]}</td>
                     </tr>
                   ))}
                 </tbody>

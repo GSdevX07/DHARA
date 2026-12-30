@@ -230,3 +230,42 @@ def fetch_and_ingest_environmental_source(
         "pinned_ips": res.get("pinned_ips", []),
         "auto_published": False,
     }
+
+
+def validate_cgwb_observation(obs: Dict[str, Any]) -> Dict[str, Any]:
+    """Domain-specific scientific metadata validator for CGWB groundwater records (Phase 22H Req #2)."""
+    required = ("assessment_year", "state_ut", "district", "total_extraction", "extractable_resource", "stage_pct", "category", "unit", "source_url")
+    missing = [k for k in required if not obs.get(k) and obs.get(k) != 0]
+    warnings: List[str] = []
+    if obs.get("facility_id"):
+        warnings.append("Regional CGWB data MUST NEVER be attributed as facility groundwater withdrawal.")
+    return {"domain": "CGWB", "valid_for_staging": len(missing) == 0, "missing_metadata": missing, "warnings": warnings}
+
+
+def validate_climate_observation(obs: Dict[str, Any]) -> Dict[str, Any]:
+    """Domain-specific validator for Climate/Weather observations (station vs reanalysis distinction)."""
+    required = ("location", "period", "parameter", "unit", "dataset_version", "observation_basis", "source_url")
+    missing = [k for k in required if not obs.get(k)]
+    basis = str(obs.get("observation_basis") or "").lower()
+    if basis and basis not in ("station_observation", "reanalysis", "monthly_climatology"):
+        missing.append("observation_basis (must be station_observation | reanalysis | monthly_climatology)")
+    return {"domain": "CLIMATE", "valid_for_staging": len(missing) == 0, "missing_metadata": missing, "warnings": []}
+
+
+def validate_cea_observation(obs: Dict[str, Any]) -> Dict[str, Any]:
+    """Domain-specific validator for CEA electricity/CO2 emission factors."""
+    required = ("financial_year", "publication_version", "factor_type", "value", "unit", "grid_boundary", "source_url")
+    missing = [k for k in required if not obs.get(k) and obs.get(k) != 0]
+    ftype = str(obs.get("factor_type") or "").lower()
+    if ftype and ftype not in ("weighted_average", "operating_margin", "build_margin"):
+        missing.append("factor_type (must be weighted_average | operating_margin | build_margin)")
+    return {"domain": "CEA", "valid_for_staging": len(missing) == 0, "missing_metadata": missing, "warnings": []}
+
+
+def are_observations_comparable(unit_a: str, period_a: str, unit_b: str, period_b: str) -> bool:
+    """Reject numerical comparison across incompatible units or reporting periods."""
+    ua = (unit_a or "").strip().lower()
+    ub = (unit_b or "").strip().lower()
+    pa = (period_a or "").strip().lower()
+    pb = (period_b or "").strip().lower()
+    return bool(ua and ub and ua == ub and pa and pb and pa == pb)

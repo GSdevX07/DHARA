@@ -1472,3 +1472,17 @@ tbody tr:hover td { background: var(--surface-subtle); }
     padding: 6px 8px;
   }
 }
+
+/* Phase 22H (ISS-23): Remove fixed 300px height on mobile India Map Matching locations table */
+.map-matching-table-wrap {
+  max-height: 300px;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+@media (max-width: 640px) {
+  .map-matching-table-wrap {
+    max-height: none;
+    overflow-y: visible;
+    overflow-x: auto;
+  }
+}

@@ -292,7 +292,7 @@ export default function NearbyFinderPage({ entities = [], onOpenFacility, initia
               onChange={(e) => setCityQuery(e.target.value)}
             />
             <span className="muted-footnote">
-              Selected center: <strong>{selectedCity.name}, {selectedCity.state}</strong> (approximate city center)
+              Selected center: <strong>{selectedCity.name}, {selectedCity.state}</strong> (approximate city center · covers 32 predefined major Indian cities &amp; hubs)
             </span>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
