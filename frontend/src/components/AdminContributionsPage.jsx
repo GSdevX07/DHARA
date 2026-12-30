@@ -400,7 +400,12 @@ export default function AdminContributionsPage({ onDataChanged, onOpenFacility }
                 {overlay.map((o) => (
                   <tr key={o.id}>
                     <td>{o.id}</td>
-                    <td>{o.reference_code}</td>
+                    <td>
+                      <div><strong>{o.canonical_entity_id || o.reference_code}</strong></div>
+                      {o.canonical_entity_id && o.reference_code && o.canonical_entity_id !== o.reference_code && (
+                        <div className="muted-footnote" style={{ fontSize: "0.72rem" }}>Ref: {o.reference_code}</div>
+                      )}
+                    </td>
                     <td>{o.facility_name || o.canonical_entity_id || "N/A"}</td>
                     <td>{o.parameter_key}</td>
                     <td>{o.original_value || "N/A"} → <strong>{o.new_value} {o.new_unit || ""}</strong></td>

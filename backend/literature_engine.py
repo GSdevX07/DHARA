@@ -115,22 +115,9 @@ def _author_surnames(text: Optional[str]) -> set:
 
 
 def _is_safe_public_url(url: str) -> bool:
-    try:
-        parsed = urlparse((url or "").strip())
-        if parsed.scheme not in ("http", "https") or not parsed.netloc:
-            return False
-        host = (parsed.hostname or "").lower()
-        if host in ("localhost", "127.0.0.1", "::1", "0.0.0.0") or host.endswith(".local"):
-            return False
-        try:
-            ip = ipaddress.ip_address(host)
-            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
-                return False
-        except ValueError:
-            pass
-        return True
-    except Exception:
-        return False
+    from . import secure_fetch
+    ok, _reason, _ips = secure_fetch.validate_public_url(url)
+    return ok
 
 
 def _reconstruct_openalex_abstract(inv_idx: Optional[Dict[str, List[int]]]) -> str:
@@ -179,8 +166,18 @@ def _classify_peer_review(
     if "report" in pub_type or any(k in combined for k in ("lbl.gov", "cea.nic.in", "cgwb.gov.in", "nrel", "iso.org")):
         return "technical_report_or_standard", "institutional_standard_or_report"
     if pub_type in ("journal-article", "article") or openalex_venue_type == "journal":
-        return "journal_article", "peer_reviewed_journal"
+        # Part H: Do not assume journal label automatically proves independent peer review
+        return "journal_article", "journal_peer_review_unverified"
     return (pub_type or "unknown"), "unverified"
+
+
+# Part H: Reconcile 4 DOIs referenced in phase17 markdown reports missing from Literature_Register_V1_1.csv
+RECONCILED_PHASE17_MD_DOIS: List[Dict[str, Any]] = [
+    {"ref_id": "P17-MD-01", "doi_norm": "10.1088/1748-9326/abfba1", "title": "The environmental footprint of data centers in the United States (Siddik et al., 2021)", "authors": "Siddik et al.", "year": 2021, "models": "M4_M5"},
+    {"ref_id": "P17-MD-02", "doi_norm": "10.1126/science.aba3758", "title": "Recalibrating global data center energy-use estimates (Masanet et al., 2020)", "authors": "Masanet et al.", "year": 2020, "models": "M2_M3"},
+    {"ref_id": "P17-MD-03", "doi_norm": "10.1175/jamc-d-11-0143.1", "title": "Wet-bulb temperature from relative humidity and air temperature (Stull, 2011)", "authors": "Stull", "year": 2011, "models": "M3_M4"},
+    {"ref_id": "P17-MD-04", "doi_norm": "10.48550/arxiv.2304.03271", "title": "Making AI less thirsty: Uncovering and addressing the secret water footprint of AI models (Li et al., 2023)", "authors": "Li et al.", "year": 2023, "models": "M4_M5"},
+]
 
 
 def build_existing_literature_index(auto_conn: Optional[sqlite3.Connection] = None) -> List[Dict[str, Any]]:
@@ -268,6 +265,25 @@ def build_existing_literature_index(auto_conn: Optional[sqlite3.Connection] = No
                     })
         except Exception:
             pass
+
+    # 2b. Reconciled Phase 17 markdown DOIs missing from Literature_Register_V1_1.csv (Part H)
+    seen_dois = {e.get("doi_norm") for e in entries if e.get("doi_norm")}
+    for rec in RECONCILED_PHASE17_MD_DOIS:
+        if rec["doi_norm"] not in seen_dois:
+            entries.append({
+                "ref_id": rec["ref_id"],
+                "source_register": "Phase 17 Markdown Reports (reconciled v22f)",
+                "citation": rec["title"],
+                "title": rec["title"],
+                "authors": rec["authors"],
+                "year": rec["year"],
+                "doi_norm": rec["doi_norm"],
+                "url": f"https://doi.org/{rec['doi_norm']}",
+                "models": rec["models"],
+                "title_tokens": _title_tokens(rec["title"]),
+                "author_surnames": _author_surnames(rec["authors"]),
+            })
+            seen_dois.add(rec["doi_norm"])
 
     # 3. Accepted Versioned Literature Register (Phase 22+)
     if auto_conn is not None:
@@ -386,94 +402,100 @@ def retrieve_paper_content(item: Dict[str, Any]) -> Dict[str, Any]:
 
     if oa_endpoint:
         try:
-            with httpx.Client(timeout=12.0, follow_redirects=True, headers=headers) as client:
-                r = client.get(oa_endpoint)
-                if r.status_code == 200:
-                    w = r.json()
-                    abs_oa = _reconstruct_openalex_abstract(w.get("abstract_inverted_index"))
-                    if abs_oa and len(abs_oa) > len(abstract):
-                        abstract = abs_oa
-                    pub_type = str(w.get("type") or pub_type)
-                    if not year_fetched and w.get("publication_year"):
-                        year_fetched = int(w["publication_year"])
-                    if not authors_fetched and w.get("authorships"):
-                        authors_fetched = ", ".join(
-                            a.get("author", {}).get("display_name", "")
-                            for a in (w.get("authorships") or [])[:6]
-                            if a.get("author", {}).get("display_name")
-                        )
-                    oa_info = w.get("open_access") or {}
-                    is_open_access = bool(oa_info.get("is_oa"))
-                    prim = w.get("primary_location") or {}
-                    src_obj = prim.get("source") or {}
-                    venue = str(src_obj.get("display_name") or venue)
-                    oa_venue_type = str(src_obj.get("type") or "")
-                    best_oa = w.get("best_oa_location") or {}
-                    cand_pdf = best_oa.get("pdf_url") or prim.get("pdf_url") or ""
-                    if cand_pdf and _is_safe_public_url(cand_pdf):
-                        oa_pdf_url = str(cand_pdf)
-                    notes.append("OpenAlex metadata fetched.")
-                else:
-                    notes.append(f"OpenAlex HTTP {r.status_code}.")
+            from . import secure_fetch
+            res_oa = secure_fetch.fetch_public_bytes_streaming(oa_endpoint, max_bytes=2 * 1024 * 1024, timeout_s=12.0, headers=headers)
+            if res_oa["ok"]:
+                w = json.loads(res_oa["data"].decode("utf-8", errors="replace"))
+                abs_oa = _reconstruct_openalex_abstract(w.get("abstract_inverted_index"))
+                if abs_oa and len(abs_oa) > len(abstract):
+                    abstract = abs_oa
+                pub_type = str(w.get("type") or pub_type)
+                if not year_fetched and w.get("publication_year"):
+                    year_fetched = int(w["publication_year"])
+                if not authors_fetched and w.get("authorships"):
+                    authors_fetched = ", ".join(
+                        a.get("author", {}).get("display_name", "")
+                        for a in (w.get("authorships") or [])[:6]
+                        if a.get("author", {}).get("display_name")
+                    )
+                oa_info = w.get("open_access") or {}
+                is_open_access = bool(oa_info.get("is_oa"))
+                prim = w.get("primary_location") or {}
+                src_obj = prim.get("source") or {}
+                venue = str(src_obj.get("display_name") or venue)
+                oa_venue_type = str(src_obj.get("type") or "")
+                best_oa = w.get("best_oa_location") or {}
+                cand_pdf = best_oa.get("pdf_url") or prim.get("pdf_url") or ""
+                if cand_pdf and _is_safe_public_url(cand_pdf):
+                    oa_pdf_url = str(cand_pdf)
+                notes.append("OpenAlex metadata fetched (secure streaming).")
+            else:
+                notes.append(f"OpenAlex unavailable: {res_oa.get('error') or res_oa.get('status_code')}.")
         except Exception as exc:
             notes.append(f"OpenAlex lookup error: {str(exc)[:100]}")
 
-    # 2. Crossref lookup for abstract/venue/type if DOI exists
+    # 2. Crossref lookup for abstract/venue/type if DOI exists (secure redirect-validated fetch)
     if doi_n and (not abstract or not venue or not authors_fetched):
         try:
-            with httpx.Client(timeout=12.0, follow_redirects=True, headers=headers) as client:
-                r = client.get(f"https://api.crossref.org/works/{quote(doi_n, safe='/')}")
-                if r.status_code == 200:
-                    msg = (r.json() or {}).get("message") or {}
-                    if not abstract and msg.get("abstract"):
-                        abstract = _strip_jats_xml(msg.get("abstract"))
-                    if not pub_type and msg.get("type"):
-                        pub_type = str(msg.get("type"))
-                    if not venue:
-                        ct = msg.get("container-title") or []
-                        venue = str(ct[0] if ct else (msg.get("publisher") or ""))
-                    if not authors_fetched and msg.get("author"):
-                        authors_fetched = ", ".join(
-                            f"{a.get('given', '')} {a.get('family', '')}".strip()
-                            for a in (msg.get("author") or [])[:6]
-                        ).strip()
-                    if not year_fetched:
-                        try:
-                            year_fetched = int((msg.get("issued", {}).get("date-parts") or [[None]])[0][0])
-                        except Exception:
-                            pass
-                    notes.append("Crossref metadata fetched.")
+            from . import secure_fetch
+            res_cr = secure_fetch.fetch_public_bytes_streaming(
+                f"https://api.crossref.org/works/{quote(doi_n, safe='/')}",
+                max_bytes=2 * 1024 * 1024, timeout_s=12.0, headers=headers,
+            )
+            if res_cr["ok"]:
+                msg = (json.loads(res_cr["data"].decode("utf-8", errors="replace")) or {}).get("message") or {}
+                if not abstract and msg.get("abstract"):
+                    abstract = _strip_jats_xml(msg.get("abstract"))
+                if not pub_type and msg.get("type"):
+                    pub_type = str(msg.get("type"))
+                if not venue:
+                    ct = msg.get("container-title") or []
+                    venue = str(ct[0] if ct else (msg.get("publisher") or ""))
+                if not authors_fetched and msg.get("author"):
+                    authors_fetched = ", ".join(
+                        f"{a.get('given', '')} {a.get('family', '')}".strip()
+                        for a in (msg.get("author") or [])[:6]
+                    ).strip()
+                if not year_fetched:
+                    try:
+                        year_fetched = int((msg.get("issued", {}).get("date-parts") or [[None]])[0][0])
+                    except Exception:
+                        pass
+                notes.append("Crossref metadata fetched (secure streaming).")
+            else:
+                notes.append(f"Crossref unavailable: {res_cr.get('error') or res_cr.get('status_code')}.")
         except Exception as exc:
             notes.append(f"Crossref lookup error: {str(exc)[:100]}")
 
-    # 3. Attempt strictly open-access PDF download (bounded, SSRF-safe, never bypasses paywalls)
+    # 3. Attempt strictly open-access PDF download (secure manual redirect validation + streaming byte cap!)
+    pdf_was_truncated = False
     if oa_pdf_url and is_open_access and _is_safe_public_url(oa_pdf_url):
         try:
-            with httpx.Client(timeout=15.0, follow_redirects=True, headers=headers) as client:
-                with client.stream("GET", oa_pdf_url) as resp:
-                    ctype = (resp.headers.get("content-type") or "").lower()
-                    if resp.status_code == 200 and ("pdf" in ctype or oa_pdf_url.lower().endswith(".pdf")):
-                        chunks: List[bytes] = []
-                        total = 0
-                        for chunk in resp.iter_bytes(65536):
-                            total += len(chunk)
-                            if total > MAX_FULLTEXT_PDF_BYTES:
-                                notes.append("Open-access PDF exceeded size cap; fell back to abstract.")
-                                chunks = []
-                                break
-                            chunks.append(chunk)
-                        if chunks:
-                            raw_pdf = b"".join(chunks)
-                            extracted = re_eng.extract_clean_text_from_bytes(
-                                raw_pdf,
-                                content_type="application/pdf",
-                                keywords=("equation", "pue", "wue", "cooling", "water", "energy", "measured", "methodology", "limitation", "india"),
-                            )
-                            if extracted and len(extracted.strip()) >= 800:
-                                full_text = extracted[:14000]
-                                notes.append(f"Open-access PDF extracted ({len(full_text)} chars).")
-                    elif resp.status_code in (401, 403):
-                        notes.append(f"OA PDF URL returned HTTP {resp.status_code} (restricted; not bypassed).")
+            from . import secure_fetch
+            res_pdf = secure_fetch.fetch_public_bytes_streaming(
+                oa_pdf_url, max_bytes=MAX_FULLTEXT_PDF_BYTES, timeout_s=18.0, headers=headers,
+            )
+            ctype = (res_pdf.get("content_type") or "").lower()
+            if res_pdf["ok"] and not res_pdf.get("truncated") and ("pdf" in ctype or oa_pdf_url.lower().endswith(".pdf")):
+                extracted = re_eng.extract_clean_text_from_bytes(
+                    res_pdf["data"],
+                    content_type="application/pdf",
+                    keywords=("equation", "pue", "wue", "cooling", "water", "energy", "measured", "methodology", "limitation", "india"),
+                )
+                if extracted and len(extracted.strip()) >= 800:
+                    if len(extracted) > 14000:
+                        full_text = extracted[:14000]
+                        pdf_was_truncated = True
+                        notes.append(f"Open-access PDF selected excerpts extracted ({len(full_text)} of {len(extracted)} chars).")
+                    else:
+                        full_text = extracted
+                        notes.append(f"Open-access PDF extracted ({len(full_text)} chars).")
+            elif res_pdf.get("truncated"):
+                notes.append("Open-access PDF exceeded size cap; fell back to abstract.")
+            elif res_pdf.get("status_code") in (401, 403):
+                notes.append(f"OA PDF URL returned HTTP {res_pdf['status_code']} (restricted; not bypassed).")
+            elif res_pdf.get("error"):
+                notes.append(f"OA PDF skipped: {res_pdf['error'][:100]}")
         except Exception as exc:
             notes.append(f"OA PDF fetch skipped: {str(exc)[:100]}")
 
@@ -484,8 +506,9 @@ def retrieve_paper_content(item: Dict[str, Any]) -> Dict[str, Any]:
     pub_type_norm, peer_review_status = _classify_peer_review(pub_type, doi_n, venue, src_url, oa_venue_type)
 
     if full_text:
-        analysis_depth = "full_text"
-        access_status = "open_access_pdf"
+        # Part H: Distinguish selected keyword-ranked excerpts from complete full-text analysis!
+        analysis_depth = "selected_full_text_excerpts" if pdf_was_truncated else "full_text"
+        access_status = "open_access_pdf_excerpted" if pdf_was_truncated else "open_access_pdf"
     elif abstract and len(abstract.strip()) >= 60:
         analysis_depth = "abstract_only"
         access_status = "abstract_available"
@@ -549,8 +572,8 @@ def analyze_paper_with_gemini(
         }
 
     depth_rule = (
-        "FULL-TEXT EXCERPT PROVIDED (open-access PDF). Extract only equations, measurements, and findings explicitly present in the text."
-        if depth == "full_text"
+        "FULL-TEXT CONTENT OR SELECTED EXCERPTS PROVIDED (open-access PDF). Extract only equations, measurements, and findings explicitly present in the provided text. Note if excerpts are truncated."
+        if depth in ("full_text", "selected_full_text_excerpts")
         else "ABSTRACT ONLY PROVIDED (full text paywalled or unavailable). Do NOT fabricate equations, internal methodology coefficients, or body-table numbers not stated in the abstract. Leave relevant_equations or empirical_measurements as [] if not explicitly stated in the abstract."
     )
 

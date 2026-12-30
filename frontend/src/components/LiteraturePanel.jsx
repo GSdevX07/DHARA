@@ -2,12 +2,14 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 const DEPTH_BADGE = {
   full_text: { cls: "pe-pill pe-pill-ok", label: "Full-text analysis" },
+  selected_full_text_excerpts: { cls: "pe-pill pe-pill-ok", label: "Selected full-text excerpts" },
   abstract_only: { cls: "pe-pill pe-pill-info", label: "Abstract-only analysis" },
   metadata_only: { cls: "pe-pill pe-pill-warn", label: "Metadata only" },
 };
 
 const PEER_LABEL = {
   peer_reviewed_journal: "Peer-reviewed journal",
+  journal_peer_review_unverified: "Journal article (peer review unverified)",
   preprint_not_peer_reviewed: "Preprint (not peer-reviewed)",
   editorial_reviewed_book_chapter: "Book chapter (editorial review)",
   conference_proceedings_review: "Conference proceedings",
@@ -83,7 +85,7 @@ export default function LiteraturePanel({ authHeaders, onRunWfI, runningWfI }) {
   const counts = useMemo(() => {
     const c = { full: 0, abs: 0, meta: 0, dup: 0, acc: 0 };
     for (const it of items) {
-      if (it.analysis_depth === "full_text") c.full += 1;
+      if (it.analysis_depth === "full_text" || it.analysis_depth === "selected_full_text_excerpts") c.full += 1;
       else if (it.analysis_depth === "abstract_only") c.abs += 1;
       else c.meta += 1;
       if (it.is_already_reviewed === 1) c.dup += 1;

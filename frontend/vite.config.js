@@ -10,10 +10,10 @@ export default defineConfig({
           if (id.includes("node_modules/recharts") || id.includes("node_modules/d3-")) {
             return "vendor-charts";
           }
-          if (id.includes("node_modules/leaflet") && !id.includes("react-leaflet")) {
+          if (id.includes("node_modules/leaflet") || id.includes("node_modules/react-leaflet") || id.includes("node_modules/@react-leaflet")) {
             return "vendor-map";
           }
-          if (id.includes("node_modules/react") || id.includes("node_modules/scheduler")) {
+          if (id.includes("node_modules/react/") || id.includes("node_modules/react-dom/") || id.includes("node_modules/scheduler/")) {
             return "vendor-react";
           }
         },

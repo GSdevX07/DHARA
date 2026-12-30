@@ -60,8 +60,38 @@ export default function IndiaDirectoryExplorer({ boot, onOpenFacility }) {
     () => companyStats.filter((c) => !q || c.company.toLowerCase().includes(q)),
     [companyStats, q]
   );
+  const filteredFacilities = useMemo(() => {
+    return entities
+      .filter((e) => stateFilter === "ALL" || e.state_ut === stateFilter)
+      .filter((e) => {
+        if (!q) return true;
+        const hay = `${e.canonical_entity_id || ""} ${e.entity_name || ""} ${e.operator_label || ""} ${e.web_place || ""} ${e.district || ""} ${e.state_ut || ""}`.toLowerCase();
+        return hay.includes(q);
+      });
+  }, [entities, stateFilter, q]);
+
+  const exportFacilitiesCsv = () => {
+    const hdr = ["canonical_entity_id", "facility_name", "operator", "state_ut", "district", "city", "status", "operational_it_mw", "planned_or_uc_mw", "public_pin", "source_url"];
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const lines = [hdr.join(",")];
+    for (const e of filteredFacilities) {
+      lines.push([
+        e.canonical_entity_id, e.entity_name, e.operator_label, e.state_ut, e.district,
+        e.web_place, e.national_lifecycle, e.operational_it_mw ?? "", e.planned_or_uc_mw ?? "",
+        e.public_marker === 1 ? "Yes" : "Inventory-only", e.web_url || "",
+      ].map(esc).join(","));
+    }
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `india_data_centers_public_export_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const mwText = (v) => (v != null && Number.isFinite(Number(v)) && Number(v) > 0 ? `${Number(v).toLocaleString()} MW` : "Not reported");
+  const sitesText = (n) => `${n} ${Number(n) === 1 ? "site" : "sites"}`;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
@@ -103,7 +133,8 @@ export default function IndiaDirectoryExplorer({ boot, onOpenFacility }) {
         {/* Controls */}
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12, alignItems: "center" }}>
           {[
-            ["state", "By State (36)"],
+            ["facilities", `All Sites (${entities.length})`],
+            ["state", `By State (${stateStats.length})`],
             ["district", `By District (${districtStats.length})`],
             ["city", `By City (${cityStats.length})`],
             ["company", `By Company (${companyStats.length})`],
@@ -112,7 +143,7 @@ export default function IndiaDirectoryExplorer({ boot, onOpenFacility }) {
               {lbl}
             </button>
           ))}
-          {(level === "district" || level === "city") && (
+          {(level === "facilities" || level === "district" || level === "city") && (
             <select className="input" style={{ maxWidth: 200 }} value={stateFilter} onChange={(e) => setStateFilter(e.target.value)} aria-label="Filter by state">
               <option value="ALL">All states &amp; UTs</option>
               {stateStats.map((s) => <option key={s.state_ut} value={s.state_ut}>{s.state_ut}</option>)}
@@ -120,12 +151,62 @@ export default function IndiaDirectoryExplorer({ boot, onOpenFacility }) {
           )}
           <input
             className="input"
-            style={{ maxWidth: 250, marginLeft: "auto" }}
-            placeholder={`Search ${level}...`}
+            style={{ maxWidth: 270, marginLeft: "auto" }}
+            placeholder={level === "facilities" ? "Search name, company, city, ID..." : `Search ${level}...`}
+            aria-label={level === "facilities" ? "Search individual data centers" : `Search ${level}`}
             value={searchQ}
             onChange={(e) => setSearchQ(e.target.value)}
           />
+          {level === "facilities" && (
+            <button type="button" className="btn-secondary" onClick={exportFacilitiesCsv} title="Export filtered public records with sources and units as CSV">
+              Export CSV
+            </button>
+          )}
         </div>
+
+        {/* Individual Facilities Search Table (ISS-15 / Part J / Part K) */}
+        {level === "facilities" && (
+          <div className="table-scroll" style={{ maxHeight: 460 }}>
+            <div className="muted-footnote" style={{ marginBottom: 6 }}>
+              Showing {Math.min(filteredFacilities.length, 200)} of {filteredFacilities.length} matching records. Missing values are never shown as zero.
+            </div>
+            <table style={{ fontSize: "0.82rem" }}>
+              <thead>
+                <tr>
+                  <th>Facility</th>
+                  <th>Operator</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                  <th>Operating MW</th>
+                  <th>Planned MW</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredFacilities.slice(0, 200).map((e) => (
+                  <tr key={e.canonical_entity_id}>
+                    <td>
+                      <strong>{e.entity_name}</strong>
+                      <br /><small style={{ color: "#64748b" }}>{e.canonical_entity_id}</small>
+                    </td>
+                    <td>{e.operator_label || "Not reported"}</td>
+                    <td>{[e.web_place || e.district, e.state_ut].filter(Boolean).join(", ")}</td>
+                    <td>{friendlyLifecycle(e.national_lifecycle)}</td>
+                    <td>{mwText(e.operational_it_mw)}</td>
+                    <td>{mwText(e.planned_or_uc_mw)}</td>
+                    <td>
+                      {onOpenFacility ? (
+                        <button type="button" className="btn-secondary" style={{ padding: "3px 9px", fontSize: "0.75rem" }} onClick={() => onOpenFacility(e.canonical_entity_id)}>
+                          Details
+                        </button>
+                      ) : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
         {/* Tables */}
         {level === "state" && (
@@ -150,8 +231,8 @@ export default function IndiaDirectoryExplorer({ boot, onOpenFacility }) {
                     <td>{s.under_construction_projects} building • {s.proposed_or_planned_projects} planned</td>
                     <td>{mwText(s.reported_operational_it_mw)}</td>
                     <td>{mwText(s.reported_planned_or_uc_mw)}</td>
-                    <td>{s.water_disclosures_available} sites</td>
-                    <td>{s.electricity_disclosures_available} sites</td>
+                    <td>{sitesText(s.water_disclosures_available)}</td>
+                    <td>{sitesText(s.electricity_disclosures_available)}</td>
                   </tr>
                 ))}
               </tbody>

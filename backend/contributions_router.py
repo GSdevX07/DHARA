@@ -1285,6 +1285,13 @@ def withdraw_my_consent(reference_code: str, user: Dict[str, Any] = Depends(_req
 
 @router.get("/contributors")
 def list_public_contributors():
+    """Part E / ISS-06 contributor recognition policy:
+      - Factual research contributions (correction, missing_data, new_facility) are
+        recognized publicly ONLY AFTER explicit overlay publication (approval_status='published')
+        AND explicit opt-in consent.
+      - Website suggestions (feature, problem) distinguish 'accepted' vs 'implemented'.
+      - Anonymous contributors and withdrawn consent are strictly excluded.
+    """
     conn = get_contrib_conn()
     try:
         rows = _rows(
@@ -1293,26 +1300,41 @@ def list_public_contributors():
                 SELECT MAX(ct.display_name) AS display_name,
                        MAX(ct.organization_self_reported) AS organization_self_reported,
                        MAX(ct.public_profile_url) AS public_profile_url,
-                       SUM(CASE WHEN c.status = 'accepted' THEN 1 ELSE 0 END) AS accepted_count,
-                       SUM(CASE WHEN c.status = 'implemented' THEN 1 ELSE 0 END) AS implemented_count,
+                       SUM(CASE
+                           WHEN c.category IN ('correction','missing_data','new_facility')
+                                AND EXISTS (
+                                    SELECT 1 FROM approved_research_overlay ov
+                                    WHERE ov.contribution_id = c.id AND ov.approval_status = 'published'
+                                ) THEN 1
+                           ELSE 0
+                       END) AS published_research_count,
+                       SUM(CASE WHEN c.category IN ('feature','problem') AND c.status = 'accepted' THEN 1 ELSE 0 END) AS accepted_suggestions_count,
+                       SUM(CASE WHEN c.category IN ('feature','problem') AND c.status = 'implemented' THEN 1 ELSE 0 END) AS implemented_count,
                        GROUP_CONCAT(DISTINCT c.category) AS categories
                 FROM contributors ct
                 JOIN contributions c ON c.contributor_id = ct.id
                 WHERE ct.recognition_consent = 1
                   AND ct.is_anonymous = 0
-                  AND c.status IN ('accepted', 'implemented')
+                  AND (
+                      (c.category IN ('correction','missing_data','new_facility')
+                       AND EXISTS (
+                           SELECT 1 FROM approved_research_overlay ov
+                           WHERE ov.contribution_id = c.id AND ov.approval_status = 'published'
+                       ))
+                      OR (c.category IN ('feature','problem') AND c.status IN ('accepted','implemented'))
+                  )
                 GROUP BY COALESCE('g:' || ct.google_user_id, 'c:' || ct.id)
-                HAVING (accepted_count + implemented_count) > 0
-                ORDER BY (accepted_count + implemented_count) DESC, display_name ASC
+                HAVING (published_research_count + accepted_suggestions_count + implemented_count) > 0
+                ORDER BY (published_research_count + implemented_count + accepted_suggestions_count) DESC, display_name ASC
                 """
             )
         )
         items = []
         for r in rows:
             cats = set((r.get("categories") or "").split(",")) - {""}
-            if "correction" in cats:
+            if "correction" in cats and int(r["published_research_count"] or 0) > 0:
                 badge = "Data Accuracy Contributor"
-            elif "missing_data" in cats or "new_facility" in cats:
+            elif ("missing_data" in cats or "new_facility" in cats) and int(r["published_research_count"] or 0) > 0:
                 badge = "Research Data Contributor"
             elif "feature" in cats:
                 badge = "Platform Improvement Contributor"
@@ -1324,10 +1346,15 @@ def list_public_contributors():
                 "organization_note": "Self-reported" if r["organization_self_reported"] else None,
                 "public_profile_url": r["public_profile_url"],
                 "recognition_category": badge,
-                "accepted_contributions": int(r["accepted_count"] or 0),
+                "accepted_contributions": int(r["published_research_count"] or 0),
+                "accepted_suggestions": int(r["accepted_suggestions_count"] or 0),
                 "implemented_suggestions": int(r["implemented_count"] or 0),
             })
-        return {"contributors": items, "count": len(items)}
+        return {
+            "contributors": items,
+            "count": len(items),
+            "recognition_policy": "Factual research contributors appear only after explicit publication and opt-in consent.",
+        }
     finally:
         conn.close()
 
@@ -1573,16 +1600,56 @@ def admin_review_submission(contrib_id: int, req: ReviewActionRequest, admin_lab
             change_map = {
                 "correction": "corrected_value",
                 "missing_data": "missing_data_added",
-                "new_facility": "facility_suggested_approved",
+                "new_facility": "new_facility",  # Unified canonical contract with evidence_overlay & automation_router (ISS-01 / Part D1)
             }
+            meta_json = None
+            if row["category"] == "new_facility":
+                try:
+                    extra = json.loads(row["extra_json"] or "{}") if row["extra_json"] else {}
+                except Exception:
+                    extra = {}
+                op_mw = None
+                pl_mw = None
+                pk = (row["parameter_key"] or "").lower()
+                pv = _sanitize_text(req.corrected_value, 120) if req.corrected_value is not None else (row["proposed_value_text"] or "")
+                try:
+                    pv_num = float(str(pv).replace(",", "").strip()) if pv else None
+                except ValueError:
+                    pv_num = None
+                op_status = (extra.get("operational_status") or "announced").strip()
+                is_op_status = any(k in op_status.lower() for k in ("operat", "live", "commission", "active"))
+                if pv_num is not None and pv_num > 0:
+                    if "plan" in (row["measurement_boundary"] or "").lower() or not is_op_status:
+                        pl_mw = pv_num
+                    else:
+                        op_mw = pv_num
+                meta_obj = {
+                    "facility_name": row["facility_name_snapshot"] or "Published facility",
+                    "operator": extra.get("operator") or "Unknown operator",
+                    "parent_company": extra.get("parent_company") or None,
+                    "state_ut": extra.get("state_ut") or "India",
+                    "district": extra.get("district") or None,
+                    "city": extra.get("city") or None,
+                    "operational_status": op_status,
+                    "operational_capacity_mw": op_mw,
+                    "planned_capacity_mw": pl_mw,
+                    "source_url": prim_src["url"] if prim_src else None,
+                    "source_title": prim_src["label"] if prim_src else "Community primary source",
+                    # Part D6: Never auto-expose community coordinates without explicit verified authorization
+                    "public_location_eligible": False,
+                    "precision_class": "None",
+                    "location_basis": "Inventory-only (community submission; verified public pin not authorized)",
+                    "submission_source": "community_contribution",
+                }
+                meta_json = json.dumps(meta_obj)
             ov_cur = conn.execute(
                 """
                 INSERT INTO approved_research_overlay(
                     contribution_id, reference_code, canonical_entity_id, facility_name,
                     parameter_key, original_value, original_source, new_value, new_unit,
                     new_source_url, new_source_label, reporting_period, measurement_boundary,
-                    verification_notes, change_type, approval_status, conflict_flag, approved_at
-                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'approved',?,?)
+                    verification_notes, change_type, approval_status, conflict_flag, approved_at, metadata_json
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'approved',?,?,?)
                 """,
                 (
                     contrib_id,
@@ -1602,6 +1669,7 @@ def admin_review_submission(contrib_id: int, req: ReviewActionRequest, admin_lab
                     change_map[row["category"]],
                     1 if (req.conflict_flag or action == "quarantine_conflict") else 0,
                     now,
+                    meta_json,
                 ),
             )
             overlay_id = ov_cur.lastrowid
@@ -1626,25 +1694,50 @@ def admin_publish_overlay(overlay_id: int, admin_label: str = Depends(_require_a
     now = _now_iso()
     conn = get_contrib_conn()
     try:
+        conn.execute("BEGIN IMMEDIATE")
         ov = conn.execute("SELECT * FROM approved_research_overlay WHERE id = ?", (overlay_id,)).fetchone()
         if not ov:
+            conn.rollback()
             raise HTTPException(status_code=404, detail="Overlay entry not found.")
         if ov["approval_status"] != "approved":
+            conn.rollback()
             raise HTTPException(status_code=400, detail=f"Only 'approved' entries can be published (current: {ov['approval_status']}).")
+        # Part D5: Block silent publication of conflicting evidence
+        if int(ov["conflict_flag"] or 0) == 1:
+            conn.rollback()
+            raise HTTPException(status_code=409, detail="Conflicting evidence cannot be silently published. Resolve conflict first.")
+        # Part D1/D5: Atomically allocate a canonical PUB-DC-XXXX ID for community new_facility entries lacking one
+        assigned_cid = (ov["canonical_entity_id"] or "").strip() or None
+        if ov["change_type"] in ("new_facility", "facility_suggested_approved") and not assigned_cid:
+            existing_pub = conn.execute("SELECT canonical_entity_id FROM approved_research_overlay WHERE canonical_entity_id LIKE 'PUB-DC-%'").fetchall()
+            max_n = 0
+            for er in existing_pub:
+                m = re.match(r"PUB-DC-(\d+)$", str(er[0] or ""))
+                if m:
+                    max_n = max(max_n, int(m.group(1)))
+            assigned_cid = f"PUB-DC-{max_n + 1:04d}"
+            conn.execute("UPDATE approved_research_overlay SET canonical_entity_id = ? WHERE id = ?", (assigned_cid, overlay_id))
+            if ov["contribution_id"]:
+                conn.execute("UPDATE contributions SET canonical_entity_id = ? WHERE id = ? AND canonical_entity_id IS NULL", (assigned_cid, ov["contribution_id"]))
         # Supersede any prior published entry for the same entity + parameter (preserving history!)
-        if ov["canonical_entity_id"] and ov["parameter_key"]:
+        if assigned_cid and ov["parameter_key"]:
             conn.execute(
                 "UPDATE approved_research_overlay SET approval_status = 'superseded', superseded_by_id = ? WHERE canonical_entity_id = ? AND parameter_key = ? AND approval_status = 'published' AND id != ?",
-                (overlay_id, ov["canonical_entity_id"], ov["parameter_key"], overlay_id),
+                (overlay_id, assigned_cid, ov["parameter_key"], overlay_id),
             )
         conn.execute(
             "UPDATE approved_research_overlay SET approval_status = 'published', published_at = ? WHERE id = ?",
             (now, overlay_id),
         )
-        _audit(conn, admin_label, "overlay_published", "overlay", str(overlay_id), {"reference_code": ov["reference_code"]})
-        _emit_event(conn, "overlay.published", ov["contribution_id"], ov["reference_code"], {"overlay_id": overlay_id})
+        _audit(conn, admin_label, "overlay_published", "overlay", str(overlay_id), {"reference_code": ov["reference_code"], "canonical_entity_id": assigned_cid})
+        _emit_event(conn, "overlay.published", ov["contribution_id"], ov["reference_code"], {"overlay_id": overlay_id, "canonical_entity_id": assigned_cid})
         conn.commit()
-        return {"ok": True, "overlay_id": overlay_id, "approval_status": "published", "published_at": now}
+        return {"ok": True, "overlay_id": overlay_id, "canonical_entity_id": assigned_cid, "approval_status": "published", "published_at": now}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        conn.rollback()
+        raise HTTPException(status_code=500, detail=f"Publication failed atomically: {exc}") from exc
     finally:
         conn.close()
 
@@ -1657,19 +1750,35 @@ def admin_rollback_overlay(overlay_id: int, req: RollbackRequest, admin_label: s
     now = _now_iso()
     conn = get_contrib_conn()
     try:
+        conn.execute("BEGIN IMMEDIATE")
         ov = conn.execute("SELECT * FROM approved_research_overlay WHERE id = ?", (overlay_id,)).fetchone()
         if not ov:
+            conn.rollback()
             raise HTTPException(status_code=404, detail="Overlay entry not found.")
         if ov["approval_status"] not in ("published", "approved"):
+            conn.rollback()
             raise HTTPException(status_code=400, detail=f"Cannot roll back entry with status '{ov['approval_status']}'.")
         conn.execute(
             "UPDATE approved_research_overlay SET approval_status = 'rolled_back', rolled_back_at = ?, rollback_reason = ? WHERE id = ?",
             (now, reason, overlay_id),
         )
-        _audit(conn, admin_label, "overlay_rolled_back", "overlay", str(overlay_id), {"reference_code": ov["reference_code"], "reason": reason})
-        _emit_event(conn, "overlay.rolled_back", ov["contribution_id"], ov["reference_code"], {"overlay_id": overlay_id})
+        # Part D5: Restore the prior superseded overlay entry if one exists!
+        restored_id = None
+        if ov["approval_status"] == "published":
+            prev_sup = conn.execute(
+                "SELECT id FROM approved_research_overlay WHERE superseded_by_id = ? AND approval_status = 'superseded' ORDER BY id DESC LIMIT 1",
+                (overlay_id,),
+            ).fetchone()
+            if prev_sup:
+                restored_id = int(prev_sup["id"])
+                conn.execute(
+                    "UPDATE approved_research_overlay SET approval_status = 'published', superseded_by_id = NULL WHERE id = ?",
+                    (restored_id,),
+                )
+        _audit(conn, admin_label, "overlay_rolled_back", "overlay", str(overlay_id), {"reference_code": ov["reference_code"], "reason": reason, "restored_overlay_id": restored_id})
+        _emit_event(conn, "overlay.rolled_back", ov["contribution_id"], ov["reference_code"], {"overlay_id": overlay_id, "restored_overlay_id": restored_id})
         conn.commit()
-        return {"ok": True, "overlay_id": overlay_id, "approval_status": "rolled_back"}
+        return {"ok": True, "overlay_id": overlay_id, "approval_status": "rolled_back", "restored_overlay_id": restored_id}
     finally:
         conn.close()
 

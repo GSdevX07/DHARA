@@ -142,32 +142,11 @@ def _detect_prompt_injection(text: str) -> List[str]:
 
 
 def _validate_safe_public_url(raw_url: str) -> Tuple[bool, str]:
+    from . import secure_fetch
     u = (raw_url or "").strip()
-    if not u:
-        return False, "Empty URL"
-    parsed = urlparse(u)
-    if parsed.scheme not in ("http", "https") or not parsed.netloc:
-        return False, "Only http:// and https:// URLs are permitted"
-    host = (parsed.hostname or "").lower().strip()
-    if not host:
-        return False, "Missing hostname"
-    if host in ("localhost", "127.0.0.1", "::1", "0.0.0.0", "metadata.google.internal") or host.endswith(".local"):
-        return False, "Private or localhost URL blocked (SSRF guard)"
-    try:
-        ip = ipaddress.ip_address(host)
-        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
-            return False, "Non-public IP address blocked (SSRF guard)"
-    except ValueError:
-        # Resolve hostname to ensure it does not point to a private/metadata IP
-        try:
-            infos = socket.getaddrinfo(host, None, proto=socket.IPPROTO_TCP)
-            for info in infos:
-                addr = info[4][0]
-                ip = ipaddress.ip_address(addr)
-                if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
-                    return False, f"Hostname resolves to non-public IP {addr} (SSRF guard)"
-        except socket.gaierror:
-            return False, "DNS lookup failed for hostname"
+    ok, reason, _ips = secure_fetch.validate_public_url(u)
+    if not ok:
+        return False, reason
     return True, u[:1000]
 
 
@@ -217,17 +196,37 @@ def _safe_http_get(
         try:
             current = clean_url
             for _ in range(4):
+                ok_hop, hop_reason = _validate_safe_public_url(current)
+                if not ok_hop:
+                    return {"ok": False, "url": clean_url, "status_code": None, "classification": "source_unavailable", "error": f"Blocked unsafe destination: {hop_reason}", "text": "", "content_hash": None, "not_modified": False, "rate_limited": False}
                 with httpx.Client(timeout=timeout, follow_redirects=False, headers=req_headers) as client:
-                    resp = client.get(current)
-                if resp.status_code in (301, 302, 303, 307, 308):
-                    loc = resp.headers.get("location", "")
+                    with client.stream("GET", current) as resp:
+                        status_code = resp.status_code
+                        hdrs = dict(resp.headers)
+                        if status_code in (301, 302, 303, 307, 308, 304, 429) or status_code >= 500:
+                            raw_bytes = b""
+                        else:
+                            chunks = []
+                            total = 0
+                            for chunk in resp.iter_bytes(chunk_size=65536):
+                                if total + len(chunk) > MAX_FETCH_BYTES:
+                                    rem = MAX_FETCH_BYTES - total
+                                    if rem > 0:
+                                        chunks.append(chunk[:rem])
+                                        total += rem
+                                    break
+                                chunks.append(chunk)
+                                total += len(chunk)
+                            raw_bytes = b"".join(chunks)
+                if status_code in (301, 302, 303, 307, 308):
+                    loc = hdrs.get("location", "")
                     next_url = urljoin(current, loc)
                     ok_next, next_reason = _validate_safe_public_url(next_url)
                     if not ok_next:
-                        return {"ok": False, "url": clean_url, "status_code": resp.status_code, "classification": "source_unavailable", "error": f"Blocked unsafe redirect: {next_reason}", "text": "", "content_hash": None, "not_modified": False, "rate_limited": False}
+                        return {"ok": False, "url": clean_url, "status_code": status_code, "classification": "source_unavailable", "error": f"Blocked unsafe redirect: {next_reason}", "text": "", "content_hash": None, "not_modified": False, "rate_limited": False}
                     current = next_url
                     continue
-                if resp.status_code == 304:
+                if status_code == 304:
                     return {
                         "ok": True,
                         "url": current,
@@ -243,7 +242,7 @@ def _safe_http_get(
                         "not_modified": True,
                         "rate_limited": False,
                     }
-                if resp.status_code == 429:
+                if status_code == 429:
                     # Honor rate limits immediately without hammering
                     return {
                         "ok": False,
@@ -256,26 +255,25 @@ def _safe_http_get(
                         "not_modified": False,
                         "rate_limited": True,
                     }
-                if resp.status_code >= 500 and attempt < max_retries:
+                if status_code >= 500 and attempt < max_retries:
                     time.sleep(min(2 ** attempt, 4))
-                    last_err = f"HTTP {resp.status_code}"
+                    last_err = f"HTTP {status_code}"
                     break
-                raw_bytes = resp.content[:MAX_FETCH_BYTES]
-                ctype = resp.headers.get("content-type", "")
+                ctype = hdrs.get("content-type", "")
                 text = raw_bytes.decode("utf-8", errors="replace") if ("text" in ctype or "json" in ctype or "xml" in ctype or not ctype) else ""
                 chash = hashlib.sha256(raw_bytes).hexdigest()
                 return {
-                    "ok": 200 <= resp.status_code < 300,
+                    "ok": 200 <= status_code < 300,
                     "url": current,
-                    "status_code": resp.status_code,
+                    "status_code": status_code,
                     "content_type": ctype[:120],
                     "size_bytes": len(raw_bytes),
-                    "etag": resp.headers.get("etag"),
-                    "last_modified": resp.headers.get("last-modified"),
+                    "etag": hdrs.get("etag"),
+                    "last_modified": hdrs.get("last-modified"),
                     "content_hash": chash,
                     "text": text,
-                    "classification": "source_accessible" if 200 <= resp.status_code < 300 else "source_unavailable",
-                    "error": None if 200 <= resp.status_code < 300 else f"HTTP {resp.status_code}",
+                    "classification": "source_accessible" if 200 <= status_code < 300 else "source_unavailable",
+                    "error": None if 200 <= status_code < 300 else f"HTTP {status_code}",
                     "not_modified": False,
                     "rate_limited": False,
                 }

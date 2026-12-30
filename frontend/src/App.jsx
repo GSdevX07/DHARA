@@ -286,7 +286,11 @@ export default function App() {
     fetch("/api/entities", { signal: ctrl.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("entities"))))
       .then((d) => setEntities(d.entities || []))
-      .catch(() => {});
+      .catch((e) => {
+        if (e.name !== "AbortError") {
+          setHealthError((prev) => prev || "Global reference entities couldn't be loaded right now.");
+        }
+      });
     fetch("/api/v8/india-map/bootstrap", { signal: ctrl.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("v8"))))
       .then(setV6Boot)

@@ -57,19 +57,78 @@ export default function ResourceCalculatorPage({ entities = [], climateHubs = []
     [states]
   );
 
+  const [calcMode, setCalcMode] = useState("scenario"); // "scenario" | "facility"
+  const [facilityNote, setFacilityNote] = useState("");
+
+  const STATE_TO_HUB = {
+    Maharashtra: "Mumbai",
+    "Tamil Nadu": "Chennai",
+    Telangana: "Hyderabad",
+    "Andhra Pradesh": "Hyderabad",
+    Karnataka: "Bengaluru",
+    Delhi: "Delhi NCR",
+    Haryana: "Gurugram",
+    "Uttar Pradesh": "Noida",
+    Gujarat: "Ahmedabad",
+    "West Bengal": "Kolkata",
+    Kerala: "Kochi",
+  };
+
   const handleLoadFacility = (cid) => {
     setSelectedFacility(cid);
+    if (!cid) {
+      setCalcMode("scenario");
+      setFacilityNote("");
+      setForm(DEFAULTS);
+      return;
+    }
     const e = entities.find((x) => x.canonical_entity_id === cid);
     if (!e) return;
-    setForm((prev) => ({
-      ...prev,
+    setCalcMode("facility");
+    const resolvedHub = STATE_TO_HUB[e.state_ut] || "Mumbai";
+    const missing = [];
+    if (!(e.operational_it_mw && e.operational_it_mw > 0)) missing.push("operational IT MW");
+    if (!e.cooling_technology) missing.push("verified cooling technology");
+    missing.push("actual load factor (scenario assumption only)");
+    missing.push("metered operational PUE (scenario assumption only)");
+    // Part B5: Reset ALL unrelated fields from any previously selected facility!
+    setForm({
+      ...DEFAULTS,
       it_mw: e.operational_it_mw && e.operational_it_mw > 0 ? e.operational_it_mw : "",
       planned_it_mw: e.planned_or_uc_mw && e.planned_or_uc_mw > 0 ? e.planned_or_uc_mw : 0,
       racks: e.rack_count && e.rack_count > 0 ? e.rack_count : "",
       gross_mw: e.gross_electrical_mw && e.gross_electrical_mw > 0 ? e.gross_electrical_mw : "",
+      hall_sqft: "",
       building_sqft: e.floor_area_sqft && e.floor_area_sqft > 0 ? e.floor_area_sqft : "",
-      state_ut: e.state_ut || prev.state_ut,
-    }));
+      state_ut: e.state_ut || "Maharashtra",
+      city_hub: hubOptions.includes(resolvedHub) ? resolvedHub : hubOptions[0],
+      load_factor: 0.50, // Shared blind V1.6 midpoint (0.30-0.70) — labeled explicitly as assumption!
+      pue: 1.50,
+      renewable_share_pct: 0,
+    });
+    setFacilityNote(
+      `Loaded verified fields for ${e.entity_name} (${e.canonical_entity_id}) in ${e.state_ut || "India"} (hub: ${resolvedHub}). Previous facility assumptions were reset. Missing / assumed inputs: ${missing.join(", ")}.`
+    );
+  };
+
+  const downloadCalculationExplanation = () => {
+    if (!output) return;
+    const payload = {
+      exported_at: new Date().toISOString(),
+      mode: calcMode,
+      selected_facility: selectedFacility || null,
+      classification: "CONDITIONAL_SCENARIO_NOT_MEASUREMENT",
+      inputs: form,
+      outputs: output,
+      disclaimer: "Calculated values are conditional scenarios based on user or default assumptions, NOT metered facility measurements.",
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `aecpi_calculation_explanation_${selectedFacility || "scenario"}_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const runCalc = async (override) => {
@@ -153,10 +212,25 @@ export default function ResourceCalculatorPage({ entities = [], climateHubs = []
       <div className="calc-layout-grid">
         {/* Left Column: Inputs */}
         <div className="card" style={{ marginBottom: 0 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 14 }}>
-            <h3 style={{ margin: 0, fontSize: "1.06rem" }}>Scenario Inputs</h3>
-            <span className="pe-pill pe-pill-warn">Hypothetical</span>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
+            <h3 style={{ margin: 0, fontSize: "1.06rem" }}>{calcMode === "facility" ? "Facility Evidence Assessment" : "Scenario Inputs"}</h3>
+            <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <span className={calcMode === "facility" ? "pe-pill pe-pill-info" : "pe-pill pe-pill-warn"}>
+                {calcMode === "facility" ? "Facility + Assumptions" : "Hypothetical"}
+              </span>
+              {output && (
+                <button type="button" className="btn-secondary" style={{ padding: "3px 8px", fontSize: "0.74rem" }} onClick={downloadCalculationExplanation}>
+                  Download JSON
+                </button>
+              )}
+            </div>
           </div>
+
+          {facilityNote && (
+            <div className="subcard" style={{ marginBottom: 12, fontSize: "0.8rem", background: "var(--surface-soft)" }}>
+              {facilityNote}
+            </div>
+          )}
 
           <label className="calc-lbl" style={{ marginBottom: 14 }}>
             Start from a documented facility (optional)
@@ -192,7 +266,7 @@ export default function ResourceCalculatorPage({ entities = [], climateHubs = []
               <input
                 type="range"
                 min="0.05"
-                max="1"
+                max="0.95"
                 step="0.05"
                 value={form.load_factor}
                 onChange={(e) => setForm({ ...form, load_factor: e.target.value })}

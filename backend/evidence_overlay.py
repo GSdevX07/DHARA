@@ -145,18 +145,22 @@ def _map_status_to_lifecycle(status_raw: str) -> str:
 
 
 def get_published_new_facilities() -> List[Dict[str, Any]]:
-    """Return normalized dicts for all explicitly PUBLISHED new_facility overlay rows."""
+    """Return normalized dicts for all explicitly PUBLISHED new-facility overlay rows
+    from BOTH n8n automation ('new_facility') and community submissions
+    ('facility_suggested_approved')."""
     out: List[Dict[str, Any]] = []
     seen_ids = set()
     for row in get_all_published_overlays():
-        if row.get("change_type") != "new_facility" or row.get("conflict_flag"):
+        if row.get("change_type") not in ("new_facility", "facility_suggested_approved") or row.get("conflict_flag"):
             continue
         cid = (row.get("canonical_entity_id") or "").strip()
         if not cid or cid in seen_ids:
             continue
         seen_ids.add(cid)
         meta = _parse_metadata(row.get("metadata_json"))
-        pub_loc_ok = bool(meta.get("public_location_eligible")) and _valid_india_coords(meta.get("display_lat"), meta.get("display_lon"))
+        # Strict public location authorization (Part D6): require explicit flag + provenance + valid India bounds
+        has_provenance = bool((meta.get("location_basis") or row.get("new_source_url") or "").strip())
+        pub_loc_ok = bool(meta.get("public_location_eligible")) and has_provenance and _valid_india_coords(meta.get("display_lat"), meta.get("display_lon"))
         lat = _safe_float(meta.get("display_lat")) if pub_loc_ok else None
         lon = _safe_float(meta.get("display_lon")) if pub_loc_ok else None
         op_status = meta.get("operational_status") or row.get("new_value") or "announced"
@@ -448,4 +452,16 @@ def apply_overlay_to_entity_summary(entity: Dict[str, Any], updates: List[Dict[s
         elif pk == "operational_status" and nv:
             out.setdefault("original_national_lifecycle", out.get("national_lifecycle"))
             out["national_lifecycle"] = nv
+        elif pk in ("cooling_technology", "cooling_type") and nv:
+            out.setdefault("original_cooling_technology", out.get("cooling_technology"))
+            out["cooling_technology"] = nv
+        elif pk in ("pue", "wue", "water_source", "renewable_energy", "external_heat_rejection", "water_recycling") and nv:
+            out[pk] = nv
+            out.setdefault("overlay_parameters", {})[pk] = {
+                "value": nv,
+                "unit": u.get("new_unit"),
+                "reporting_period": u.get("reporting_period"),
+                "measurement_boundary": u.get("measurement_boundary"),
+                "source_url": u.get("new_source_url"),
+            }
     return out

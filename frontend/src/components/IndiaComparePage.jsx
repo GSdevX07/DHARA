@@ -131,22 +131,22 @@ export default function IndiaComparePage({ entities = [], onOpenFacility }) {
       {loading && <p className="muted-meta">Loading comparison...</p>}
 
       {facs.length >= 2 && (
-        <div className="table-scroll">
-          <table style={{ fontSize: "0.83rem" }}>
+        <div className="table-scroll" style={{ overflowX: "auto" }}>
+          <table style={{ fontSize: "0.82rem", width: "100%", tableLayout: "fixed" }}>
             <thead>
               <tr>
-                <th style={{ minWidth: 190 }}>What we're comparing</th>
+                <th style={{ width: "22%", minWidth: 130, wordBreak: "break-word" }}>What we&apos;re comparing</th>
                 {facs.map((f) => (
-                  <th key={f.info.canonical_entity_id} style={{ minWidth: 210 }}>
+                  <th key={f.info.canonical_entity_id} style={{ width: `${78 / facs.length}%`, minWidth: 150, wordBreak: "break-word" }}>
                     <button
                       type="button"
                       className="btn-link"
-                      style={{ color: "#142c4c", fontSize: "0.9rem" }}
+                      style={{ color: "var(--text)", fontSize: "0.86rem", textAlign: "left" }}
                       onClick={() => onOpenFacility && onOpenFacility(f.info.canonical_entity_id)}
                     >
                       {f.info.entity_name}
                     </button>
-                    <div style={{ fontWeight: 400, fontSize: "0.76rem", color: "#5b6b7f" }}>
+                    <div style={{ fontWeight: 400, fontSize: "0.74rem", color: "#5b6b7f" }}>
                       {f.info.district ? `${f.info.district}, ` : ""}{f.info.state_ut}
                     </div>
                   </th>

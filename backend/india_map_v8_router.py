@@ -29,6 +29,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
 
 from . import aec_pi_engine as aec
+from . import aecpi_accounting_v22f as acc22f
 from . import evidence_overlay
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -372,10 +373,36 @@ def v8_bootstrap():
                 feats.append({"type": "Feature", "geometry": f.get("geometry"), "properties": p})
             boundaries = {"type": "FeatureCollection", "metadata": gj.get("metadata", {}), "features": feats}
 
-        # Recompute effective operating IT totals when published community overlays exist
-        eff_op_mw_vals = [float(e["operational_it_mw"]) for e in entities if e.get("operational_it_mw") is not None and float(e["operational_it_mw"]) > 0]
-        eff_op_mw_total = round(sum(eff_op_mw_vals), 3) if overlay_by_id else recon_sum["reconciled_operational_it_mw"]
-        eff_op_mw_count = len(eff_op_mw_vals) if overlay_by_id else recon_sum["reconciled_operational_it_facilities"]
+        # Part D2: Start from reconciled capacity baseline and apply ONLY non-conflicting
+        # published capacity deltas + published operating new_facility capacities.
+        # Unrelated published corrections (cooling, name, operator, etc.) MUST NOT alter national totals!
+        eff_op_mw_total = float(recon_sum["reconciled_operational_it_mw"])
+        eff_op_mw_count = int(recon_sum["reconciled_operational_it_facilities"])
+        for cid, ups in overlay_by_id.items():
+            if cid not in recon_by_id:
+                continue  # New facilities handled separately below
+            base_mw = recon_by_id[cid].get("reconciled_operational_it_mw")
+            seen_cap = False
+            for u in ups:
+                if seen_cap or u.get("conflict_flag"):
+                    continue
+                if u.get("parameter_key") in ("it_capacity_mw", "operational_it_mw"):
+                    fval = evidence_overlay._safe_float(u.get("new_value"))
+                    if fval is not None and fval >= 0:
+                        seen_cap = True
+                        old_pos = base_mw is not None and base_mw > 0
+                        new_pos = fval > 0
+                        eff_op_mw_total = eff_op_mw_total - (base_mw if old_pos else 0.0) + (fval if new_pos else 0.0)
+                        if not old_pos and new_pos:
+                            eff_op_mw_count += 1
+                        elif old_pos and not new_pos:
+                            eff_op_mw_count -= 1
+        for nf in pub_new_facs:
+            nmw = nf.get("operational_it_mw")
+            if nf.get("national_proposed_operating") == 1 and nmw is not None and nmw > 0:
+                eff_op_mw_total += float(nmw)
+                eff_op_mw_count += 1
+        eff_op_mw_total = round(max(0.0, eff_op_mw_total), 3)
 
         summary = {
             "total_records": len(entities),
@@ -525,6 +552,30 @@ def v8_facility_detail(entity_id: str):
         recon = aec.reconcile_capacity_dataset(conn, rconn)
         recon_info = recon["by_entity"].get(cid, {})
         abstention = aec.evaluate_facility_abstention(ent, cap_row, recon_info, has_cool, has_met_e, has_met_w, has_valid_pue)
+        # Part B2: Reconcile legacy 0.45-0.80 abstention text to accepted V1.6 blind load range 0.30-0.70
+        # without altering the protected aec_pi_engine.py SHA-256 baseline.
+        _op_mw_rec = recon_info.get("reconciled_operational_it_mw")
+        _is_isl = ent.get("state_ut") in acc22f.ISLAND_JURISDICTIONS
+        _is_rest = int(ent.get("is_sensitive_withheld") or 0) == 1
+        if _op_mw_rec and _op_mw_rec > 0 and not _is_rest and not has_met_e:
+            _lf_lo = acc22f.SCENARIO_CONFIG_V22F["blind_load_factor_low"]
+            _lf_hi = acc22f.SCENARIO_CONFIG_V22F["blind_load_factor_high"]
+            _p_lo = acc22f.SCENARIO_CONFIG_V22F["blind_pue_low"]
+            _p_hi = acc22f.SCENARIO_CONFIG_V22F["blind_pue_high"]
+            _e_lo = round(_op_mw_rec * _lf_lo * 8760 * _p_lo)
+            _e_hi = round(_op_mw_rec * _lf_hi * 8760 * _p_hi)
+            abstention["decisions"]["M2_electricity"]["message"] = (
+                f"Conditional annual range (blind load {_lf_lo:.2f}–{_lf_hi:.2f}, PUE {_p_lo:.2f}–{_p_hi:.2f}): "
+                f"{_e_lo:,}–{_e_hi:,} MWh/yr (scenario only — not actual usage)."
+            )
+            abstention["decisions"]["M2_electricity"]["scenario_config_version"] = acc22f.SCENARIO_CONFIG_V22F["version"]
+            if not _is_isl:
+                _ef = acc22f.CEA_V22_FACTORS["weighted_avg"]
+                abstention["decisions"]["M6_carbon"]["message"] = (
+                    f"Conditional mainland grid range (load {_lf_lo:.2f}–{_lf_hi:.2f}, PUE {_p_lo:.2f}–{_p_hi:.2f}, "
+                    f"CEA v22.0 {_ef} tCO₂/MWh): {round(_e_lo * _ef):,}–{round(_e_hi * _ef):,} tCO₂/yr "
+                    f"(location-based scenario only — PPAs/RECs not subtracted)."
+                )
 
         by_group: Dict[str, List[Dict[str, Any]]] = {}
         for p in all_params:
@@ -735,6 +786,29 @@ def v8_nearby_facilities(
             params.append(company.strip().lower())
 
         results = _rows(conn.execute(f"SELECT * FROM v5_nearby_facilities_distance WHERE {' AND '.join(clauses)} ORDER BY distance_km ASC, nearby_facility_name ASC", tuple(params)))
+        # Part D4: Overlay published edits onto existing precomputed nearby rows too
+        overlay_by_id = evidence_overlay.get_published_by_entity()
+        if overlay_by_id:
+            for r in results:
+                ncid = r.get("nearby_facility_id")
+                if ncid and ncid in overlay_by_id:
+                    r["has_community_update"] = True
+                    seen_pk = set()
+                    for u in overlay_by_id[ncid]:
+                        pk = u.get("parameter_key")
+                        if not pk or pk in seen_pk or u.get("conflict_flag"):
+                            continue
+                        seen_pk.add(pk)
+                        nv = u.get("new_value")
+                        if pk == "facility_name" and nv:
+                            r["nearby_facility_name"] = nv
+                        elif pk == "operator" and nv:
+                            r["nearby_operator"] = nv
+                        elif pk == "operational_status" and nv:
+                            r["nearby_operational_status"] = nv
+                        elif pk in ("it_capacity_mw", "operational_it_mw") and nv:
+                            unit = u.get("new_unit") or "MW"
+                            r["nearby_available_it_capacity"] = f"{nv} {unit}".strip()
         # Include any eligible (public_marker=1) published new facilities within radius
         if origin["display_lat"] is not None and origin["display_lon"] is not None:
             for nf in evidence_overlay.get_published_new_facilities():
@@ -969,12 +1043,24 @@ def get_aecpi_models():
         "models": MODEL_REGISTRY_PUBLIC(),
         "research_only_modules": aec.RESEARCH_ONLY_MODULES,
         "cea_v22_factors": aec.CEA_V22_FACTORS,
+        "scenario_config_v22f": acc22f.SCENARIO_CONFIG_V22F,
         "weather_catalog": wcat,
         "climate_hubs": wcat["all_hubs"],
         "cooling_architectures": [
             {"key": k, "name": v.name} for k, v in aec.FROZEN_ARCHITECTURES.items()
         ],
     }
+
+
+@router.get("/literature-coefficients", dependencies=[Depends(_allow_params())])
+def get_v8_literature_coefficients():
+    """Part C4: Expose V8 scientific literature coefficients (LIT-01..LIT-09) read-only."""
+    conn = _open_ro(DEFAULT_V8_DB, EXPECTED_V8_DB_SHA256)
+    try:
+        rows = _safe_query(conn, "SELECT * FROM v8_scientific_literature_coefficients ORDER BY lit_id ASC")
+        return {"count": len(rows), "coefficients": rows, "source_table": "v8_scientific_literature_coefficients"}
+    finally:
+        conn.close()
 
 
 @router.get("/aecpi/reconciliation", dependencies=[Depends(_allow_params())])
@@ -1013,9 +1099,20 @@ def calculate_all_models(req: CalculateRequest):
         if req.it_mw is not None and req.it_mw < 0:
             raise HTTPException(status_code=400, detail="IT capacity (MW) cannot be negative.")
         m1 = aec.run_m1_capacity(req.racks, req.gross_mw, req.hall_sqft, req.building_sqft)
+
+        # Part B4: Propagate FULL M1 capacity interval (low, mid, high) — never collapse to low_mw silently!
         it_mw_eff = req.it_mw
+        cap_interval_propagation = None
         if (it_mw_eff is None or it_mw_eff <= 0) and m1.get("result"):
-            it_mw_eff = m1["result"]["low_mw"]
+            m1r = m1["result"]
+            it_mw_eff = m1r["mid_mw"]
+            is_island = req.state_ut in acc22f.ISLAND_JURISDICTIONS
+            ef = None if is_island else acc22f.CEA_V22_FACTORS.get(req.ef_choice, acc22f.CEA_V22_FACTORS["weighted_avg"])
+            cap_interval_propagation = acc22f.propagate_capacity_interval(
+                m1r["low_mw"], m1r["mid_mw"], m1r["high_mw"],
+                load_factor=req.load_factor, pue=req.pue, ef_tco2_per_mwh=ef, hours=req.hours,
+            )
+
         m2 = aec.run_m2_electricity(
             it_mw=it_mw_eff,
             load_factor=req.load_factor,
@@ -1025,12 +1122,17 @@ def calculate_all_models(req: CalculateRequest):
             months_active=req.months_active,
         )
         m3 = aec.run_m3_pue_climate(city_hub=req.city_hub, load_factor=max(0.05, req.load_factor))
-        annual_it_mwh = m2["result"]["it_energy_mwh"] if (m2.get("result") and m2["result"]["it_energy_mwh"] > 0) else 0.0
-        facility_mwh = m2["result"]["facility_electricity_mwh"] if m2.get("result") else 0.0
-        if annual_it_mwh > 0:
+
+        # Part B3: Missing-input propagation — NEVER substitute 0.0 when M2 lacks inputs!
+        m2_res = m2.get("result")
+        annual_it_mwh: Optional[float] = m2_res["it_energy_mwh"] if (m2_res and m2_res.get("it_energy_mwh") is not None) else None
+        facility_mwh: Optional[float] = m2_res["facility_electricity_mwh"] if (m2_res and m2_res.get("facility_electricity_mwh") is not None) else None
+        is_hyp_zero_it = annual_it_mwh == 0.0 and req.load_factor == 0.0
+
+        if annual_it_mwh is not None and annual_it_mwh > 0:
             m4 = aec.run_m4_water_scenario(
                 annual_it_mwh=annual_it_mwh,
-                pue=m2["result"]["effective_pue"] or req.pue,
+                pue=(m2_res.get("effective_pue") or req.pue) if m2_res else req.pue,
                 cooling_mode=req.cooling_mode,
                 coc=req.coc,
                 ro_rated_kld=req.ro_rated_kld,
@@ -1040,39 +1142,106 @@ def calculate_all_models(req: CalculateRequest):
                 domestic_ml_yr=req.domestic_ml_yr,
                 city_hub=req.city_hub,
             )
-            direct_ml = m4["result"]["total_consumption_ml_yr"]
+            # Part B7: Separate withdrawal vs consumption + physical consistency checks
+            m4r = m4.get("result") or {}
+            m4_withdrawal_ml: Optional[float] = m4r.get("w_fresh_withdrawal_ml")
+            m4_consumption_ml: Optional[float] = m4r.get("total_consumption_ml_yr")
+            m4_warnings = acc22f.validate_water_boundaries(
+                withdrawal_ml_yr=m4_withdrawal_ml,
+                consumption_ml_yr=m4_consumption_ml,
+                discharge_ml_yr=m4r.get("w_discharge_ml"),
+                internal_recycled_ml_yr=m4r.get("w_internal_recycled_ml"),
+            )
+            if m4_warnings:
+                m4["boundary_warnings"] = m4_warnings
         else:
             m4 = {
                 "model_id": "M4",
                 "classification": "INSUFFICIENT_DATA",
-                "message": "Insufficient input data to calculate a reliable water estimate.",
+                "value_state": "HYPOTHETICAL_ZERO" if is_hyp_zero_it else "MISSING_VALUE",
+                "message": "Insufficient input data: annual IT electricity (M2) is unavailable, so water cannot be calculated.",
                 "result": None,
             }
-            direct_ml = 0.0
-        rest = aec.run_m5_m6_m7_m8(
-            facility_mwh=facility_mwh,
-            grid_wcf_cons_l_per_kwh=req.grid_wcf_cons_l_per_kwh,
-            grid_wcf_withdraw_l_per_kwh=req.grid_wcf_withdraw_l_per_kwh,
-            td_loss_pct=req.td_loss_pct,
-            renewable_share_pct=req.renewable_share_pct,
+            m4_withdrawal_ml = None
+
+        # Part B3 + B7: M5 requires valid facility_mwh; M7 runs independently using WITHDRAWAL boundary!
+        if facility_mwh is not None and (facility_mwh > 0 or is_hyp_zero_it):
+            rest_base = aec.run_m5_m6_m7_m8(
+                facility_mwh=facility_mwh,
+                grid_wcf_cons_l_per_kwh=req.grid_wcf_cons_l_per_kwh,
+                grid_wcf_withdraw_l_per_kwh=req.grid_wcf_withdraw_l_per_kwh,
+                td_loss_pct=req.td_loss_pct,
+                renewable_share_pct=0.0,  # Adapter computes M6 separately below
+                ef_choice=req.ef_choice,
+                state_ut=req.state_ut,
+                district_extractable_mcm=req.district_extractable_mcm,
+                district_existing_mcm=req.district_existing_mcm,
+                direct_water_ml_yr=m4_withdrawal_ml if m4_withdrawal_ml is not None else 0.0,
+                gw_share_pct=req.gw_share_pct if m4_withdrawal_ml is not None else 0.0,
+                planned_it_mw=0.0,  # Adapter computes M8 separately below
+                planned_load=req.load_factor,
+                planned_pue=req.pue,
+            )
+            m5 = rest_base["m5_indirect_water"]
+            m7 = rest_base["m7_groundwater"]
+            if m4_withdrawal_ml is None and m7.get("classification") == "REGIONAL_CONTEXT":
+                m7["hypothetical_gw_demand_mcm_yr"] = None
+                m7["additional_pct_of_extractable"] = None
+                m7["note"] = "Regional groundwater context only — facility water withdrawal (M4) is unavailable."
+            else:
+                m7["boundary_used"] = "external_freshwater_withdrawal_ml_yr"
+        else:
+            m5 = {
+                "model_id": "M5",
+                "classification": "INSUFFICIENT_DATA",
+                "value_state": "MISSING_VALUE",
+                "message": "Insufficient input data: facility electricity (M2) is unavailable, so indirect grid water cannot be calculated.",
+            }
+            # M7 can STILL report regional groundwater stress independently!
+            m7 = aec.run_m5_m6_m7_m8(
+                facility_mwh=0.0,
+                state_ut=req.state_ut,
+                district_extractable_mcm=req.district_extractable_mcm,
+                district_existing_mcm=req.district_existing_mcm,
+                direct_water_ml_yr=0.0,
+                gw_share_pct=0.0,
+                planned_it_mw=0.0,
+            )["m7_groundwater"]
+            m7["hypothetical_gw_demand_mcm_yr"] = None
+            m7["additional_pct_of_extractable"] = None
+
+        # Part B1: Versioned M6 location-based Scope 2 (NEVER subtracts contractual PPAs/RECs!)
+        m6 = acc22f.compute_m6_carbon_v22f(
+            purchased_grid_electricity_mwh=facility_mwh,
+            total_facility_electricity_mwh=facility_mwh,
+            contractual_re_share_pct=req.renewable_share_pct,
             ef_choice=req.ef_choice,
             state_ut=req.state_ut,
-            district_extractable_mcm=req.district_extractable_mcm,
-            district_existing_mcm=req.district_existing_mcm,
-            direct_water_ml_yr=direct_ml,
-            gw_share_pct=req.gw_share_pct,
-            planned_it_mw=req.planned_it_mw,
-            planned_load=req.load_factor,
-            planned_pue=req.pue,
+            is_hypothetical_zero_grid=is_hyp_zero_it,
         )
+
+        # Part B6: Versioned M8 separating full-build vs 35%-85% realization scenarios
+        m8 = acc22f.compute_m8_future_demand_v22f(
+            planned_it_mw=req.planned_it_mw if (req.planned_it_mw and req.planned_it_mw > 0) else None,
+            planned_load=req.load_factor if req.load_factor > 0 else acc22f.SCENARIO_CONFIG_V22F["blind_load_factor_default"],
+            planned_pue=req.pue,
+            state_ut=req.state_ut,
+        )
+
         return {
             "classification": "USER_SCENARIO",
+            "accounting_adapter_version": acc22f.SCENARIO_CONFIG_V22F["version"],
+            "scenario_config": acc22f.SCENARIO_CONFIG_V22F,
+            "capacity_uncertainty_propagation": cap_interval_propagation,
             "note": "Temporary user-selected scenario — NOT stored in the research database and NOT a reported facility measurement.",
             "m1_capacity": m1,
             "m2_electricity": m2,
             "m3_pue": m3,
             "m4_water": m4,
-            **rest,
+            "m5_indirect_water": m5,
+            "m6_carbon": m6,
+            "m7_groundwater": m7,
+            "m8_future_demand": m8,
         }
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
