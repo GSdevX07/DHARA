@@ -139,7 +139,11 @@ class _PinnedHTTPSConnection(http.client.HTTPSConnection):
     """Connects directly to a pre-validated IP literal while preserving full TLS SNI & cert verification."""
 
     def __init__(self, pinned_ip: str, port: int, tls_hostname: str, timeout: float):
-        ctx = ssl.create_default_context()
+        try:
+            import certifi
+            ctx = ssl.create_default_context(cafile=certifi.where())
+        except ImportError:
+            ctx = ssl.create_default_context()
         ctx.check_hostname = True
         ctx.verify_mode = ssl.CERT_REQUIRED
         super().__init__(pinned_ip, port=port, timeout=timeout, context=ctx)
