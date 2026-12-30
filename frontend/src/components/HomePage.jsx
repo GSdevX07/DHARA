@@ -195,8 +195,8 @@ export default function HomePage({ v6Boot, onNavigate }) {
             </div>
             <div className="apple-stat-item">
               <div className="apple-stat-num">{s.public_facility_markers ?? "N/A"}</div>
-              <div className="apple-stat-lbl">Authorized mapped locations</div>
-              <div className="apple-stat-sub">{s.displayed_locations_total} total plotted locations</div>
+              <div className="apple-stat-lbl">Public facility markers</div>
+              <div className="apple-stat-sub">{s.displayed_locations_total} plotted ({s.research_context_markers} approx. context)</div>
             </div>
             <div className="apple-stat-item">
               <div className="apple-stat-num">8</div>
