@@ -152,11 +152,24 @@ function SimpleTable({ rows, emptyText = "No records publicly available for this
 
 export default function FacilityDetailDrawer({ detail, loading, error, onClose, onZoomTo, onFindNearby, onAskAI, onSuggestCorrection, initialTab = "overview" }) {
   const [tab, setTab] = useState(initialTab);
+  const [pubSatObs, setPubSatObs] = useState([]);
   const communityUpdates = detail?.published_community_updates || [];
 
   useEffect(() => {
     setTab(initialTab || "overview");
   }, [detail?.overview?.canonical_entity_id, initialTab]);
+
+  useEffect(() => {
+    const city = detail?.overview?.city || detail?.overview?.district || "";
+    if (!city) {
+      setPubSatObs([]);
+      return;
+    }
+    fetch(`/api/v1/satellite/observations?hub=${encodeURIComponent(city)}`)
+      .then((r) => (r.ok ? r.json() : { observations: [] }))
+      .then((d) => setPubSatObs(d.observations || []))
+      .catch(() => setPubSatObs([]));
+  }, [detail?.overview?.canonical_entity_id, detail?.overview?.city, detail?.overview?.district]);
 
   if (!loading && !error && !detail) return null;
 
@@ -569,6 +582,24 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
               text={geoCtx.imd_climate_context}
               note="General weather and rainfall context for the area."
             />
+            <div style={{ background: "var(--surface-subtle)", border: "1px solid var(--border-subtle)", borderRadius: 9, padding: "10px 12px", marginBottom: 12 }}>
+              <div style={{ fontSize: "0.82rem", fontWeight: 700, marginBottom: 4 }}>
+                Published satellite &amp; station observations (Phase 23)
+              </div>
+              {pubSatObs.length > 0 ? (
+                <ul style={{ margin: 0, paddingLeft: 16, fontSize: "0.82rem" }}>
+                  {pubSatObs.slice(0, 4).map((o, idx) => (
+                    <li key={idx}>
+                      <strong>{o.parameter}:</strong> {o.normalized_value} {o.unit} ({o.observation_period}) — regional context only
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div style={{ fontSize: "0.81rem", color: "var(--text-muted)" }}>
+                  No explicitly approved and published Phase 23 observations are available for this area yet. Unpublished staged research stays administrator-only.
+                </div>
+              )}
+            </div>
             <details className="adv-details">
               <summary>Show detailed water &amp; groundwater records</summary>
               <h4>Reported facility water records</h4>

@@ -123,10 +123,12 @@ class Phase23SatelliteAcceptanceTests(unittest.TestCase):
         # Without documented convention -> unresolved (NO blind abs()!)
         out_unk = nwdp.parse_nwdp_csv_stream(raw_csv, dataset_kind="groundwater_level", convention_key=None)
         self.assertEqual(out_unk["records_parsed"], 2)
-        self.assertEqual(out_unk["swapped_coords_corroborated"], 1)  # State='Delhi' bbox corroborates swap
+        self.assertEqual(out_unk["suspected_coordinate_errors"], 1)  # State bbox alone MUST NOT auto-swap!
+        self.assertEqual(out_unk["swapped_coords_corroborated"], 0)
         self.assertEqual(out_unk["unresolved_conventions"], 2)
         self.assertIsNone(out_unk["records"][0]["normalized_value"])
         self.assertEqual(out_unk["records"][0]["normalization_status"], "unresolved_convention")
+        self.assertEqual(out_unk["records"][0]["coord_flag"], "suspected_coordinate_error")
 
         # With documented Telangana quarterly positive convention -> resolves cleanly!
         out_ok = nwdp.parse_nwdp_csv_stream(raw_csv, dataset_kind="groundwater_level", convention_key="telangana_gw_quarterly")

@@ -63,8 +63,8 @@ def _validate_observation_scientific_gate(st_row: Dict[str, Any]) -> tuple[bool,
         failures.append("Missing geographic boundary")
     if details.get("normalization_status") == "unresolved_convention":
         failures.append("Unresolved measurement sign/datum convention")
-    if details.get("coord_flag") == "suspected_coord_swap_uncorroborated":
-        failures.append("Uncorroborated suspected coordinate swap")
+    if details.get("coord_flag") in ("suspected_coord_swap_uncorroborated", "suspected_coordinate_error"):
+        failures.append("Uncorroborated suspected coordinate error (authoritative station metadata required)")
     if (st_row.get("quality_status") or "").lower() not in ("verified", "ok", "accepted"):
         failures.append(f"Quality status '{st_row.get('quality_status')}' not verified")
     if (st_row.get("scientific_classification") or "").lower() in ("conflicting_observation", "unsupported", "rejected", "incomplete_metadata"):
@@ -210,35 +210,65 @@ def public_nwdp_numerical_samples(
     parameter: Optional[str] = Query(None, max_length=60),
     limit: int = Query(60, ge=1, le=200),
 ):
-    """Return actual verified numerical DS-04 ('other-open') station observations for charts."""
+    """
+    Strictly public route: returns ONLY explicitly approved, PUBLISHED, and currently
+    licensed DS-04 observations from `regional_environmental_observations`.
+    NEVER queries `staged_observations` or `approved_observations`!
+    """
     ok, reason = lic.check_dataset_action_allowed("DS-04", "public_display")
     if not ok:
         raise HTTPException(status_code=403, detail=reason)
     conn = sat_db.get_sat_conn()
     try:
-        sql = "SELECT id, hub_name, parameter, proposed_value_text, normalized_value, unit, observation_period, geographic_boundary, quality_status, details_json FROM staged_observations WHERE dataset_id='DS-04' AND quality_status='verified'"
+        sql = """
+            SELECT id, dataset_id, hub_name, state_ut AS state, district,
+                   station_or_cell AS station, parameter, original_value_text AS proposed_value_text,
+                   normalized_value, unit, observation_period, dataset_version,
+                   measurement_boundary AS geographic_boundary, data_origin,
+                   lat, lon, source_url, publication_status, retrieved_at
+            FROM regional_environmental_observations
+            WHERE dataset_id='DS-04' AND publication_status='published'
+        """
         args: List[Any] = []
         if parameter:
             sql += " AND lower(parameter) LIKE lower(?)"
             args.append(f"%{parameter.strip()}%")
-        sql += " ORDER BY id ASC LIMIT ?"
+        sql += " ORDER BY id DESC LIMIT ?"
         args.append(limit)
-        out = []
-        for r in _rows(conn.execute(sql, args)):
-            d = json.loads(r.pop("details_json") or "{}")
-            out.append({
-                **r,
-                "station": d.get("station"),
-                "state": d.get("state"),
-                "district": d.get("district"),
-                "lat": d.get("lat"),
-                "lon": d.get("lon"),
-                "coord_flag": d.get("coord_flag"),
-                "raw_sign_preserved": d.get("raw_sign_preserved"),
-                "data_origin": d.get("data_origin"),
-                "publication_status": "verified_open_sample_pending_formal_publish",
-            })
-        return {"dataset_id": "DS-04", "license": "other-open (NWIC FAIR Open & Shared)", "count": len(out), "records": out}
+        out = _rows(conn.execute(sql, args))
+        return {
+            "dataset_id": "DS-04",
+            "license": "other-open (NWIC FAIR Open & Shared)",
+            "data_tier": "published_public_observation",
+            "count": len(out),
+            "records": out,
+            "note": (
+                "Only explicitly approved and published observations appear here. "
+                "Unpublished staged research records remain administrator-only."
+                if not out else None
+            ),
+        }
+    finally:
+        conn.close()
+
+
+@router.get("/admin/staged/samples")
+def admin_staged_nwdp_samples(
+    parameter: Optional[str] = Query(None, max_length=60),
+    limit: int = Query(60, ge=1, le=200),
+    _admin: str = Depends(cr._require_admin),
+):
+    """Administrator-only endpoint to inspect staged (unpublished) DS-04 numerical records."""
+    conn = sat_db.get_sat_conn()
+    try:
+        sql = "SELECT id, hub_name, parameter, proposed_value_text, normalized_value, unit, observation_period, geographic_boundary, quality_status, review_status, scientific_classification, details_json FROM staged_observations WHERE dataset_id='DS-04'"
+        args: List[Any] = []
+        if parameter:
+            sql += " AND lower(parameter) LIKE lower(?)"
+            args.append(f"%{parameter.strip()}%")
+        sql += " ORDER BY id DESC LIMIT ?"
+        args.append(limit)
+        return {"dataset_id": "DS-04", "scope": "admin_only_staged", "records": _rows(conn.execute(sql, args))}
     finally:
         conn.close()
 
@@ -528,48 +558,97 @@ def internal_run_satellite_workflow(
         return {"workflow": "M", **res, "auto_published": False}
 
     if code == "N":
-        # Honest timestamped VEDAS probe (no fake NDVI/NDMI!)
-        probe = ved.probe_vedas_portal()
+        # Honest readiness check — NO repeated generic /vconsole/ probes!
+        readiness = ved.check_vedas_readiness()
         conn = sat_db.get_sat_conn()
         try:
-            conn.execute("INSERT INTO retrieval_history(provider_id, dataset_id, operation, http_status, ok, items_count, error_message, retrieved_at) VALUES ('vedas','DS-10','portal_probe',?,?,?,?,?)", (probe.get("http_status"), int(bool(probe["ok"])), 0, probe.get("error"), sat_db.now_utc_iso()))
+            conn.execute(
+                "INSERT INTO retrieval_history(provider_id, dataset_id, operation, http_status, ok, items_count, error_message, retrieved_at) VALUES ('vedas','DS-10','readiness_check',NULL,0,0,?,?)",
+                (readiness["classification"], sat_db.now_utc_iso()),
+            )
             conn.commit()
         finally:
             conn.close()
-        return {"workflow": "N", "ok": False, "classification": probe["classification"], "checked_at_utc": probe["checked_at_utc"], "error": probe.get("error"), "auto_published": False}
+        return {"workflow": "N", "ok": True, "operational_numerical_retrieval": False, "classification": readiness["classification"], "docs_required": readiness["docs_required"], "checked_at_utc": readiness["checked_at_utc"], "message": readiness["error"], "auto_published": False}
 
     if code == "O":
-        # Actual NWDP numerical ingestion + CPCB live reading ingestion
-        samples_dir = Path(__file__).resolve().parent.parent.parent / "phase23_packages" / "23B" / "samples_extracted"
-        nwdp_ing = nwdp.ingest_verified_phase23b_samples(samples_dir, max_per_file=20) if samples_dir.exists() else {"ok": False, "inserted": 0, "deduped": 0}
+        # LIVE CKAN resource monitoring (distinct from historical local sample ingestion!)
+        live_nwdp = nwdp.monitor_live_nwdp_resources(query="Ground Water Level", max_resources=2, max_rows_per_csv=15)
         cpcb_res = dg.fetch_cpcb_air_quality(city="Hyderabad", limit=10, use_cache=True)
         return {
             "workflow": "O",
-            "ok": bool(nwdp_ing.get("ok") or cpcb_res.get("ok")),
-            "nwdp_numerical_inserted": nwdp_ing.get("inserted", 0),
-            "nwdp_numerical_deduped": nwdp_ing.get("deduped", 0),
-            "nwdp_unresolved_conventions": nwdp_ing.get("unresolved_conventions", 0),
-            "nwdp_swapped_corroborated": nwdp_ing.get("swapped_coords_corroborated", 0),
-            "nwdp_swapped_uncorroborated": nwdp_ing.get("swapped_coords_uncorroborated", 0),
+            "ok": bool(live_nwdp.get("ok") or cpcb_res.get("ok")),
+            "source_mode": "live_ckan_resource_monitoring",
+            "live_nwdp_ok": bool(live_nwdp.get("ok")),
+            "live_nwdp_error": live_nwdp.get("error"),
+            "nwdp_resources_checked": live_nwdp.get("resources_checked", 0),
+            "nwdp_inserted": live_nwdp.get("inserted", 0),
+            "nwdp_deduped": live_nwdp.get("deduped", 0),
+            "nwdp_unresolved_conventions": live_nwdp.get("unresolved_conventions", 0),
+            "nwdp_suspected_coord_errors": live_nwdp.get("suspected_coordinate_errors", 0),
+            "nwdp_classifications": live_nwdp.get("classifications", {}),
+            "nwdp_resource_logs": live_nwdp.get("resource_logs", []),
+            "cpcb_ok": bool(cpcb_res.get("ok")),
             "cpcb_records": cpcb_res.get("records_returned", 0),
+            "cpcb_unit_status": cpcb_res.get("unit_status", "unverified"),
+            "cpcb_future_rejected": cpcb_res.get("future_timestamp_rejected_count", 0),
             "auto_published": False,
         }
 
-    # WF-P: Actual persisted scientific quality, licensing & ₹0 compliance audit
+    # WF-P: Observation-level scientific quality, licensing, freshness & ₹0 compliance audit
     conn = sat_db.get_sat_conn()
     try:
         pol = lic.get_cost_policy_summary()
+        total_staged = conn.execute("SELECT COUNT(*) FROM staged_observations").fetchone()[0]
         unresolved = conn.execute("SELECT COUNT(*) FROM staged_observations WHERE quality_status != 'verified'").fetchone()[0]
+        total_pub = conn.execute("SELECT COUNT(*) FROM regional_environmental_observations WHERE publication_status='published'").fetchone()[0]
+        gate_failures = 0
+        coord_errors = 0
+        conv_unresolved = 0
+        missing_unit_staged = 0
+        for r in conn.execute("SELECT * FROM staged_observations").fetchall():
+            rd = dict(r)
+            ok_g, fails = _validate_observation_scientific_gate(rd)
+            if not ok_g:
+                gate_failures += 1
+            if any("coordinate" in f.lower() for f in fails):
+                coord_errors += 1
+            if any("sign/datum" in f.lower() for f in fails):
+                conv_unresolved += 1
+            if any("unit" in f.lower() for f in fails):
+                missing_unit_staged += 1
+        lic_violations = 0
+        for r in conn.execute("SELECT dataset_id FROM regional_environmental_observations WHERE publication_status='published'").fetchall():
+            if not lic.check_dataset_action_allowed(r[0], "public_display")[0]:
+                lic_violations += 1
         dl_bytes = conn.execute("SELECT COALESCE(SUM(size_bytes), 0) FROM downloaded_products").fetchone()[0]
+        severity = "warning" if (lic_violations > 0 or not pol["free_only_mode_enabled"]) else "info"
+        summary = {
+            "free_only_enforced": pol["free_only_mode_enabled"],
+            "permitted_cost_inr": 0.0,
+            "total_staged": total_staged,
+            "unresolved_staged": unresolved,
+            "total_published": total_pub,
+            "gate_failures_in_staged": gate_failures,
+            "suspected_coordinate_errors": coord_errors,
+            "unresolved_conventions": conv_unresolved,
+            "missing_unit_staged": missing_unit_staged,
+            "published_licensing_violations": lic_violations,
+            "storage_used_bytes": dl_bytes,
+            "vedas_status": ved.get_vedas_status()["service_status"],
+            "cpcb_unit_status": "unverified",
+            "pricing_unconfirmed_datasets": pol["pricing_unconfirmed_datasets"],
+        }
         conn.execute(
-            "INSERT INTO quality_findings(dataset_id, severity, finding_type, message, details_json, created_at) VALUES ('ALL','info','phase23_audit',?,?,?)",
+            "INSERT INTO quality_findings(dataset_id, severity, finding_type, message, details_json, created_at) VALUES ('ALL', ?, 'phase23_final_audit', ?, ?, ?)",
             (
-                f"WF-P Audit: free_only={pol['free_only_mode_enabled']}, unresolved_staged={unresolved}, storage_bytes={dl_bytes}",
-                json.dumps({"free_only": pol["free_only_mode_enabled"], "unresolved_staged": unresolved, "storage_bytes": dl_bytes, "pricing_unconfirmed": pol["pricing_unconfirmed_datasets"]}),
+                severity,
+                f"WF-P Audit: free_only={pol['free_only_mode_enabled']}, staged={total_staged} (unresolved={unresolved}, gate_fails={gate_failures}), published={total_pub}, lic_violations={lic_violations}, storage={dl_bytes}B",
+                json.dumps(summary),
                 sat_db.now_utc_iso(),
             ),
         )
         conn.commit()
-        return {"workflow": "P", "ok": True, "free_only_enforced": pol["free_only_mode_enabled"], "unresolved_staged_observations": unresolved, "storage_used_bytes": dl_bytes, "audit_finding_persisted": True, "auto_published": False}
+        return {"workflow": "P", "ok": True, **summary, "audit_finding_persisted": True, "auto_published": False}
     finally:
         conn.close()

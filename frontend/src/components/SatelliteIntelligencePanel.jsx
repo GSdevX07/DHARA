@@ -113,10 +113,10 @@ export default function SatelliteIntelligencePanel() {
           <div className="subcard">
             <h4 style={{ marginTop: 0 }}>Active &amp; Restricted Capabilities</h4>
             <ul style={{ margin: 0, paddingLeft: 18, fontSize: "0.86rem", color: "var(--text-secondary)", display: "flex", flexDirection: "column", gap: 6 }}>
-              <li><strong>Air Quality (CPCB / data.gov.in):</strong> Active — GODL-India licensed live ground-station pollutant concentrations.</li>
-              <li><strong>Water Resources (NWDP CKAN):</strong> Active — Open-license (<code>other-open</code>) groundwater &amp; reservoir catalogues.</li>
-              <li><strong>Terrain &amp; Optical Metadata (ISRO Bhoonidhi):</strong> Authenticated metadata discovery (<code>LOCAL_RESEARCH_ONLY</code>; raw scenes never redistributed).</li>
-              <li><strong>Vegetation (NDVI/NDMI) &amp; Solar (VEDAS):</strong> Temporarily unavailable — host connection reset / pricing unconfirmed.</li>
+              <li><strong>Air Quality (CPCB / data.gov.in):</strong> Active — GODL-India live authorized public feed (raw values preserved verbatim; <em>unit unverified</em> because OGD resource omits inline units).</li>
+              <li><strong>Water Resources (NWDP CKAN):</strong> Active — Open-license (<code>other-open</code>) catalogue discovery; numerical station charts display <em>only explicitly approved &amp; published</em> observations (staged rows stay admin-only).</li>
+              <li><strong>Terrain &amp; Optical Metadata (ISRO Bhoonidhi):</strong> Authenticated metadata discovery &amp; private circular-buffer CartoDEM 30m processing (<code>LOCAL_RESEARCH_ONLY</code>; never exposed publicly).</li>
+              <li><strong>Vegetation (NDVI/NDMI) &amp; Solar (VEDAS):</strong> Awaiting sanitized official service-specific API documentation from the authenticated VEDAS Console (status-only).</li>
               <li><strong>Surface Heat (MOSDAC INSAT-3DR LST):</strong> Not shown publicly — pending official account approval.</li>
             </ul>
           </div>
@@ -127,9 +127,9 @@ export default function SatelliteIntelligencePanel() {
         <div className="card" style={{ marginBottom: 0 }}>
           <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 12 }}>
             <div>
-              <h4 style={{ margin: 0 }}>CPCB Real-Time Ground-Station Pollutants (GODL-India)</h4>
+              <h4 style={{ margin: 0 }}>CPCB Real-Time Air Quality Feed (GODL-India · Live Authorized Feed)</h4>
               <p className="muted-footnote" style={{ margin: "2px 0 0" }}>
-                Raw pollutant concentrations reflect urban station air quality — <strong>not composite AQI</strong> and not facility emissions.
+                Raw API values preserved verbatim — <strong>unit unverified</strong> (neither confirmed concentrations nor confirmed AQI sub-indices). Composite AQI is not computed.
               </p>
             </div>
             <select className="input" style={{ maxWidth: 200 }} value={selectedCity} onChange={(e) => setSelectedCity(e.target.value)} aria-label="Select city for CPCB air quality">
@@ -143,10 +143,10 @@ export default function SatelliteIntelligencePanel() {
           {!aqiLoading && aqiData && (
             <>
               <p className="muted-footnote" style={{ marginTop: 0 }}>
-                Showing {aqiData.records_returned} readings (offline/NA sensors coerced to missing: {aqiData.na_avg_count}; retrieved {formatIST(aqiData.retrieved_at)}{aqiData.from_cache ? " · cached" : ""}).
+                Showing {aqiData.records_returned} readings (offline/NA coerced to missing: {aqiData.na_avg_count}; stale: {aqiData.stale_count ?? 0}; future-dated rejected: {aqiData.future_timestamp_rejected_count ?? 0}; retrieved {formatIST(aqiData.retrieved_at)}{aqiData.from_cache ? " · cached (freshness recalculated)" : ""}).
               </p>
               <div className="table-scroll">
-                <table style={{ fontSize: "0.82rem" }}>
+                <table style={{ fontSize: "0.82rem", minWidth: 640 }}>
                   <thead>
                     <tr>
                       <th>Station</th>
@@ -164,19 +164,23 @@ export default function SatelliteIntelligencePanel() {
                       <tr key={i}>
                         <td>{r.station}</td>
                         <td><strong>{r.pollutant_id}</strong></td>
-                        <td style={{ whiteSpace: "nowrap" }}>{r.unit || "—"}</td>
+                        <td style={{ whiteSpace: "nowrap" }}><span className="pe-pill pe-pill-warn">{r.unit_display || "Unit unverified"}</span></td>
                         <td>{r.min_value ?? "NA"}</td>
                         <td>{r.avg_value ?? "NA"}</td>
                         <td>{r.max_value ?? "NA"}</td>
                         <td style={{ whiteSpace: "nowrap" }}>{r.station_observation_time || r.last_update}</td>
-                        <td><span className={r.is_stale ? "pe-pill pe-pill-warn" : "pe-pill pe-pill-ok"}>{r.is_stale ? "Stale" : "Recent"}</span></td>
+                        <td style={{ whiteSpace: "nowrap" }}>
+                          <span className={r.is_stale || !r.timestamp_valid ? "pe-pill pe-pill-warn" : "pe-pill pe-pill-ok"}>
+                            {r.freshness_label || (r.is_stale ? "Stale" : "Recent")}
+                          </span>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
               <p className="muted-footnote" style={{ marginTop: 10, marginBottom: 0 }}>
-                {aqiData.attribution}. <strong>Unit note:</strong> Standard CPCB CAAQMS units are shown per pollutant; because OGD resource <code>3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69</code> omits an inline unit column, CO readings in the ~10–100 range may reflect dimensionless AQI sub-index values rather than physical mg/m³. Raw API values are preserved verbatim without computing composite AQI.
+                {aqiData.attribution}. <strong>Unit unverified:</strong> OGD resource <code>3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69</code> omits inline unit metadata. Raw API values are preserved verbatim — neither confirmed physical concentrations nor confirmed AQI sub-indices. Composite AQI is not computed.
               </p>
             </>
           )}
@@ -204,7 +208,7 @@ export default function SatelliteIntelligencePanel() {
           {!nwdpLoading && !nwdpError && nwdpSamples.length === 0 && (
             <div className="subcard" style={{ marginBottom: 14 }}>
               <p className="muted-footnote" style={{ margin: 0 }}>
-                No verified public numerical station readings are currently eligible for <strong>{nwdpParam}</strong>. Staged rows missing station coordinates or with unresolved conventions are withheld pending review (e.g., 20 Daily Rainfall rows lack lat/lon metadata).
+                No explicitly approved and published public observations are currently available for <strong>{nwdpParam}</strong>. Unpublished staged research records remain administrator-only until scientific validation, administrator approval, and explicit publication.
               </p>
             </div>
           )}

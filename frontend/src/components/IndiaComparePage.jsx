@@ -23,7 +23,15 @@ export default function IndiaComparePage({ entities = [], onOpenFacility }) {
   const [selectedIds, setSelectedIds] = useState([]);
   const [filterQ, setFilterQ] = useState("");
   const [compData, setCompData] = useState(null);
+  const [pubEnvObs, setPubEnvObs] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/v1/satellite/observations")
+      .then((r) => (r.ok ? r.json() : { observations: [] }))
+      .then((d) => setPubEnvObs(d.observations || []))
+      .catch(() => setPubEnvObs([]));
+  }, []);
 
   // Pick facilities from ?compare=ID1,ID2 shareable link or default to well-documented sites
   useEffect(() => {
@@ -210,6 +218,32 @@ export default function IndiaComparePage({ entities = [], onOpenFacility }) {
                   })}
                 </tr>
               ))}
+              <tr>
+                <td><strong>Published regional environmental observations</strong></td>
+                {facs.map((f) => {
+                  const hubKey = String(f.info.city || f.info.district || f.info.state_ut || "").toLowerCase();
+                  const hits = pubEnvObs.filter((o) => {
+                    const h = String(o.hub_name || "").toLowerCase();
+                    return h && (hubKey.includes(h) || h.includes(hubKey) || String(o.state_ut || "").toLowerCase() === String(f.info.state_ut || "").toLowerCase());
+                  });
+                  return (
+                    <td key={f.info.canonical_entity_id} className="word-safe">
+                      {hits.length > 0 ? (
+                        <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                          {hits.slice(0, 2).map((o, idx) => (
+                            <span key={idx} style={{ fontSize: "0.78rem" }}>
+                              <strong>{o.parameter}:</strong> {o.normalized_value} {o.unit} ({o.observation_period})
+                            </span>
+                          ))}
+                          <span style={{ fontSize: "0.7rem", color: "#64748b" }}>Regional context only</span>
+                        </div>
+                      ) : (
+                        <span style={{ color: "#64748b", fontSize: "0.78rem" }}>No published observation yet</span>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
             </tbody>
           </table>
         </div>

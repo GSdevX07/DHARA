@@ -72,33 +72,41 @@ class Phase23BImplAcceptanceTests(unittest.TestCase):
     def test_03_coord_swap_requires_corroboration(self):
         # Without expected state -> REFUSE auto-swap!
         uncorr = nwdp.validate_india_coords(76.9865, 28.5268, expected_state=None)
-        self.assertEqual(uncorr["status"], "suspected_coord_swap_uncorroborated")
+        self.assertEqual(uncorr["status"], "suspected_coordinate_error")
         self.assertFalse(uncorr["coord_corrected"])
         self.assertIsNone(uncorr["lat"])
 
-        # With matching Delhi state bbox -> corroborated correction allowed!
-        corr = nwdp.validate_india_coords(76.9865, 28.5268, expected_state="Delhi")
-        self.assertEqual(corr["status"], "swapped_corroborated_by_state_bbox")
+        # State bbox ALONE is screening only — STILL REFUSED without station metadata or source errata!
+        bbox_only = nwdp.validate_india_coords(76.9865, 28.5268, expected_state="Delhi")
+        self.assertEqual(bbox_only["status"], "suspected_coordinate_error")
+        self.assertFalse(bbox_only["coord_corrected"])
+        self.assertIsNone(bbox_only["lat"])
+
+        # With documented source-column errata -> corroborated correction allowed!
+        corr = nwdp.validate_india_coords(76.9865, 28.5268, expected_state="Delhi", documented_swap_source="Official CGWB errata")
+        self.assertEqual(corr["status"], "swapped_corroborated_by_source_errata")
         self.assertTrue(corr["coord_corrected"])
         self.assertAlmostEqual(corr["lat"], 28.5268)
         self.assertAlmostEqual(corr["lon"], 76.9865)
 
-        # Mismatched state (Tamil Nadu cannot corroborate a Delhi point!) -> REFUSED!
+        # Mismatched state without errata -> REFUSED!
         mismatch = nwdp.validate_india_coords(76.9865, 28.5268, expected_state="Tamil Nadu")
-        self.assertEqual(mismatch["status"], "suspected_coord_swap_uncorroborated")
+        self.assertEqual(mismatch["status"], "suspected_coordinate_error")
         self.assertFalse(mismatch["coord_corrected"])
 
-    def test_04_cpcb_pollutant_specific_units_and_staleness(self):
-        self.assertEqual(dg.get_pollutant_unit("CO"), "mg/m³")
-        self.assertEqual(dg.get_pollutant_unit("PM2.5"), "µg/m³")
-        self.assertEqual(dg.get_pollutant_unit("NO2"), "µg/m³")
-        self.assertIsNone(dg.get_pollutant_unit("UNKNOWN_GAS"))
-
+    def test_04_cpcb_unverified_units_and_staleness(self):
         now_utc = datetime(2026, 12, 30, 12, 0, tzinfo=timezone.utc)
         fresh = dg.assess_station_freshness("30-12-2026 16:00:00", now_utc=now_utc)  # 10:30 UTC -> 1.5h old
         stale = dg.assess_station_freshness("29-12-2026 10:00:00", now_utc=now_utc)  # >24h old
+        future = dg.assess_station_freshness("31-12-2026 10:00:00", now_utc=now_utc)
         self.assertFalse(fresh["is_stale"])
         self.assertTrue(stale["is_stale"])
+        self.assertTrue(future["is_future_dated"])
+        self.assertFalse(future["timestamp_valid"])
+        rec = dg.recompute_cached_freshness({"records": [{"pollutant_id": "CO", "avg_value": 19.0, "unit": "mg/m³", "station_observation_time": "29-12-2026 10:00:00"}]}, now_utc=now_utc)
+        self.assertIsNone(rec["records"][0]["unit"])
+        self.assertEqual(rec["records"][0]["measurement_type"], "unverified")
+        self.assertTrue(rec["records"][0]["is_stale"])
 
     def test_05_observation_level_scientific_gate_and_reject_revokes_approval(self):
         tmpdir = Path(tempfile.mkdtemp(prefix="p23b_gate_"))
