@@ -1,0 +1,116 @@
+{
+  "id": "india-dc-wf-p-p23",
+  "name": "WF-P: Satellite Scientific Quality & Licensing Audit",
+  "active": false,
+  "nodes": [
+    {
+      "id": "sched-p",
+      "name": "Schedule Trigger (Inactive until Verified)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "http-p",
+      "name": "Run Backend Workflow P",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.N8N_BACKEND_URL || 'http://127.0.0.1:8000' }}/api/v1/satellite/internal/workflows/P/run",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Automation-Key",
+              "value": "={{ $env.N8N_AUTOMATION_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "set-p",
+      "name": "Stage Only (No Auto-Publish)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "workflow",
+              "value": "P",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "auto_published",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "3",
+              "name": "note",
+              "value": "Weekly Sun 09:00 IST \u2014 \u20b90 policy & license verification",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger (Inactive until Verified)": {
+      "main": [
+        [
+          {
+            "node": "Run Backend Workflow P",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Backend Workflow P": {
+      "main": [
+        [
+          {
+            "node": "Stage Only (No Auto-Publish)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  }
+}

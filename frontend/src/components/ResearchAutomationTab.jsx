@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import LiteraturePanel from "./LiteraturePanel.jsx";
+import AdminSatellitePanel from "./AdminSatellitePanel.jsx";
 import { formatIST } from "../utils/formatIST.js";
 
 const STATUS_BADGE = {
@@ -470,6 +471,7 @@ export default function ResearchAutomationTab({
           ["conflicts", "Conflicts"],
           ["backups", "Backups"],
           ["summary", "Weekly Summary"],
+          ["satellite", "Satellite & ₹0 Policy"],
         ].map(([key, label]) => (
           <button
             key={key}
@@ -1069,6 +1071,11 @@ export default function ResearchAutomationTab({
             </div>
           ))}
         </div>
+      )}
+
+      {/* Phase 23: Satellite & ₹0.00 Zero-Cost Policy */}
+      {subTab === "satellite" && (
+        <AdminSatellitePanel authHeaders={authHeaders} />
       )}
     </div>
   );

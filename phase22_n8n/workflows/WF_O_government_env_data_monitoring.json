@@ -1,0 +1,116 @@
+{
+  "id": "india-dc-wf-o-p23",
+  "name": "WF-O: Government Environmental Data Monitoring (CPCB & NWDP)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "sched-o",
+      "name": "Schedule Trigger (Inactive until Verified)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "http-o",
+      "name": "Run Backend Workflow O",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.N8N_BACKEND_URL || 'http://127.0.0.1:8000' }}/api/v1/satellite/internal/workflows/O/run",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Automation-Key",
+              "value": "={{ $env.N8N_AUTOMATION_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "set-o",
+      "name": "Stage Only (No Auto-Publish)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        780,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "workflow",
+              "value": "O",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "auto_published",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "3",
+              "name": "note",
+              "value": "Daily 08:00 IST \u2014 bounded open-license datasets",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger (Inactive until Verified)": {
+      "main": [
+        [
+          {
+            "node": "Run Backend Workflow O",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Backend Workflow O": {
+      "main": [
+        [
+          {
+            "node": "Stage Only (No Auto-Publish)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  }
+}

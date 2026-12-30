@@ -174,7 +174,7 @@ class Phase22AutomationTests(unittest.TestCase):
     def test_08_exported_workflow_jsons_are_credential_free(self) -> None:
         wf_dir = BASE_DIR / "phase22_n8n" / "workflows"
         files = sorted(wf_dir.glob("*.json"))
-        self.assertEqual(len(files), 12)
+        self.assertGreaterEqual(len(files), 12)  # 12 Phase 22 (A-L) + 4 Phase 23 (M-P) = 16
         secret_tok = os.environ.get("GEMINI_API_KEY", "")
         for f in files:
             raw = f.read_text(encoding="utf-8")

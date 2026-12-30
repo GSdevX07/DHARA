@@ -34,7 +34,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, Field
 
 from . import calculation_engine_v4 as ce
-from . import automation_router, contributions_router, gemini_chat_router, india_map_v2_router, india_map_v3_router, india_map_v6_router, india_map_v7_router, india_map_v8_router, india_research_router, national_v2_router, research_router, research_service
+from . import automation_router, contributions_router, gemini_chat_router, india_map_v2_router, india_map_v3_router, india_map_v6_router, india_map_v7_router, india_map_v8_router, india_research_router, national_v2_router, research_router, research_service, satellite_router
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -188,6 +188,7 @@ app.include_router(national_v2_router.router)
 app.include_router(india_research_router.router)
 app.include_router(contributions_router.router)
 app.include_router(automation_router.router)
+app.include_router(satellite_router.router)
 app.include_router(gemini_chat_router.router)
 app.include_router(india_map_v2_router.router)
 app.include_router(india_map_v3_router.router)

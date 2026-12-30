@@ -22,6 +22,7 @@ const AdminContributionsPage = lazy(() => import("./components/AdminContribution
 const ResearchExplorer = lazy(() => import("./research/ResearchExplorer.jsx"));
 const WaterCoolingResearchSection = lazy(() => import("./research/WaterCoolingResearchSection.jsx"));
 const EnergyResearchSection = lazy(() => import("./research/EnergyResearchSection.jsx"));
+const SatelliteIntelligencePanel = lazy(() => import("./components/SatelliteIntelligencePanel.jsx"));
 
 const PRIMARY_TABS = [
   ["home", "Home"],
@@ -510,6 +511,9 @@ export default function App() {
                 <button type="button" className={envView === "concerns" ? "btn" : "btn-secondary"} onClick={() => setEnvView("concerns")}>
                   Community Concerns
                 </button>
+                <button type="button" className={envView === "satellite" ? "btn" : "btn-secondary"} onClick={() => setEnvView("satellite")}>
+                  Satellite Intelligence
+                </button>
               </div>
               {envView === "water" && (
                 <WaterCoolingResearchSection
@@ -527,6 +531,7 @@ export default function App() {
                 />
               )}
               {envView === "concerns" && <CommunityConcerns />}
+              {envView === "satellite" && <SatelliteIntelligencePanel />}
             </div>
           )}
 

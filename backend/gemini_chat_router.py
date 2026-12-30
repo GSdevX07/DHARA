@@ -1708,6 +1708,10 @@ TOOL_DISPATCH: Dict[str, Callable[[Dict[str, Any], ToolContext], Dict[str, Any]]
     "get_global_community_concerns": tool_get_global_community_concerns,
 }
 
+# Phase 23: Read-only ISRO satellite & environmental context tools
+from . import satellite_gemini_tools as _sat_tools  # noqa: E402
+TOOL_DISPATCH.update(_sat_tools.SATELLITE_TOOL_HANDLERS)
+
 GEMINI_FUNCTION_DECLARATIONS: List[Dict[str, Any]] = [
     {
         "name": "get_national_overview",
@@ -1876,6 +1880,7 @@ GEMINI_FUNCTION_DECLARATIONS: List[Dict[str, Any]] = [
         },
     },
 ]
+GEMINI_FUNCTION_DECLARATIONS.extend(_sat_tools.SATELLITE_TOOL_DECLARATIONS)
 
 
 # ---------------------------------------------------------------------------
