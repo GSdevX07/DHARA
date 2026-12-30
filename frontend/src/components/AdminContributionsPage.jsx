@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import ResearchAutomationTab from "./ResearchAutomationTab.jsx";
+import { formatIST } from "../utils/formatIST.js";
 
 const SESSION_KEY = "contrib_admin_session_token";
 
@@ -272,7 +273,7 @@ export default function AdminContributionsPage({ onDataChanged, onOpenFacility }
                       {it.category.replace("_", " ")} {it.facility_name_snapshot ? `• ${it.facility_name_snapshot}` : ""}
                     </div>
                     <div className="muted-footnote" style={{ marginTop: 2 }}>
-                      {it.display_name} • {String(it.created_at || "").slice(0, 10)}
+                      {it.display_name} • {formatIST(it.created_at)}
                     </div>
                   </button>
                 ))}
@@ -452,11 +453,11 @@ export default function AdminContributionsPage({ onDataChanged, onOpenFacility }
           <h3 style={{ marginTop: 0 }}>Audit Log</h3>
           <div className="table-scroll">
             <table>
-              <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+              <thead><tr><th>Time (IST)</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
               <tbody>
                 {audit.map((a) => (
                   <tr key={a.id}>
-                    <td>{a.created_at}</td><td>{a.actor}</td><td><strong>{a.action}</strong></td>
+                    <td style={{ whiteSpace: "nowrap", fontSize: "0.8rem" }}>{formatIST(a.created_at)}</td><td>{a.actor}</td><td><strong>{a.action}</strong></td>
                     <td>{a.entity_type} {a.entity_id || ""}</td>
                     <td style={{ fontSize: "0.76rem" }}>{a.details_json}</td>
                   </tr>

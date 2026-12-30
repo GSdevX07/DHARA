@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { formatIST } from "../utils/formatIST.js";
 
 const DEPTH_BADGE = {
   full_text: { cls: "pe-pill pe-pill-ok", label: "Full-text analysis" },
@@ -509,7 +510,7 @@ export default function LiteraturePanel({ authHeaders, onRunWfI, runningWfI }) {
                   </div>
                   <div className="muted-footnote" style={{ marginTop: 4 }}>{r.citation_text}</div>
                   <div style={{ fontSize: "0.84rem", marginTop: 6 }}>
-                    Models: <strong>{(r.applicable_models || []).join(", ") || "None"}</strong> · Peer review: {PEER_LABEL[r.peer_review_status] || r.peer_review_status} · Accepted: {String(r.accepted_at).slice(0, 10)}
+                    Models: <strong>{(r.applicable_models || []).join(", ") || "None"}</strong> · Peer review: {PEER_LABEL[r.peer_review_status] || r.peer_review_status} · Accepted: {formatIST(r.accepted_at)}
                   </div>
                   {r.source_url && (
                     <div style={{ marginTop: 4 }}>

@@ -642,22 +642,35 @@ def _record_activity(
     no_result: int,
     dur_ms: int,
     note: str,
+    *,
+    existing_count: Optional[int] = None,
+    incomplete_metadata_count: int = 0,
+    unsupported_or_unresolved_count: int = 0,
+    inserted_db_count: Optional[int] = None,
+    deduped_db_count: Optional[int] = None,
 ) -> None:
+    eff_existing = dup_or_same if existing_count is None else existing_count
+    eff_inserted = genuinely_new if inserted_db_count is None else inserted_db_count
+    eff_deduped = 0 if deduped_db_count is None else deduped_db_count
     conn.execute(
         """
         INSERT INTO research_activity_log(
             execution_id, workflow_code, objective, facilities_json, parameters_json, queries_json,
             sources_retrieved, sources_unavailable, gemini_model, gemini_calls,
             observations_extracted, genuinely_new_count, duplicate_or_no_change_count,
-            conflicts_count, no_result_attempts, duration_ms, summary_note, created_at
-        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            conflicts_count, no_result_attempts, duration_ms, summary_note, created_at,
+            existing_count, incomplete_metadata_count, unsupported_or_unresolved_count,
+            inserted_db_count, deduped_db_count
+        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
         """,
         (
             exec_id, code, objective,
             json.dumps(facilities[:20]), json.dumps(params[:20]), json.dumps(queries[:20]),
             sources_ok, sources_bad, gemini_model[:80], gemini_calls,
-            extracted, genuinely_new, dup_or_same, conflicts, no_result, dur_ms,
+            extracted, genuinely_new, eff_existing, conflicts, no_result, dur_ms,
             _sanitize_text(note, 500), _now_iso(),
+            eff_existing, incomplete_metadata_count, unsupported_or_unresolved_count,
+            eff_inserted, eff_deduped,
         ),
     )
 
@@ -697,6 +710,14 @@ def get_auto_conn() -> sqlite3.Connection:
     ):
         _ensure_column(conn, "proposed_facilities", col, ctype)
     _ensure_column(conn, "extracted_observations", "promoted_overlay_id", "INTEGER")
+    for col, ctype in (
+        ("existing_count", "INTEGER NOT NULL DEFAULT 0"),
+        ("incomplete_metadata_count", "INTEGER NOT NULL DEFAULT 0"),
+        ("unsupported_or_unresolved_count", "INTEGER NOT NULL DEFAULT 0"),
+        ("inserted_db_count", "INTEGER NOT NULL DEFAULT 0"),
+        ("deduped_db_count", "INTEGER NOT NULL DEFAULT 0"),
+    ):
+        _ensure_column(conn, "research_activity_log", col, ctype)
     for col, ctype in (
         ("relevance_note", "TEXT"),
         ("novelty_class", "TEXT"),
@@ -1890,10 +1911,15 @@ def _run_env_portal_check(conn: sqlite3.Connection, code: str, exec_id: int, sou
         ok_count, errors, "", 0,
         dataset_obs_inserted + dataset_obs_deduped,
         genuinely_new_count,
-        comp_counts["existing_observation"] + dataset_obs_deduped,
+        comp_counts["existing_observation"],  # DISJOINT scientific count — NEVER add deduped_db_count!
         comp_counts["conflicting_observation"],
-        1 if (dataset_obs_inserted == 0 and staged_announcements == 0 and genuinely_new_count == 0) else 0,
+        1 if (dataset_obs_inserted == 0 and staged_announcements == 0 and genuinely_new_count == 0 and comp_counts["existing_observation"] == 0 and comp_counts["incomplete_metadata"] == 0) else 0,
         dur_ms, full_note,
+        existing_count=comp_counts["existing_observation"],
+        incomplete_metadata_count=comp_counts["incomplete_metadata"],
+        unsupported_or_unresolved_count=0,
+        inserted_db_count=dataset_obs_inserted,
+        deduped_db_count=dataset_obs_deduped,
     )
     return {
         "status": "succeeded" if ok_count == scanned else ("partial" if ok_count > 0 else "failed"),

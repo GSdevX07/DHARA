@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import LiteraturePanel from "./LiteraturePanel.jsx";
+import { formatIST } from "../utils/formatIST.js";
 
 const STATUS_BADGE = {
   succeeded: "pe-pill pe-pill-ok",
@@ -76,19 +77,7 @@ function formatOpStatus(raw) {
 function formatNextRun(val) {
   if (!val) return "Not scheduled";
   if (val === "On demand") return "On demand";
-  try {
-    const d = new Date(val);
-    if (Number.isNaN(d.getTime())) return String(val);
-    return d.toLocaleString("en-IN", {
-      timeZone: "Asia/Kolkata",
-      day: "2-digit",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-    }) + " IST";
-  } catch {
-    return String(val);
-  }
+  return formatIST(val, { includeSeconds: true, fallback: "Not scheduled" });
 }
 
 export default function ResearchAutomationTab({
@@ -883,11 +872,14 @@ export default function ResearchAutomationTab({
                 <div key={a.id} className="subcard">
                   <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 6 }}>
                     <strong>WF-{a.workflow_code}: {a.objective}</strong>
-                    <span className="muted-footnote" style={{ margin: 0 }}>{String(a.created_at).slice(0, 19).replace("T", " ")} UTC · {a.duration_ms} ms</span>
+                    <span className="muted-footnote" style={{ margin: 0 }}>{formatIST(a.created_at)} · {a.duration_ms} ms</span>
                   </div>
                   <div style={{ fontSize: "0.86rem", color: "var(--text-secondary)", marginTop: 6 }}>{a.summary_note}</div>
                   <div className="muted-footnote" style={{ marginTop: 6, marginBottom: 0 }}>
-                    Model: <strong>{a.gemini_model || "none"}</strong> · Gemini calls: <strong>{a.gemini_calls}</strong> · Sources OK: <strong>{a.sources_retrieved}</strong> (unavailable: {a.sources_unavailable}) · Extracted: <strong>{a.observations_extracted}</strong> · Genuinely new: <strong>{a.genuinely_new_count}</strong> · Duplicates/same: {a.duplicate_or_no_change_count} · Conflicts: {a.conflicts_count} · No-result: {a.no_result_attempts}
+                    <strong>Scientific classification:</strong> Extracted: <strong>{a.observations_extracted}</strong> · Genuinely new/revised: <strong>{a.genuinely_new_count}</strong> · Existing: <strong>{a.existing_count ?? a.duplicate_or_no_change_count}</strong> · Conflicts: <strong>{a.conflicts_count}</strong> · Incomplete metadata: <strong>{a.incomplete_metadata_count ?? 0}</strong> · Unsupported/unresolved: <strong>{a.unsupported_or_unresolved_count ?? 0}</strong>
+                  </div>
+                  <div className="muted-footnote" style={{ marginTop: 3, marginBottom: 0 }}>
+                    <strong>DB storage &amp; retrieval:</strong> Inserted: <strong>{a.inserted_db_count ?? a.genuinely_new_count}</strong> · Deduplicated: <strong>{a.deduped_db_count ?? 0}</strong> · Sources OK: <strong>{a.sources_retrieved}</strong> (unavailable: {a.sources_unavailable}) · Model: <strong>{a.gemini_model || "none"}</strong> ({a.gemini_calls} calls) · No-result: {a.no_result_attempts}
                   </div>
                 </div>
               ))}
@@ -906,7 +898,7 @@ export default function ResearchAutomationTab({
           ) : (
             <div className="table-scroll">
               <table>
-                <thead><tr><th>Facility</th><th>Parameter / Task</th><th>Attempts</th><th>Status</th><th>Last Outcome</th></tr></thead>
+                <thead><tr><th>Facility</th><th>Parameter / Task</th><th>Attempts</th><th>Status</th><th>Last Attempt (IST)</th><th>Last Outcome</th></tr></thead>
                 <tbody>
                   {stagedItems.map((t) => (
                     <tr key={t.id}>
@@ -914,6 +906,7 @@ export default function ResearchAutomationTab({
                       <td>{t.parameter_key}</td>
                       <td>{t.attempts_count}</td>
                       <td><span className={STATUS_BADGE[t.status] || "pe-pill pe-pill-info"}>{t.status}</span></td>
+                      <td style={{ whiteSpace: "nowrap", fontSize: "0.8rem" }}>{formatIST(t.last_attempt_at || t.updated_at || t.created_at)}</td>
                       <td style={{ fontSize: "0.82rem" }}>{t.last_outcome || "Queued"}</td>
                     </tr>
                   ))}
@@ -934,13 +927,14 @@ export default function ResearchAutomationTab({
           ) : (
             <div className="table-scroll">
               <table>
-                <thead><tr><th>Facility</th><th>Event</th><th>Hash Transition</th><th>Note</th></tr></thead>
+                <thead><tr><th>Facility</th><th>Event</th><th>Hash Transition</th><th>Detected (IST)</th><th>Note</th></tr></thead>
                 <tbody>
                   {stagedItems.map((m) => (
                     <tr key={m.id}>
                       <td><strong>{m.facility_name || m.canonical_entity_id || "Source"}</strong></td>
                       <td>{m.event_type}</td>
                       <td><code>{m.old_hash || "N/A"}</code> → <code>{m.new_hash || "N/A"}</code></td>
+                      <td style={{ whiteSpace: "nowrap", fontSize: "0.8rem" }}>{formatIST(m.detected_at || m.created_at)}</td>
                       <td style={{ fontSize: "0.82rem" }}>{m.note}</td>
                     </tr>
                   ))}
@@ -985,7 +979,7 @@ export default function ResearchAutomationTab({
                   <thead><tr><th>WF</th><th>Type</th><th>Message</th><th>Time</th></tr></thead>
                   <tbody>
                     {errors.slice(0, 10).map((er) => (
-                      <tr key={er.id}><td><strong>{er.workflow_code}</strong></td><td>{er.error_type}</td><td>{er.message}</td><td style={{ whiteSpace: "nowrap" }}>{String(er.created_at).slice(0, 19).replace("T", " ")}</td></tr>
+                      <tr key={er.id}><td><strong>{er.workflow_code}</strong></td><td>{er.error_type}</td><td>{er.message}</td><td style={{ whiteSpace: "nowrap", fontSize: "0.8rem" }}>{formatIST(er.created_at)}</td></tr>
                     ))}
                   </tbody>
                 </table>
@@ -1020,7 +1014,7 @@ export default function ResearchAutomationTab({
                       <td>{it.id}</td>
                       <td><strong>{it.title || it.finding_type || it.parameter_key}</strong><div className="muted-footnote" style={{ margin: 0 }}>{it.message || it.notes || it.authors_text || ""}</div></td>
                       <td><span className={STATUS_BADGE[it.review_status || it.severity || it.status] || "pe-pill pe-pill-info"}>{it.review_status || it.severity || it.status}</span></td>
-                      <td>{it.source_url ? <a href={it.source_url} target="_blank" rel="noreferrer" className="source-link">Source</a> : String(it.created_at || it.detected_at || "").slice(0, 10)}</td>
+                      <td>{it.source_url ? <a href={it.source_url} target="_blank" rel="noreferrer" className="source-link">Source</a> : formatIST(it.created_at || it.detected_at)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1040,11 +1034,12 @@ export default function ResearchAutomationTab({
           {backups.length === 0 ? <p className="muted-meta">No backups yet.</p> : (
             <div className="table-scroll" style={{ marginTop: 12 }}>
               <table>
-                <thead><tr><th>Folder</th><th>Size</th><th>Restore Verified</th><th>Manifest SHA-256</th></tr></thead>
+                <thead><tr><th>Folder</th><th>Created (IST)</th><th>Size</th><th>Restore Verified</th><th>Manifest SHA-256</th></tr></thead>
                 <tbody>
                   {backups.map((b) => (
                     <tr key={b.id}>
                       <td><strong>{b.backup_folder}</strong></td>
+                      <td style={{ whiteSpace: "nowrap", fontSize: "0.8rem" }}>{formatIST(b.created_at)}</td>
                       <td>{(b.total_size_bytes / 1024).toFixed(1)} KB</td>
                       <td><span className={b.restore_verified === 1 ? "pe-pill pe-pill-ok" : "pe-pill pe-pill-err"}>{b.restore_verified === 1 ? "Verified" : "Failed"}</span></td>
                       <td><code style={{ fontSize: "0.75rem" }}>{String(b.manifest_sha256).slice(0, 16)}...</code></td>
@@ -1066,7 +1061,10 @@ export default function ResearchAutomationTab({
           </div>
           {summaries.map((s) => (
             <div key={s.id} className="subcard" style={{ marginTop: 10 }}>
-              <div style={{ fontWeight: 600 }}>{s.period_label}</div>
+              <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 6 }}>
+                <span style={{ fontWeight: 600 }}>{s.period_label}</span>
+                {s.created_at && <span className="muted-footnote" style={{ margin: 0 }}>{formatIST(s.created_at)}</span>}
+              </div>
               <div style={{ fontSize: "0.88rem", color: "var(--text-secondary)", marginTop: 4 }}>{s.summary_text}</div>
             </div>
           ))}

@@ -181,7 +181,12 @@ class Phase22HAcceptanceTests(unittest.TestCase):
                     no_result_attempts INTEGER NOT NULL DEFAULT 0,
                     duration_ms INTEGER NOT NULL DEFAULT 0,
                     summary_note TEXT,
-                    created_at TEXT NOT NULL
+                    created_at TEXT NOT NULL,
+                    existing_count INTEGER NOT NULL DEFAULT 0,
+                    incomplete_metadata_count INTEGER NOT NULL DEFAULT 0,
+                    unsupported_or_unresolved_count INTEGER NOT NULL DEFAULT 0,
+                    inserted_db_count INTEGER NOT NULL DEFAULT 0,
+                    deduped_db_count INTEGER NOT NULL DEFAULT 0
                 );
                 CREATE TABLE automation_errors (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
