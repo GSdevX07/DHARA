@@ -639,9 +639,10 @@ def internal_run_satellite_workflow(
         return {"workflow": "M", **res, "auto_published": False}
 
     if code == "N":
-        # Live VAPI v0.3 timestamp discovery + authenticated LOCAL_RESEARCH_ONLY Hyderabad pilot
-        # (NEVER auto-publishes, NEVER exposes API key or private observations publicly!)
+        # Strictly enforces DS-10 ₹0 pricing gate! NO bypasses!
+        # While PRICING_UNCONFIRMED, runs unauthenticated public dataset_timestamp metadata ONLY.
         vs = ved.get_vedas_status()
+        ok_pricing, p_reason = lic.check_dataset_action_allowed("DS-10", "numerical_analysis")
         date_checks = {}
         ok_dates = 0
         for svc in ("NDVI", "NDMI", "modis_ndvi", "WRF", "TEMPERATURE_FORECAST"):
@@ -655,19 +656,44 @@ def internal_run_satellite_workflow(
             }
             if tr.get("ok"):
                 ok_dates += 1
-        pilot = ved.run_hyderabad_local_research_pilot() if vs["credential_format_valid"] else {"ok": False, "staged_inserted": 0, "staged_deduped": 0}
+        if not ok_pricing:
+            conn = sat_db.get_sat_conn()
+            try:
+                conn.execute(
+                    "INSERT INTO retrieval_history(provider_id, dataset_id, operation, http_status, ok, items_count, error_message, retrieved_at) VALUES ('vedas','DS-10','wfn_pricing_blocked',NULL,0,0,?,?)",
+                    (p_reason, sat_db.now_utc_iso()),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+            return {
+                "workflow": "N",
+                "ok": False,
+                "sdk_version": ved.VAPI_SDK_VERSION,
+                "sdk_sha256": ved.VAPI_SDK_SHA256,
+                "timestamps_services_ok": ok_dates,
+                "timestamps": date_checks,
+                "authenticated_numerical_retrieval": False,
+                "authenticated_requests_made": 0,
+                "staged_inserted": 0,
+                "staged_deduped": 0,
+                "classification": "pricing_restriction",
+                "message": p_reason,
+                "auto_published": False,
+            }
+        pilot = ved.run_vedas_regional_monitor()
         return {
             "workflow": "N",
-            "ok": bool(ok_dates > 0 and pilot.get("ok")),
+            "ok": bool(pilot.get("ok")),
             "sdk_version": ved.VAPI_SDK_VERSION,
             "sdk_sha256": ved.VAPI_SDK_SHA256,
             "timestamps_services_ok": ok_dates,
             "timestamps": date_checks,
-            "authenticated_numerical_retrieval": bool(pilot.get("ok")),
+            "authenticated_numerical_retrieval": bool(pilot.get("authenticated_numerical_retrieval")),
             "staged_inserted": pilot.get("staged_inserted", 0),
             "staged_deduped": pilot.get("staged_deduped", 0),
-            "license_state": "LOCAL_RESEARCH_ONLY (PRICING_UNCONFIRMED)",
-            "classification": vs["service_status"],
+            "classification": pilot.get("classification"),
+            "per_service": pilot.get("per_service", {}),
             "auto_published": False,
         }
 

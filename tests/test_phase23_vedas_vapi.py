@@ -76,6 +76,7 @@ class Phase23VedasVapiTests(unittest.TestCase):
 
     def test_04_ndvi_ndmi_value_and_forecast_classification(self):
         self.assertEqual(ved.validate_index_value(0.45, index_name="NDVI")["scale"], "physical_normalized")
+        self.assertFalse(ved.validate_index_value(145, index_name="NDVI")["valid"])
         self.assertEqual(ved.validate_index_value(145, index_name="NDVI")["scale"], "byte_scaled_unverified_divisor")
         self.assertIsNone(ved.validate_index_value(145, index_name="NDVI")["value"])
         self.assertFalse(ved.validate_index_value(None)["valid"])
@@ -93,11 +94,11 @@ class Phase23VedasVapiTests(unittest.TestCase):
         with patch.dict(os.environ, {"VEDAS_API_KEY": "bad key with space"}):
             st = ved.get_vedas_status()
             self.assertFalse(st["credential_format_valid"])
-            self.assertEqual(st["service_status"], "sdk_verified_key_format_invalid_401")
+            self.assertEqual(st["service_status"], "invalid_api_key_format")
             self.assertNotIn("bad key with space", str(st))
             r = ved.get_vapi_chart_data(78.4867, 17.3850, "NDVI", "20241001", "20241130")
             self.assertFalse(r["ok"])
-            self.assertEqual(r["classification"], "pricing_unconfirmed_blocked")
+            self.assertEqual(r["classification"], "pricing_restriction")
 
     def test_06_new_water_resource_gemini_tool_registered(self):
         self.assertIn("get_water_resource_observations", gcr.TOOL_DISPATCH)

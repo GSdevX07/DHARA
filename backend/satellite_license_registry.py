@@ -359,6 +359,7 @@ def check_resource_permission(
     action: str,
     *,
     resource_license_id: Optional[str] = None,
+    resource_license_evidence: Optional[str] = None,
     package_id: Optional[str] = None,
     resource_id: Optional[str] = None,
     source_url: Optional[str] = None,
@@ -366,7 +367,8 @@ def check_resource_permission(
     """
     Resource-level licensing gate enforced across retrieval, staging, approval,
     publication, public API, exports, Gemini tools, and rollback.
-    Does NOT assume every NWDP resource inherits unrestricted redistribution rights!
+    Requires nonempty verified HTTPS source_url, package_id, resource_id, and
+    approved open license for DS-04 public/export/publication actions.
     """
     ok_ds, ds_reason = check_dataset_action_allowed(dataset_id, action)
     if not ok_ds:
@@ -383,8 +385,10 @@ def check_resource_permission(
                 return False, f"Resource license '{resource_license_id}' is not in approved open-redistribution allowlist."
             if not (package_id or "").strip() or not (resource_id or "").strip():
                 return False, "Missing resource-level provenance (package_id / resource_id required for DS-04 publication/display)."
-            if source_url is not None and not str(source_url).strip().startswith("https://"):
-                return False, "Missing verified HTTPS resource source_url."
+            if not (source_url or "").strip().startswith("https://"):
+                return False, "Missing verified nonempty HTTPS resource source_url."
+            if resource_license_evidence is not None and not str(resource_license_evidence).strip():
+                return False, "Empty resource_license_evidence."
     return True, "ok"
 
 
