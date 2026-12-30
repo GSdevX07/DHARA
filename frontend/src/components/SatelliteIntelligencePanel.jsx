@@ -116,7 +116,7 @@ export default function SatelliteIntelligencePanel() {
               <li><strong>Air Quality (CPCB / data.gov.in):</strong> Active — GODL-India live authorized public feed (raw values preserved verbatim; <em>unit unverified</em> because OGD resource omits inline units).</li>
               <li><strong>Water Resources (NWDP CKAN):</strong> Active — Open-license (<code>other-open</code>) catalogue discovery; numerical station charts display <em>only explicitly approved &amp; published</em> observations (staged rows stay admin-only).</li>
               <li><strong>Terrain &amp; Optical Metadata (ISRO Bhoonidhi):</strong> Authenticated metadata discovery &amp; private circular-buffer CartoDEM 30m processing (<code>LOCAL_RESEARCH_ONLY</code>; never exposed publicly).</li>
-              <li><strong>Vegetation (NDVI/NDMI) &amp; Solar (VEDAS):</strong> Awaiting sanitized official service-specific API documentation from the authenticated VEDAS Console (status-only).</li>
+              <li><strong>Vegetation (NDVI/NDMI) &amp; Solar (VEDAS VAPI v0.3):</strong> Official SDK verified (<code>vapi-0.3.js</code>; public observation-date metadata live through 2026-12-30). Authenticated numerical retrieval awaits single-token API key update &amp; pricing/licensing confirmation.</li>
               <li><strong>Surface Heat (MOSDAC INSAT-3DR LST):</strong> Not shown publicly — pending official account approval.</li>
             </ul>
           </div>

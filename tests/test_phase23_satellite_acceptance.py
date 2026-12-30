@@ -233,6 +233,7 @@ class Phase23SatelliteAcceptanceTests(unittest.TestCase):
             "get_regional_vegetation_profile",
             "get_regional_terrain_context",
             "get_groundwater_monitoring_profile",
+            "get_water_resource_observations",
             "get_regional_air_quality",
             "get_regional_rainfall_history",
             "get_solar_forecast",
@@ -241,7 +242,7 @@ class Phase23SatelliteAcceptanceTests(unittest.TestCase):
         ):
             self.assertIn(name, gcr.TOOL_DISPATCH)
             self.assertTrue(any(d["name"] == name for d in gcr.GEMINI_FUNCTION_DECLARATIONS))
-        self.assertEqual(len(gcr.TOOL_DISPATCH), 24)
+        self.assertEqual(len(gcr.TOOL_DISPATCH), 25)
 
     def test_10_protected_baselines_unchanged(self):
         for p, expected in EXPECTED_HASHES.items():

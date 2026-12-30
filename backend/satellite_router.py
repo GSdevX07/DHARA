@@ -311,6 +311,21 @@ def admin_staged_nwdp_samples(
         conn.close()
 
 
+@router.get("/vedas/availability")
+def public_vedas_availability():
+    """Public VAPI metadata summary (never exposes API keys or restricted numerical values)."""
+    vs = ved.get_vedas_status()
+    return {
+        "sdk_version": vs["sdk_version"],
+        "sdk_sha256": vs["sdk_sha256"],
+        "service_status": vs["service_status"],
+        "free_access_status": vs["free_access_status"],
+        "credential_format_valid": vs["credential_format_valid"],
+        "catalog_services_count": vs["catalog_services_count"],
+        "note": vs["connectivity_note"],
+    }
+
+
 @router.get("/observations")
 def public_published_observations(
     hub: Optional[str] = Query(None, max_length=60),
@@ -624,18 +639,46 @@ def internal_run_satellite_workflow(
         return {"workflow": "M", **res, "auto_published": False}
 
     if code == "N":
-        # Honest readiness check — NO repeated generic /vconsole/ probes!
-        readiness = ved.check_vedas_readiness()
+        # Real SDK-verified observation-date discovery (dataset_timestamp, HTTP 200, no key!)
+        # + honest check on authenticated /vapi/ key format & pricing gate (never bypasses /vapi/!)
+        vs = ved.get_vedas_status()
+        date_checks = {}
+        ok_dates = 0
+        for svc in ("NDVI", "NDMI", "modis_ndvi", "WRF", "TEMPERATURE_FORECAST"):
+            tr = ved.get_timestamps(svc)
+            date_checks[svc] = {
+                "ok": bool(tr.get("ok")),
+                "dataset_id": tr.get("dataset_id"),
+                "count": tr.get("count", 0),
+                "earliest_date": tr.get("earliest_date"),
+                "latest_date": tr.get("latest_date"),
+                "error": tr.get("error"),
+            }
+            if tr.get("ok"):
+                ok_dates += 1
         conn = sat_db.get_sat_conn()
         try:
             conn.execute(
-                "INSERT INTO retrieval_history(provider_id, dataset_id, operation, http_status, ok, items_count, error_message, retrieved_at) VALUES ('vedas','DS-10','readiness_check',NULL,0,0,?,?)",
-                (readiness["classification"], sat_db.now_utc_iso()),
+                "INSERT INTO retrieval_history(provider_id, dataset_id, operation, http_status, ok, items_count, error_message, retrieved_at) VALUES ('vedas','DS-10','vapi_timestamp_discovery',200,?,?,?,?)",
+                (int(ok_dates > 0), ok_dates, vs["service_status"], sat_db.now_utc_iso()),
             )
             conn.commit()
         finally:
             conn.close()
-        return {"workflow": "N", "ok": True, "operational_numerical_retrieval": False, "classification": readiness["classification"], "docs_required": readiness["docs_required"], "checked_at_utc": readiness["checked_at_utc"], "message": readiness["error"], "auto_published": False}
+        return {
+            "workflow": "N",
+            "ok": ok_dates > 0,
+            "sdk_version": ved.VAPI_SDK_VERSION,
+            "sdk_sha256": ved.VAPI_SDK_SHA256,
+            "timestamps_services_ok": ok_dates,
+            "timestamps": date_checks,
+            "authenticated_numerical_retrieval": False,
+            "classification": vs["service_status"],
+            "credential_format_valid": vs["credential_format_valid"],
+            "free_access_status": "PRICING_UNCONFIRMED",
+            "message": vs["connectivity_note"],
+            "auto_published": False,
+        }
 
     if code == "O":
         # Bounded ROTATING LIVE CKAN resource monitoring across all 5 water categories

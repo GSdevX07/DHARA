@@ -342,6 +342,7 @@ SATELLITE_TOOL_HANDLERS = {
     "get_regional_vegetation_profile": tool_get_regional_vegetation_profile,
     "get_regional_terrain_context": tool_get_regional_terrain_context,
     "get_groundwater_monitoring_profile": tool_get_groundwater_monitoring_profile,
+    "get_water_resource_observations": tool_get_water_resource_observations,
     "get_regional_air_quality": tool_get_regional_air_quality,
     "get_regional_rainfall_history": tool_get_regional_rainfall_history,
     "get_solar_forecast": tool_get_solar_forecast,
@@ -351,12 +352,13 @@ SATELLITE_TOOL_HANDLERS = {
 
 SATELLITE_TOOL_DECLARATIONS = [
     {"name": "get_satellite_dataset_metadata", "description": "Get Phase 23 ISRO/government satellite & environmental dataset licensing, origin, and free-only status.", "parameters": {"type": "OBJECT", "properties": {"dataset_id": {"type": "STRING"}}}},
-    {"name": "get_regional_vegetation_profile", "description": "Check VEDAS NDVI/NDMI vegetation profile readiness (status-only; awaiting official docs).", "parameters": {"type": "OBJECT", "properties": {"hub": {"type": "STRING"}}}},
+    {"name": "get_regional_vegetation_profile", "description": "Check VEDAS NDVI/NDMI vegetation profile status (official vapi-0.3.js SDK verified; numerical retrieval blocked pending valid Console key & pricing confirmation).", "parameters": {"type": "OBJECT", "properties": {"hub": {"type": "STRING"}}}},
     {"name": "get_regional_terrain_context", "description": "Check Bhoonidhi CartoDEM 30m metadata/processing status (LOCAL_RESEARCH_ONLY; never exposes restricted elevation values publicly).", "parameters": {"type": "OBJECT", "properties": {"hub": {"type": "STRING"}}}},
-    {"name": "get_groundwater_monitoring_profile", "description": "Retrieve ONLY explicitly approved and published NWDP open-license numerical groundwater observations (never staged/unpublished rows).", "parameters": {"type": "OBJECT", "properties": {"hub": {"type": "STRING"}}}},
+    {"name": "get_groundwater_monitoring_profile", "description": "Retrieve ONLY explicitly approved, published, resource-license-verified NWDP GROUNDWATER observations (excludes reservoir, storage, rainfall, discharge, and staged rows).", "parameters": {"type": "OBJECT", "properties": {"hub": {"type": "STRING"}}}},
+    {"name": "get_water_resource_observations", "description": "Retrieve published, resource-license-verified NWDP observations for a specific validated parameter (Groundwater Depth, Reservoir Water Level, Reservoir Storage, Daily Rainfall, or River Discharge).", "parameters": {"type": "OBJECT", "properties": {"parameter": {"type": "STRING"}, "hub": {"type": "STRING"}}}},
     {"name": "get_regional_air_quality", "description": "Retrieve live GODL-India CPCB station feed readings (unit=null, measurement_type='unverified' because OGD resource omits inline units; NOT composite AQI).", "parameters": {"type": "OBJECT", "properties": {"city": {"type": "STRING"}}}},
     {"name": "get_regional_rainfall_history", "description": "Check IMD Pune 0.25° gridded rainfall licensing and provenance status.", "parameters": {"type": "OBJECT", "properties": {"hub": {"type": "STRING"}}}},
-    {"name": "get_solar_forecast", "description": "Check regional solar insolation forecast readiness (status-only; VEDAS awaiting docs, MOSDAC pending approval).", "parameters": {"type": "OBJECT", "properties": {}}},
-    {"name": "compare_environmental_context", "description": "Compare compatible published public regional environmental observations between two hubs.", "parameters": {"type": "OBJECT", "properties": {"hub_a": {"type": "STRING"}, "hub_b": {"type": "STRING"}}}},
+    {"name": "get_solar_forecast", "description": "Check regional solar insolation forecast readiness (VEDAS vapi-0.3.js SDK verified; MOSDAC pending approval).", "parameters": {"type": "OBJECT", "properties": {}}},
+    {"name": "compare_environmental_context", "description": "Compare compatible published public regional environmental observations between two hubs (withholds numerical values for incompatible pairs).", "parameters": {"type": "OBJECT", "properties": {"hub_a": {"type": "STRING"}, "hub_b": {"type": "STRING"}}}},
     {"name": "get_environmental_data_limitations", "description": "Summarize Phase 23 satellite/environmental licensing restrictions, pending approvals, and scientific boundaries.", "parameters": {"type": "OBJECT", "properties": {}}},
 ]

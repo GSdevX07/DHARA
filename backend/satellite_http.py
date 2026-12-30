@@ -63,7 +63,8 @@ def pinned_provider_request(
     if not ok or not ips:
         return {"ok": False, "status": None, "error": f"SSRF/DNS validation failed: {reason}"}
 
-    pinned_ip = ips[0]
+    # Order validated public IPs with IPv4 first to avoid broken IPv6 routes on local ISPs
+    ordered_ips = sorted(ips, key=lambda ip: 0 if ":" not in ip else 1)
     port = parsed.port or 443
     path = (parsed.path or "/") + (f"?{parsed.query}" if parsed.query else "")
     req_headers = {"Host": parsed.netloc, "User-Agent": "DHARA-Research/2.3B", "Accept-Encoding": "identity"}
@@ -71,7 +72,19 @@ def pinned_provider_request(
         req_headers.update(headers)
 
     t0 = time.monotonic()
-    conn = sf._open_pinned_connection("https", pinned_ip, port, host, timeout_s)
+    last_exc: Optional[Exception] = None
+    conn = None
+    pinned_ip = ordered_ips[0]
+    for cand_ip in ordered_ips[:3]:
+        try:
+            conn = sf._open_pinned_connection("https", cand_ip, port, host, timeout_s)
+            pinned_ip = cand_ip
+            break
+        except Exception as exc:
+            last_exc = exc
+            conn = None
+    if conn is None:
+        return {"ok": False, "status": None, "error": redact_secrets(f"{type(last_exc).__name__}: {last_exc}", secret_values), "pinned_ip": pinned_ip}
     try:
         conn.request(method.upper(), path, body=body_bytes, headers=req_headers)
         resp = conn.getresponse()
