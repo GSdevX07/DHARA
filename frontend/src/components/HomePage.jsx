@@ -152,10 +152,10 @@ export default function HomePage({ v6Boot, onNavigate }) {
     <div>
       {/* Editorial Hero */}
       <section className="apple-hero">
-        <div className="apple-hero-eyebrow">Data Center Sustainability Research Platform</div>
-        <h1>The infrastructure behind India&apos;s digital future.</h1>
+        <div className="apple-hero-eyebrow">DHARA · Data-center Hub for Analytics, Research and Assessment</div>
+        <h1>Data Center Sustainability Intelligence.</h1>
         <p className="apple-hero-lead">
-          Discover India&apos;s data centers, explore their resource requirements and understand their environmental impact.
+          Mapping Infrastructure. Measuring Impact. Protecting Earth. Explore India&apos;s data centers, their resource needs, and local environmental context.
         </p>
         <div className="apple-hero-actions">
           <button type="button" className="btn" onClick={() => onNavigate("map")}>

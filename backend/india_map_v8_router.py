@@ -545,12 +545,44 @@ def v8_facility_detail(entity_id: str):
         geo_ctx = (_safe_query(conn, "SELECT * FROM v3_geographic_context_links WHERE canonical_entity_id = ? LIMIT 1", (cid,)) or [{}])[0]
 
         has_cool = any(p["parameter_id"] == "G27_COOLING_TECHNOLOGY" and (p.get("value_text") or "").strip() and p["availability_status"] not in ("UNAVAILABLE_AFTER_RESEARCH", "WITHHELD_SENSITIVE") for p in all_params) or bool(recovery_overlay["cooling"])
+        has_cool = any(p["parameter_id"] == "G21_COOLING_ARCHITECTURE" and p["availability_status"] in ("REPORTED_MEASURED", "REPORTED_DESIGN") for p in all_params)
         has_valid_pue = any(p["parameter_id"] == "G20_PUE_MEASURED_OR_DESIGN" and p["availability_status"] == "REPORTED_MEASURED" for p in all_params)
         has_met_e = any(p["parameter_id"] == "G16_ELECTRICITY_CONSUMPTION" and p["availability_status"] == "REPORTED_MEASURED" for p in all_params)
         has_met_w = any(p["parameter_id"] == "G23_WATER_CONSUMPTION_WITHDRAWAL" and p["availability_status"] == "REPORTED_MEASURED" for p in all_params)
 
         recon = aec.reconcile_capacity_dataset(conn, rconn)
-        recon_info = recon["by_entity"].get(cid, {})
+        recon_info = dict(recon["by_entity"].get(cid, {}))
+        # Phase 22G Req #6: Resolve effective published evidence BEFORE evaluating scientific eligibility!
+        pub_updates_pre = evidence_overlay.get_published_for_facility(cid)
+        for _u in pub_updates_pre:
+            if _u.get("conflict_flag"):
+                continue
+            _pk = (_u.get("parameter_key") or "").lower()
+            _nv = _u.get("new_value")
+            if _pk in ("it_capacity_mw", "operational_it_mw"):
+                _fv = evidence_overlay._safe_float(_nv)
+                if _fv is not None and _fv > 0:
+                    recon_info["reconciled_operational_it_mw"] = _fv
+                    recon_info["reconciliation_status"] = "EFFECTIVE_OVERLAY_PUBLISHED"
+                    recon_info["model_eligibility"] = {
+                        **(recon_info.get("model_eligibility") or {}),
+                        "M2_electricity": True,
+                        "M5_indirect_water": True,
+                        "M6_carbon": ent.get("state_ut") not in acc22f.ISLAND_JURISDICTIONS,
+                    }
+            elif _pk in ("cooling_technology", "cooling_type", "external_heat_rejection") and _nv:
+                has_cool = True
+                recon_info["has_verified_cooling"] = True
+                recon_info["model_eligibility"] = {
+                    **(recon_info.get("model_eligibility") or {}),
+                    "M4_water": bool((recon_info.get("reconciled_operational_it_mw") or 0) > 0),
+                }
+            elif _pk == "pue" and _nv:
+                has_valid_pue = True
+            elif _pk in ("annual_facility_electricity_mwh", "electricity_mwh") and _nv:
+                has_met_e = True
+            elif _pk in ("water_consumption_ml", "water_withdrawal_ml", "water_ml") and _nv:
+                has_met_w = True
         abstention = aec.evaluate_facility_abstention(ent, cap_row, recon_info, has_cool, has_met_e, has_met_w, has_valid_pue)
         # Part B2: Reconcile legacy 0.45-0.80 abstention text to accepted V1.6 blind load range 0.30-0.70
         # without altering the protected aec_pi_engine.py SHA-256 baseline.
@@ -1027,6 +1059,10 @@ class CalculateRequest(BaseModel):
     district_existing_mcm: Optional[float] = None
     gw_share_pct: float = 0.0
     planned_it_mw: float = 0.0
+    electricity_supply_mode: str = "grid_only_assumed"
+    purchased_grid_mwh: Optional[float] = None
+    on_site_renewable_mwh: Optional[float] = None
+    on_site_generator_mwh: Optional[float] = None
 
 
 class ModelCompareRequest(BaseModel):
@@ -1164,25 +1200,61 @@ def calculate_all_models(req: CalculateRequest):
             }
             m4_withdrawal_ml = None
 
-        # Part B3 + B7: M5 requires valid facility_mwh; M7 runs independently using WITHDRAWAL boundary!
-        if facility_mwh is not None and (facility_mwh > 0 or is_hyp_zero_it):
+        # Part B1 + Phase 22G Req #5: Explicit electricity supply boundaries (grid vs on-site RE/DG vs PPA/REC)
+        supply = acc22f.resolve_electricity_supply_boundaries(
+            total_facility_electricity_mwh=facility_mwh,
+            electricity_supply_mode=req.electricity_supply_mode,
+            purchased_grid_mwh=req.purchased_grid_mwh,
+            on_site_renewable_mwh=req.on_site_renewable_mwh,
+            on_site_generator_mwh=req.on_site_generator_mwh,
+            contractual_re_share_pct=req.renewable_share_pct,
+        )
+        grid_mwh_for_accounting: Optional[float] = supply["purchased_grid_electricity_mwh"]
+
+        # Phase 22G Req #4: Propagate FULL M1 capacity bounds through electricity, water, indirect water, carbon & GW
+        if m1.get("result") and (req.it_mw is None or req.it_mw <= 0):
+            m1r = m1["result"]
+            is_island_p = req.state_ut in acc22f.ISLAND_JURISDICTIONS
+            ef_p = None if is_island_p else acc22f.CEA_V22_FACTORS.get(req.ef_choice, acc22f.CEA_V22_FACTORS["weighted_avg"])
+            _d_wue_c = None
+            _d_wue_w = None
+            if m4.get("result") and annual_it_mwh and annual_it_mwh > 0:
+                _mr = m4["result"]
+                if _mr.get("total_consumption_ml_yr") is not None:
+                    _d_wue_c = float(_mr["total_consumption_ml_yr"]) * 1000.0 / annual_it_mwh
+                if _mr.get("w_fresh_withdrawal_ml") is not None:
+                    _d_wue_w = float(_mr["w_fresh_withdrawal_ml"]) * 1000.0 / annual_it_mwh
+            cap_interval_propagation = acc22f.propagate_capacity_interval(
+                m1r["low_mw"], m1r["mid_mw"], m1r["high_mw"],
+                load_factor=req.load_factor, pue=req.pue, ef_tco2_per_mwh=ef_p, hours=req.hours,
+                direct_wue_cons_l_per_kwh=_d_wue_c, direct_wue_withdraw_l_per_kwh=_d_wue_w,
+                grid_wcf_cons_l_per_kwh=req.grid_wcf_cons_l_per_kwh,
+                grid_wcf_withdraw_l_per_kwh=req.grid_wcf_withdraw_l_per_kwh,
+                td_loss_pct=req.td_loss_pct, gw_share_pct=req.gw_share_pct,
+                district_extractable_mcm=req.district_extractable_mcm,
+            )
+
+        # Part B3 + B7 + 22G Req #5: M5 uses PURCHASED GRID electricity (same boundary as M6!); M7 uses WITHDRAWAL!
+        if grid_mwh_for_accounting is not None and (grid_mwh_for_accounting > 0 or is_hyp_zero_it):
             rest_base = aec.run_m5_m6_m7_m8(
-                facility_mwh=facility_mwh,
+                facility_mwh=grid_mwh_for_accounting,
                 grid_wcf_cons_l_per_kwh=req.grid_wcf_cons_l_per_kwh,
                 grid_wcf_withdraw_l_per_kwh=req.grid_wcf_withdraw_l_per_kwh,
                 td_loss_pct=req.td_loss_pct,
-                renewable_share_pct=0.0,  # Adapter computes M6 separately below
+                renewable_share_pct=0.0,
                 ef_choice=req.ef_choice,
                 state_ut=req.state_ut,
                 district_extractable_mcm=req.district_extractable_mcm,
                 district_existing_mcm=req.district_existing_mcm,
                 direct_water_ml_yr=m4_withdrawal_ml if m4_withdrawal_ml is not None else 0.0,
                 gw_share_pct=req.gw_share_pct if m4_withdrawal_ml is not None else 0.0,
-                planned_it_mw=0.0,  # Adapter computes M8 separately below
+                planned_it_mw=0.0,
                 planned_load=req.load_factor,
                 planned_pue=req.pue,
             )
             m5 = rest_base["m5_indirect_water"]
+            m5["electricity_boundary_used"] = supply["assumption_tag"]
+            m5["purchased_grid_electricity_mwh"] = grid_mwh_for_accounting
             m7 = rest_base["m7_groundwater"]
             if m4_withdrawal_ml is None and m7.get("classification") == "REGIONAL_CONTEXT":
                 m7["hypothetical_gw_demand_mcm_yr"] = None
@@ -1195,9 +1267,8 @@ def calculate_all_models(req: CalculateRequest):
                 "model_id": "M5",
                 "classification": "INSUFFICIENT_DATA",
                 "value_state": "MISSING_VALUE",
-                "message": "Insufficient input data: facility electricity (M2) is unavailable, so indirect grid water cannot be calculated.",
+                "message": "Insufficient input data: purchased grid electricity is unavailable, so indirect grid water cannot be calculated.",
             }
-            # M7 can STILL report regional groundwater stress independently!
             m7 = aec.run_m5_m6_m7_m8(
                 facility_mwh=0.0,
                 state_ut=req.state_ut,
@@ -1210,15 +1281,18 @@ def calculate_all_models(req: CalculateRequest):
             m7["hypothetical_gw_demand_mcm_yr"] = None
             m7["additional_pct_of_extractable"] = None
 
-        # Part B1: Versioned M6 location-based Scope 2 (NEVER subtracts contractual PPAs/RECs!)
+        # Part B1 + 22G Req #5: M6 location-based Scope 2 uses PURCHASED GRID electricity only!
         m6 = acc22f.compute_m6_carbon_v22f(
-            purchased_grid_electricity_mwh=facility_mwh,
-            total_facility_electricity_mwh=facility_mwh,
+            purchased_grid_electricity_mwh=grid_mwh_for_accounting,
+            total_facility_electricity_mwh=supply["total_facility_electricity_mwh"],
+            on_site_renewable_mwh=supply["on_site_renewable_mwh"],
+            on_site_generator_mwh=supply["on_site_generator_mwh"],
             contractual_re_share_pct=req.renewable_share_pct,
             ef_choice=req.ef_choice,
             state_ut=req.state_ut,
             is_hypothetical_zero_grid=is_hyp_zero_it,
         )
+        m6["supply_boundary_assumption"] = supply["assumption_tag"]
 
         # Part B6: Versioned M8 separating full-build vs 35%-85% realization scenarios
         m8 = acc22f.compute_m8_future_demand_v22f(
@@ -1232,6 +1306,7 @@ def calculate_all_models(req: CalculateRequest):
             "classification": "USER_SCENARIO",
             "accounting_adapter_version": acc22f.SCENARIO_CONFIG_V22F["version"],
             "scenario_config": acc22f.SCENARIO_CONFIG_V22F,
+            "electricity_supply_boundaries": supply,
             "capacity_uncertainty_propagation": cap_interval_propagation,
             "note": "Temporary user-selected scenario — NOT stored in the research database and NOT a reported facility measurement.",
             "m1_capacity": m1,

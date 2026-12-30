@@ -192,7 +192,7 @@ METRO_DISTRICTS: Dict[str, Tuple[str, List[str]]] = {
     "pune": ("Maharashtra", ["pune"]),
 }
 
-SYSTEM_INSTRUCTION = """You are the grounded AI research assistant for the Data Center Sustainability Research Platform (Phase 18: India V8 + Global v4 + AEC-PI Scientific Engine V1.8).
+SYSTEM_INSTRUCTION = """You are the grounded AI research assistant for **DHARA** (Data-center Hub for Analytics, Research and Assessment — Data Center Sustainability Intelligence. Tagline: Mapping Infrastructure. Measuring Impact. Protecting Earth.). Powered by India V8 + Global v4 + AEC-PI Scientific Engine V1.8 + Accounting Adapter v22f.
 
 CRITICAL RULES (NEVER VIOLATE):
 1. ALWAYS call the provided backend tools to fetch exact facts, counts, facilities, groundwater, climate, company profiles, formulas, calculations, and validation metrics. NEVER rely on memory or guess numbers.

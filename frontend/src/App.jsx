@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import HomePage from "./components/HomePage.jsx";
 import FacilityDetailDrawer from "./components/FacilityDetailDrawer.jsx";
+import ScientificGlossaryModal from "./components/ScientificGlossaryModal.jsx";
 
 // Route-level code splitting for faster initial load
 const MapExplorer = lazy(() => import("./components/MapExplorer.jsx"));
@@ -182,6 +183,7 @@ export default function App() {
     setNearbyOriginId(entityId);
     setTab("nearby");
   }, []);
+  const [glossaryOpen, setGlossaryOpen] = useState(false);
 
   const handleAskAboutFacility = useCallback((facilityName) => {
     setDrawerDetail(null);
@@ -336,9 +338,9 @@ export default function App() {
       {/* Compact Sticky Translucent Navigation Bar (64px) */}
       <header className="site-nav">
         <div className="site-nav-inner">
-          <button type="button" className="site-brand" onClick={() => handleNavigate("home")}>
+          <button type="button" className="site-brand" onClick={() => handleNavigate("home")} title="DHARA — Data-center Hub for Analytics, Research and Assessment">
             <span className="site-brand-mark"><BrandMark /></span>
-            <span>India DC Research</span>
+            <span>DHARA</span>
           </button>
 
           <nav className="site-nav-links" aria-label="Main navigation">
@@ -593,7 +595,10 @@ export default function App() {
         <div className="site-footer-inner">
           <div className="site-footer-top">
             <div>
-              <strong style={{ color: "var(--text)" }}>Data Center Sustainability Research Platform</strong>
+              <strong style={{ color: "var(--text)" }}>DHARA — Data-center Hub for Analytics, Research and Assessment</strong>
+              <p style={{ margin: "2px 0 0", fontSize: "0.78rem", color: "var(--accent)", fontWeight: 500 }}>
+                Data Center Sustainability Intelligence · Mapping Infrastructure. Measuring Impact. Protecting Earth.
+              </p>
               <p style={{ margin: "4px 0 0", maxWidth: 540 }}>
                 Independent public-data research exploring India&apos;s data center locations, electricity use, cooling water, groundwater context, and carbon emissions.
               </p>
@@ -605,6 +610,7 @@ export default function App() {
               <button type="button" className="site-footer-link" onClick={() => handleNavigate("method")}>Scientific Method</button>
               <button type="button" className="site-footer-link" onClick={() => handleNavigate("validation")}>Validation</button>
               <button type="button" className="site-footer-link" onClick={() => handleNavigate("sources")}>Sources</button>
+              <button type="button" className="site-footer-link" onClick={() => setGlossaryOpen(true)}>Glossary</button>
               <button type="button" className="site-footer-link" onClick={() => handleNavigate("chat")}>AI Assistant</button>
             </div>
           </div>
@@ -624,6 +630,7 @@ export default function App() {
         onAskAI={handleAskAboutFacility}
         onSuggestCorrection={handleSuggestCorrection}
       />
+      <ScientificGlossaryModal open={glossaryOpen} onClose={() => setGlossaryOpen(false)} />
     </div>
   );
 }

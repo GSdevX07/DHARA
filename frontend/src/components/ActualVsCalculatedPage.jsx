@@ -62,14 +62,14 @@ export default function ActualVsCalculatedPage() {
               Cooling WUE agreement (0 vs 0 L/kWh) is a boundary-consistency check, not percentage error.
             </p>
             <div className="table-scroll">
-              <table style={{ fontSize: "0.8rem" }}>
+              <table style={{ fontSize: "0.78rem", width: "100%", tableLayout: "fixed" }}>
                 <thead>
                   <tr>
-                    <th>Region</th>
-                    <th>Actual PUE</th>
-                    <th>Model PUE</th>
-                    <th>Error %</th>
-                    <th>Cooling WUE</th>
+                    <th style={{ width: "30%" }}>Region</th>
+                    <th style={{ width: "16%" }}>Actual PUE</th>
+                    <th style={{ width: "16%" }}>Model PUE</th>
+                    <th style={{ width: "16%" }}>Error %</th>
+                    <th style={{ width: "22%" }}>Cooling WUE</th>
                   </tr>
                 </thead>
                 <tbody>

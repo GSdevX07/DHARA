@@ -4,6 +4,42 @@ import { friendlyLifecycle, hasRealValue, InfoTip } from "../utils/plainEnglish.
 
 const RADII = [5, 10, 25, 50, 100, 250];
 
+// Offline-safe curated Indian cities/towns gazetteer (zero paid geocoder, Req #9 / ISS-24)
+const INDIAN_CITY_CENTROIDS = [
+  { name: "Hyderabad", state: "Telangana", lat: 17.385, lon: 78.4867 },
+  { name: "HITEC City, Hyderabad", state: "Telangana", lat: 17.4435, lon: 78.3772 },
+  { name: "Suryapet", state: "Telangana", lat: 17.1415, lon: 79.6236 },
+  { name: "Mumbai", state: "Maharashtra", lat: 19.076, lon: 72.8777 },
+  { name: "Navi Mumbai", state: "Maharashtra", lat: 19.033, lon: 73.0297 },
+  { name: "Panvel", state: "Maharashtra", lat: 18.9894, lon: 73.1175 },
+  { name: "Thane", state: "Maharashtra", lat: 19.2183, lon: 72.9781 },
+  { name: "Pune", state: "Maharashtra", lat: 18.5204, lon: 73.8567 },
+  { name: "Nagpur", state: "Maharashtra", lat: 21.1458, lon: 79.0882 },
+  { name: "Chennai", state: "Tamil Nadu", lat: 13.0827, lon: 80.2707 },
+  { name: "Coimbatore", state: "Tamil Nadu", lat: 11.0168, lon: 76.9558 },
+  { name: "Bengaluru", state: "Karnataka", lat: 12.9716, lon: 77.5946 },
+  { name: "Noida", state: "Uttar Pradesh", lat: 28.5355, lon: 77.391 },
+  { name: "Greater Noida", state: "Uttar Pradesh", lat: 28.4744, lon: 77.504 },
+  { name: "Lucknow", state: "Uttar Pradesh", lat: 26.8467, lon: 80.9462 },
+  { name: "Gurugram", state: "Haryana", lat: 28.4595, lon: 77.0266 },
+  { name: "New Delhi", state: "Delhi", lat: 28.6139, lon: 77.209 },
+  { name: "Kolkata", state: "West Bengal", lat: 22.5726, lon: 88.3639 },
+  { name: "Ahmedabad", state: "Gujarat", lat: 23.0225, lon: 72.5714 },
+  { name: "Gandhinagar", state: "Gujarat", lat: 23.2156, lon: 72.6369 },
+  { name: "Surat", state: "Gujarat", lat: 21.1702, lon: 72.8311 },
+  { name: "Kochi", state: "Kerala", lat: 9.9312, lon: 76.2673 },
+  { name: "Thiruvananthapuram", state: "Kerala", lat: 8.5241, lon: 76.9366 },
+  { name: "Visakhapatnam", state: "Andhra Pradesh", lat: 17.6868, lon: 83.2185 },
+  { name: "Vijayawada", state: "Andhra Pradesh", lat: 16.5062, lon: 80.648 },
+  { name: "Jaipur", state: "Rajasthan", lat: 26.9124, lon: 75.7873 },
+  { name: "Indore", state: "Madhya Pradesh", lat: 22.7196, lon: 75.8577 },
+  { name: "Bhopal", state: "Madhya Pradesh", lat: 23.2599, lon: 77.4126 },
+  { name: "Bhubaneswar", state: "Odisha", lat: 20.2961, lon: 85.8245 },
+  { name: "Guwahati", state: "Assam", lat: 26.1445, lon: 91.7362 },
+  { name: "Chandigarh", state: "Chandigarh", lat: 30.7333, lon: 76.7794 },
+  { name: "Patna", state: "Bihar", lat: 25.5941, lon: 85.1376 },
+];
+
 function PointPicker({ onPick }) {
   useMapEvents({
     click(e) {
@@ -32,7 +68,14 @@ export default function NearbyFinderPage({ entities = [], onOpenFacility, initia
   const [companyFilter, setCompanyFilter] = useState("ALL");
 
   const [pickedPoint, setPickedPoint] = useState([19.11, 73.01]); // Navi Mumbai starting example
+  const [cityQuery, setCityQuery] = useState("");
+  const [selectedCity, setSelectedCity] = useState(INDIAN_CITY_CENTROIDS[0]);
   const [userLocation, setUserLocation] = useState(null); // [lat, lon] in memory only — never saved!
+  const cityMatches = useMemo(() => {
+    const q = cityQuery.trim().toLowerCase();
+    if (!q) return INDIAN_CITY_CENTROIDS.slice(0, 8);
+    return INDIAN_CITY_CENTROIDS.filter((c) => `${c.name} ${c.state}`.toLowerCase().includes(q)).slice(0, 8);
+  }, [cityQuery]);
   const [geoStatus, setGeoStatus] = useState("idle"); // "idle" | "asking" | "granted" | "denied" | "outside" | "error" | "unsupported"
   const [geoMessage, setGeoMessage] = useState("");
 
@@ -173,7 +216,7 @@ export default function NearbyFinderPage({ entities = [], onOpenFacility, initia
 
   const activePoint = mode === "my-location" && userLocation && isInsideIndiaBounds(userLocation[0], userLocation[1])
     ? userLocation
-    : mode === "point"
+    : mode === "point" || mode === "city"
     ? pickedPoint
     : null;
 
@@ -191,7 +234,7 @@ export default function NearbyFinderPage({ entities = [], onOpenFacility, initia
     return m;
   }, [eligible]);
 
-  const showMapCircle = mode === "facility" || mode === "point" || (mode === "my-location" && activePoint);
+  const showMapCircle = mode === "facility" || mode === "point" || mode === "city" || (mode === "my-location" && activePoint);
 
   return (
     <div className="card">
@@ -219,6 +262,16 @@ export default function NearbyFinderPage({ entities = [], onOpenFacility, initia
           </button>
           <button
             type="button"
+            className={mode === "city" ? "btn" : "btn-secondary"}
+            onClick={() => {
+              setMode("city");
+              setPickedPoint([selectedCity.lat, selectedCity.lon]);
+            }}
+          >
+            Search city or town
+          </button>
+          <button
+            type="button"
             className={mode === "point" ? "btn" : "btn-secondary"}
             onClick={() => setMode("point")}
           >
@@ -226,6 +279,40 @@ export default function NearbyFinderPage({ entities = [], onOpenFacility, initia
           </button>
         </div>
       </div>
+
+      {mode === "city" && (
+        <div className="subcard" style={{ marginBottom: 12 }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+            <input
+              className="input"
+              style={{ maxWidth: 320 }}
+              placeholder="Type a city or town (e.g. Hyderabad, Noida, Chennai)..."
+              aria-label="Search Indian city or town"
+              value={cityQuery}
+              onChange={(e) => setCityQuery(e.target.value)}
+            />
+            <span className="muted-footnote">
+              Selected center: <strong>{selectedCity.name}, {selectedCity.state}</strong> (approximate city center)
+            </span>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+            {cityMatches.map((c) => (
+              <button
+                key={`${c.name}-${c.state}`}
+                type="button"
+                className={selectedCity.name === c.name ? "btn" : "btn-secondary"}
+                style={{ padding: "4px 10px", fontSize: "0.78rem" }}
+                onClick={() => {
+                  setSelectedCity(c);
+                  setPickedPoint([c.lat, c.lon]);
+                }}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Clear Location Permission Banner when in "my-location" mode */}
       {mode === "my-location" && (
@@ -346,7 +433,7 @@ export default function NearbyFinderPage({ entities = [], onOpenFacility, initia
                   }}
                 >
                   <Tooltip permanent direction="top" offset={[0, -9]}>
-                    {mode === "my-location" ? "You are here (approx.)" : mode === "point" ? "Your selected spot" : (originEntity?.entity_name || "Start")}
+                    {mode === "my-location" ? "You are here (approx.)" : mode === "city" ? `${selectedCity.name} (city center)` : mode === "point" ? "Your selected spot" : (originEntity?.entity_name || "Start")}
                   </Tooltip>
                 </CircleMarker>
               </>

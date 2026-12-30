@@ -287,30 +287,77 @@ def build_facility_context(canonical_entity_id: str) -> Dict[str, Any]:
 
 def get_priority_research_batch(limit: int = 3, exclude_ids: Optional[List[str]] = None) -> List[Dict[str, Any]]:
     """
-    Select rotating highest-value operating Indian facilities with verified MW
-    while skipping recently attempted IDs so the queue rotates across the entire inventory.
+    Phase 22G Effective Research Inventory:
+    Select rotating highest-value Indian facilities combining baseline V8 DB AND
+    explicitly published overlay facilities (evidence_overlay.py).
+    Does NOT require >= 1 MW capacity or an existing web_url — missing-capacity
+    facilities and newly published facilities are themselves priority candidates!
     """
+    from . import evidence_overlay as eo
     excl = set(exclude_ids or [])
     conn = _open_v8_ro()
     try:
         rows = _rows(conn.execute(
             """
             SELECT m.canonical_entity_id, m.entity_name, m.operator_label, m.state_ut,
-                   c.operational_it_mw, m.web_url
+                   c.operational_it_mw, c.planned_or_uc_mw, m.web_url,
+                   m.national_proposed_operating, 0 AS is_published_new
             FROM map_entities m
-            JOIN v8_verified_capacity_inventory c ON c.canonical_entity_id = m.canonical_entity_id
-            WHERE m.national_proposed_operating = 1
-              AND c.operational_it_mw >= 1
-              AND m.web_url LIKE 'http%'
-              AND m.web_url NOT LIKE '%google.com%'
-              AND m.web_url NOT LIKE '%datacentermap.com%'
-            ORDER BY CASE WHEN lower(m.web_url) LIKE '%.pdf%' THEN 1 ELSE 0 END ASC, c.operational_it_mw DESC
+            LEFT JOIN v8_verified_capacity_inventory c ON c.canonical_entity_id = m.canonical_entity_id
+            WHERE m.is_sensitive_withheld IS NULL OR m.is_sensitive_withheld = 0
+            ORDER BY
+              CASE WHEN m.national_proposed_operating = 1 AND c.operational_it_mw IS NULL THEN 0
+                   WHEN m.national_proposed_operating = 1 AND c.operational_it_mw >= 1 THEN 1
+                   ELSE 2 END ASC,
+              COALESCE(c.operational_it_mw, c.planned_or_uc_mw, 0) DESC,
+              m.entity_name ASC
             """
         ))
-        fresh = [r for r in rows if r["canonical_entity_id"] not in excl]
-        return (fresh if len(fresh) >= limit else rows)[:limit]
+    except sqlite3.Error:
+        rows = _rows(conn.execute(
+            """
+            SELECT m.canonical_entity_id, m.entity_name, m.operator_label, m.state_ut,
+                   c.operational_it_mw, c.planned_or_uc_mw, m.web_url,
+                   m.national_proposed_operating, 0 AS is_published_new
+            FROM map_entities m
+            LEFT JOIN v8_verified_capacity_inventory c ON c.canonical_entity_id = m.canonical_entity_id
+            """
+        ))
     finally:
         conn.close()
+
+    # Apply effective published overlay updates to baseline rows
+    overlay_by_id = eo.get_published_by_entity()
+    effective_rows: List[Dict[str, Any]] = []
+    seen_ids = set()
+    for r in rows:
+        cid = r["canonical_entity_id"]
+        seen_ids.add(cid)
+        if cid in overlay_by_id:
+            r = eo.apply_overlay_to_entity_summary(r, overlay_by_id[cid])
+        effective_rows.append(r)
+
+    # Prepend newly published overlay facilities so they enter research batches immediately!
+    new_fac_rows: List[Dict[str, Any]] = []
+    for nf in eo.get_published_new_facilities():
+        cid = nf["canonical_entity_id"]
+        if cid in seen_ids:
+            continue
+        new_fac_rows.append({
+            "canonical_entity_id": cid,
+            "entity_name": nf.get("entity_name"),
+            "operator_label": nf.get("operator_label"),
+            "state_ut": nf.get("state_ut"),
+            "operational_it_mw": nf.get("operational_it_mw"),
+            "planned_or_uc_mw": nf.get("planned_or_uc_mw"),
+            "web_url": nf.get("source_url"),
+            "national_proposed_operating": nf.get("national_proposed_operating"),
+            "is_published_new": 1,
+        })
+
+    combined = new_fac_rows + effective_rows
+    fresh = [r for r in combined if r["canonical_entity_id"] not in excl]
+    return (fresh if len(fresh) >= limit else combined)[:limit]
 
 
 # ---------------------------------------------------------------------------
@@ -399,6 +446,33 @@ def smart_match_existing_facilities(
         ))
     finally:
         conn.close()
+
+    # Phase 22G: Merge effective published overlays AND published new facilities into duplicate matching!
+    from . import evidence_overlay as eo
+    overlay_by_id = eo.get_published_by_entity()
+    eff_rows: List[Dict[str, Any]] = []
+    seen_ids = set()
+    for r in rows:
+        cid = r["canonical_entity_id"]
+        seen_ids.add(cid)
+        if cid in overlay_by_id:
+            r = eo.apply_overlay_to_entity_summary(r, overlay_by_id[cid])
+        eff_rows.append(r)
+    for nf in eo.get_published_new_facilities():
+        cid = nf["canonical_entity_id"]
+        if cid in seen_ids:
+            continue
+        eff_rows.append({
+            "canonical_entity_id": cid,
+            "entity_name": nf.get("entity_name"),
+            "operator_label": nf.get("operator_label"),
+            "state_ut": nf.get("state_ut"),
+            "district": nf.get("district"),
+            "national_lifecycle": nf.get("national_lifecycle"),
+            "operational_it_mw": nf.get("operational_it_mw"),
+            "planned_or_uc_mw": nf.get("planned_or_uc_mw"),
+        })
+    rows = eff_rows
 
     strong_matches = []
     same_op_city = []

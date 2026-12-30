@@ -860,7 +860,7 @@ export default function VoiceChatbot({ prefillQuery = "", onClearPrefill, onNavi
             <BotBadgeIcon />
           </div>
           <div>
-            <h2 className="ai-title">AI Research Assistant</h2>
+            <h2 className="ai-title">DHARA AI Research Assistant</h2>
             <p className="ai-subtitle">Explore India&apos;s data centers.</p>
           </div>
         </div>

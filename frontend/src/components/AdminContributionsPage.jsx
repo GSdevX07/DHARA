@@ -170,7 +170,7 @@ export default function AdminContributionsPage({ onDataChanged, onOpenFacility }
     return (
       <div className="card" style={{ maxWidth: 440, margin: "48px auto", textAlign: "center" }}>
         <div className="apple-feature-kicker">Private Reviewer Access</div>
-        <h3 style={{ marginTop: 4 }}>Administrator Sign In</h3>
+        <h3 style={{ marginTop: 4 }}>DHARA Administrator Sign In</h3>
         <p className="muted-meta" style={{ marginBottom: 18 }}>
           This review dashboard is protected by server-side authentication configured in the backend environment.
         </p>
@@ -195,7 +195,7 @@ export default function AdminContributionsPage({ onDataChanged, onOpenFacility }
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
         <div>
           <div className="apple-feature-kicker">Private Review Console</div>
-          <h2 style={{ margin: 0, fontSize: "1.6rem", fontWeight: 700, color: "var(--text)" }}>Contribution Review Dashboard</h2>
+          <h2 style={{ margin: 0, fontSize: "1.6rem", fontWeight: 700, color: "var(--text)" }}>DHARA Contribution Review Dashboard</h2>
         </div>
         <button type="button" className="btn-secondary" onClick={handleLogout}>Sign out</button>
       </div>

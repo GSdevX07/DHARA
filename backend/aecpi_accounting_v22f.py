@@ -279,6 +279,64 @@ def compute_m8_future_demand_v22f(
     }
 
 
+def resolve_electricity_supply_boundaries(
+    *,
+    total_facility_electricity_mwh: Optional[float],
+    electricity_supply_mode: str = "grid_only_assumed",
+    purchased_grid_mwh: Optional[float] = None,
+    on_site_renewable_mwh: Optional[float] = None,
+    on_site_generator_mwh: Optional[float] = None,
+    contractual_re_share_pct: float = 0.0,
+) -> Dict[str, Any]:
+    """
+    Phase 22G Req #5: Explicitly separate total facility electricity from purchased grid
+    electricity, on-site renewable self-generation, delivered on-site DG electricity,
+    and contractual PPAs/RECs. Never silently equates total electricity to grid power!
+    """
+    mode = (electricity_supply_mode or "grid_only_assumed").strip().lower()
+    if mode == "mixed_supply" and purchased_grid_mwh is not None:
+        pg = max(0.0, float(purchased_grid_mwh))
+        osr = max(0.0, float(on_site_renewable_mwh or 0.0))
+        osg = max(0.0, float(on_site_generator_mwh or 0.0))
+        tot = float(total_facility_electricity_mwh) if total_facility_electricity_mwh is not None else (pg + osr + osg)
+        assumption = "EXPLICIT_MIXED_SUPPLY_INPUTS"
+    elif total_facility_electricity_mwh is not None:
+        tot = max(0.0, float(total_facility_electricity_mwh))
+        osr = max(0.0, float(on_site_renewable_mwh or 0.0))
+        osg = max(0.0, float(on_site_generator_mwh or 0.0))
+        pg = max(0.0, tot - osr - osg) if (osr > 0 or osg > 0) else tot
+        assumption = (
+            "GRID_ONLY_ASSUMED_NO_ONSITE_SUPPLY_DISCLOSED"
+            if (osr == 0 and osg == 0)
+            else "TOTAL_MINUS_ONSITE_PHYSICAL_SUPPLY"
+        )
+    else:
+        return {
+            "supply_mode": mode,
+            "assumption_tag": "MISSING_ELECTRICITY_INPUT",
+            "total_facility_electricity_mwh": None,
+            "purchased_grid_electricity_mwh": None,
+            "on_site_renewable_mwh": None,
+            "on_site_generator_mwh": None,
+            "contractual_ppa_rec_share_pct": round(max(0.0, min(100.0, float(contractual_re_share_pct or 0.0))), 2),
+        }
+
+    return {
+        "supply_mode": mode,
+        "assumption_tag": assumption,
+        "total_facility_electricity_mwh": round(tot, 2),
+        "purchased_grid_electricity_mwh": round(pg, 2),
+        "on_site_renewable_mwh": round(osr, 2),
+        "on_site_generator_mwh": round(osg, 2),
+        "contractual_ppa_rec_share_pct": round(max(0.0, min(100.0, float(contractual_re_share_pct or 0.0))), 2),
+        "scope1_warning": (
+            "On-site generator electricity derives from fuel combustion (Scope 1), NOT Scope 2."
+            if osg > 0
+            else None
+        ),
+    }
+
+
 def propagate_capacity_interval(
     low_mw: float,
     mid_mw: float,
@@ -287,29 +345,62 @@ def propagate_capacity_interval(
     pue: float,
     ef_tco2_per_mwh: Optional[float] = CEA_V22_FACTORS["weighted_avg"],
     hours: float = 8760.0,
+    direct_wue_cons_l_per_kwh: Optional[float] = None,
+    direct_wue_withdraw_l_per_kwh: Optional[float] = None,
+    grid_wcf_cons_l_per_kwh: float = 1.25,
+    grid_wcf_withdraw_l_per_kwh: float = 2.40,
+    td_loss_pct: float = 15.0,
+    gw_share_pct: float = 0.0,
+    district_extractable_mcm: Optional[float] = None,
 ) -> Dict[str, Any]:
-    """Propagates M1 (low, mid, high) IT capacity uncertainty linearly through electricity & carbon."""
-    def _calc(mw: float) -> Tuple[float, float, Optional[float]]:
+    """
+    Phase 22G Req #4: Propagates full M1 (low, mid, high) IT capacity scenario envelope
+    through electricity, direct water, indirect grid water, location-based carbon,
+    AND conditional groundwater withdrawal share!
+    """
+    def _calc(mw: float) -> Dict[str, Optional[float]]:
         it_e = mw * load_factor * hours
         fac_e = it_e * pue
-        co2 = fac_e * ef_tco2_per_mwh if ef_tco2_per_mwh is not None else None
-        return round(it_e, 2), round(fac_e, 2), (round(co2, 2) if co2 is not None else None)
+        gen_e = fac_e / max(0.5, 1.0 - td_loss_pct / 100.0)
+        d_cons = (it_e * direct_wue_cons_l_per_kwh / 1000.0) if direct_wue_cons_l_per_kwh is not None else None
+        d_with = (it_e * direct_wue_withdraw_l_per_kwh / 1000.0) if direct_wue_withdraw_l_per_kwh is not None else None
+        i_cons = gen_e * grid_wcf_cons_l_per_kwh / 1000.0
+        i_with = gen_e * grid_wcf_withdraw_l_per_kwh / 1000.0
+        co2 = (fac_e * ef_tco2_per_mwh) if ef_tco2_per_mwh is not None else None
+        gw_mcm = (d_with * (gw_share_pct / 100.0) / 1000.0) if (d_with is not None and gw_share_pct > 0) else None
+        gw_pct = (gw_mcm / district_extractable_mcm * 100.0) if (gw_mcm is not None and district_extractable_mcm and district_extractable_mcm > 0) else None
+        return {
+            "it_e": round(it_e, 2), "fac_e": round(fac_e, 2),
+            "d_cons": round(d_cons, 3) if d_cons is not None else None,
+            "d_with": round(d_with, 3) if d_with is not None else None,
+            "i_cons": round(i_cons, 3), "i_with": round(i_with, 3),
+            "co2": round(co2, 2) if co2 is not None else None,
+            "gw_mcm": round(gw_mcm, 5) if gw_mcm is not None else None,
+            "gw_pct": round(gw_pct, 4) if gw_pct is not None else None,
+        }
 
-    lo_it, lo_fac, lo_c = _calc(low_mw)
-    mi_it, mi_fac, mi_c = _calc(mid_mw)
-    hi_it, hi_fac, hi_c = _calc(high_mw)
-
+    lo, mi, hi = _calc(low_mw), _calc(mid_mw), _calc(high_mw)
     return {
-        "classification": "CAPACITY_UNCERTAINTY_ENVELOPE",
+        "classification": "CONDITIONAL_SCENARIO_ENVELOPE_NOT_EMPIRICAL_PI",
         "capacity_mw_bounds": {"low": round(low_mw, 3), "mid": round(mid_mw, 3), "high": round(high_mw, 3)},
-        "it_energy_mwh_yr": {"low": lo_it, "mid": mi_it, "high": hi_it},
-        "facility_electricity_mwh_yr": {"low": lo_fac, "mid": mi_fac, "high": hi_fac},
+        "it_energy_mwh_yr": {"low": lo["it_e"], "mid": mi["it_e"], "high": hi["it_e"]},
+        "facility_electricity_mwh_yr": {"low": lo["fac_e"], "mid": mi["fac_e"], "high": hi["fac_e"]},
+        "direct_water_consumption_ml_yr": {"low": lo["d_cons"], "mid": mi["d_cons"], "high": hi["d_cons"]} if mi["d_cons"] is not None else None,
+        "direct_water_withdrawal_ml_yr": {"low": lo["d_with"], "mid": mi["d_with"], "high": hi["d_with"]} if mi["d_with"] is not None else None,
+        "indirect_grid_water_consumption_ml_yr": {"low": lo["i_cons"], "mid": mi["i_cons"], "high": hi["i_cons"]},
+        "indirect_grid_water_withdrawal_ml_yr": {"low": lo["i_with"], "mid": mi["i_with"], "high": hi["i_with"]},
         "location_based_carbon_tco2_yr": (
-            {"low": lo_c, "mid": mi_c, "high": hi_c} if ef_tco2_per_mwh is not None else None
+            {"low": lo["co2"], "mid": mi["co2"], "high": hi["co2"]} if ef_tco2_per_mwh is not None else None
+        ),
+        "conditional_groundwater_withdrawal_mcm_yr": (
+            {"low": lo["gw_mcm"], "mid": mi["gw_mcm"], "high": hi["gw_mcm"]} if mi["gw_mcm"] is not None else None
+        ),
+        "conditional_groundwater_pct_extractable": (
+            {"low": lo["gw_pct"], "mid": mi["gw_pct"], "high": hi["gw_pct"]} if mi["gw_pct"] is not None else None
         ),
         "warning": (
-            "Propagates full M1 capacity uncertainty interval (low-mid-high). "
-            "Do NOT report only the lower bound as a complete facility estimate."
+            "Conditional scenario envelope propagating M1 capacity bounds (low-mid-high). "
+            "NOT an empirically calibrated prediction interval and NOT a midpoint-only estimate."
         ),
     }
 

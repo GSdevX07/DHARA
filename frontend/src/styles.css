@@ -1448,3 +1448,27 @@ tbody tr:hover td { background: var(--surface-subtle); }
   .ai-user-bubble { max-width: 90%; }
   .subnav-pills { width: 100%; border-radius: var(--radius-md); }
 }
+
+/* Phase 22G Responsive Polish (ISS-23 mobile map scroll & tablet Compare header) */
+@media (max-width: 1024px) {
+  .table-scroll table th,
+  .table-scroll table td {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+@media (max-width: 640px) {
+  .table-scroll {
+    max-height: none;
+    overflow-y: visible;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .table-scroll table {
+    font-size: 0.78rem;
+  }
+  .table-scroll table th,
+  .table-scroll table td {
+    padding: 6px 8px;
+  }
+}
