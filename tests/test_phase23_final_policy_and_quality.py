@@ -99,7 +99,9 @@ class Phase23FinalPolicyAndQualityTests(unittest.TestCase):
         self.assertFalse(lic.check_resource_permission("DS-04", "public_display", resource_license_id="other-open", package_id="p", resource_id="r", source_url=None)[0])
         self.assertFalse(lic.check_resource_permission("DS-04", "public_display", resource_license_id="other-open", package_id="p", resource_id="r", source_url="")[0])
         self.assertFalse(lic.check_resource_permission("DS-04", "public_display", resource_license_id="other-open", package_id="p", resource_id="r", source_url="http://nwdp.nwic.gov.in/x.csv")[0])
-        self.assertTrue(lic.check_resource_permission("DS-04", "public_display", resource_license_id="other-open", package_id="p", resource_id="r", source_url="https://nwdp.nwic.gov.in/x.csv")[0])
+        self.assertFalse(lic.check_resource_permission("DS-04", "public_display", resource_license_id="other-open", package_id="p", resource_id="r", source_url="https://nwdp.nwic.gov.in/x.csv", resource_license_evidence=None)[0])
+        self.assertFalse(lic.check_resource_permission("DS-04", "public_display", resource_license_id="other-open", package_id="p", resource_id="r", source_url="https://nwdp.nwic.gov.in/x.csv", resource_license_evidence="")[0])
+        self.assertTrue(lic.check_resource_permission("DS-04", "public_display", resource_license_id="other-open", package_id="p", resource_id="r", source_url="https://nwdp.nwic.gov.in/x.csv", resource_license_evidence="CKAN audit other-open")[0])
 
     def test_05_live_140_staged_classification_exact_separation(self):
         db = BASE_DIR / "data" / "satellite" / "dhara_satellite_environment_v1.db"

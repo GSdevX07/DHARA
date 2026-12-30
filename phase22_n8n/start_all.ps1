@@ -1,4 +1,4 @@
-# Start Full Platform After Computer Restart (Phase 22)
+﻿# Start Full Platform After Computer Restart (Phase 22)
 # Launches:
 #   1. FastAPI Backend    -> http://127.0.0.1:8000
 #   2. Vite Frontend      -> http://127.0.0.1:5173
@@ -18,9 +18,9 @@ if (-not (Test-Path $PythonExe)) {
 
 Write-Host "=== Starting India Data Center Sustainability Research Platform ==="
 
-# 1. Start Backend (port 8000)
+# 1. Start Backend (port 8000) — load ALL .env keys safely without printing values
 $bCmd = "Set-Location '$ProjectRoot'; " +
-  "if (Test-Path '$EnvFile') { Get-Content '$EnvFile' | Where-Object { `$_ -match '^GEMINI_API_KEY=' } | ForEach-Object { `$env:GEMINI_API_KEY = (`$_ -split '=', 2)[1].Trim() } }; " +
+  "if (Test-Path '$EnvFile') { Get-Content '$EnvFile' | ForEach-Object { if (`$_ -match '^([A-Z0-9_]+)=(.+)$') { Set-Item -Path ('Env:' + `$matches[1]) -Value `$matches[2].Trim() } } }; " +
   "`$env:PYTHONPATH = 'backend;.'; " +
   "& '$PythonExe' -m uvicorn backend.main:app --host 127.0.0.1 --port 8000"
 Start-Process powershell -ArgumentList "-NoExit", "-Command", $bCmd -WindowStyle Minimized

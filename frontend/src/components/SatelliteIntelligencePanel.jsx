@@ -116,7 +116,7 @@ export default function SatelliteIntelligencePanel() {
               <li><strong>Air Quality (CPCB / data.gov.in):</strong> Active — GODL-India live authorized public feed (raw values preserved verbatim; <em>unit unverified</em> because OGD resource omits inline units).</li>
               <li><strong>Water Resources (NWDP CKAN):</strong> Active — Open-license (<code>other-open</code>) catalogue discovery; numerical station charts display <em>only explicitly approved &amp; published</em> observations (staged rows stay admin-only).</li>
               <li><strong>Terrain &amp; Optical Metadata (ISRO Bhoonidhi):</strong> Authenticated metadata discovery &amp; private circular-buffer CartoDEM 30m processing (<code>LOCAL_RESEARCH_ONLY</code>; never exposed publicly).</li>
-              <li><strong>Vegetation (NDVI/NDMI) &amp; Solar (VEDAS VAPI v0.3):</strong> Official SDK verified (<code>vapi-0.3.js</code>; public observation-date metadata live through 2026-12-30). Authenticated numerical retrieval awaits single-token API key update &amp; pricing/licensing confirmation.</li>
+              <li><strong>Vegetation (NDVI/NDMI) &amp; Solar (VEDAS VAPI v0.3):</strong> Official SDK verified (<code>vapi-0.3.js</code>; public observation-date metadata live; API authentication succeeded previously). Authenticated numerical retrieval is blocked strictly pending official free-entitlement and redistribution confirmation.</li>
               <li><strong>Surface Heat (MOSDAC INSAT-3DR LST):</strong> Not shown publicly — pending official account approval.</li>
             </ul>
           </div>
@@ -129,7 +129,7 @@ export default function SatelliteIntelligencePanel() {
             <div>
               <h4 style={{ margin: 0 }}>CPCB Real-Time Air Quality Feed (GODL-India · Live Authorized Feed)</h4>
               <p className="muted-footnote" style={{ margin: "2px 0 0" }}>
-                Raw API values preserved verbatim — <strong>unit unverified</strong> (neither confirmed concentrations nor confirmed AQI sub-indices). Composite AQI is not computed.
+                Raw reported readings with <strong>unverified measurement conventions</strong> — neither confirmed physical pollutant concentrations nor confirmed AQI sub-indices or composite AQI.
               </p>
             </div>
             <select className="input" style={{ maxWidth: 200 }} value={selectedCity} onChange={(e) => setSelectedCity(e.target.value)} aria-label="Select city for CPCB air quality">

@@ -59,7 +59,7 @@ class Phase23EnvQualityCorrectionsTests(unittest.TestCase):
         try:
             with patch.dict(os.environ, {"SATELLITE_DB_PATH": str(tmpdir / "sat.db")}):
                 conn = sat_db.get_sat_conn()
-                good_qf = {"package_id": "p1", "resource_id": "r1", "resource_license_id": "other-open"}
+                good_qf = {"package_id": "p1", "resource_id": "r1", "resource_license_id": "other-open", "license_evidence": "CKAN package metadata verified other-open"}
                 self._insert_pub_obs(conn, "k_gw", "Hyderabad", "Groundwater Depth", 12.1, "m bgl", "2026-05-01", "groundwater_depth_below_ground_level", "Station", good_qf)
                 self._insert_pub_obs(conn, "k_res", "Hyderabad", "Reservoir Water Level", 458.7, "m MSL", "2026-05-01", "reservoir_surface_elevation_msl", "Gauge", good_qf)
                 self._insert_pub_obs(conn, "k_sto", "Hyderabad", "Reservoir Storage", 80.5, "MCM", "2026-05-01", "reservoir_storage_volume", "Gauge", good_qf)
@@ -85,7 +85,8 @@ class Phase23EnvQualityCorrectionsTests(unittest.TestCase):
         self.assertFalse(lic.check_resource_permission("DS-04", "public_display", resource_license_id=None, package_id="p", resource_id="r")[0])
         self.assertFalse(lic.check_resource_permission("DS-04", "public_display", resource_license_id="restricted", package_id="p", resource_id="r")[0])
         self.assertFalse(lic.check_resource_permission("DS-04", "public_display", resource_license_id="other-open", package_id="", resource_id="r")[0])
-        self.assertTrue(lic.check_resource_permission("DS-04", "public_display", resource_license_id="other-open", package_id="p", resource_id="r", source_url="https://nwdp.nwic.gov.in/x.csv")[0])
+        self.assertFalse(lic.check_resource_permission("DS-04", "public_display", resource_license_id="other-open", package_id="p", resource_id="r", source_url="https://nwdp.nwic.gov.in/x.csv", resource_license_evidence=None)[0])
+        self.assertTrue(lic.check_resource_permission("DS-04", "public_display", resource_license_id="other-open", package_id="p", resource_id="r", source_url="https://nwdp.nwic.gov.in/x.csv", resource_license_evidence="CKAN audit other-open")[0])
 
         tmpdir = Path(tempfile.mkdtemp(prefix="p23_eq_lic_"))
         try:
@@ -115,8 +116,8 @@ class Phase23EnvQualityCorrectionsTests(unittest.TestCase):
                     (json.dumps({"data_origin": "Station", "normalization_status": "resolved", "coord_flag": "valid"}), sat_db.now_utc_iso()),
                 )
                 # Published row with restricted resource license MUST be filtered out of public API, export & Gemini!
-                self._insert_pub_obs(conn, "k_bad_res", "Hyderabad", "Groundwater Depth", 9.0, "m bgl", "2026-01-01", "groundwater_depth_below_ground_level", "Station", {"package_id": "p", "resource_id": "r_bad", "resource_license_id": "restricted"})
-                self._insert_pub_obs(conn, "k_ok_res", "Hyderabad", "Groundwater Depth", 11.0, "m bgl", "2026-01-01", "groundwater_depth_below_ground_level", "Station", {"package_id": "p", "resource_id": "r_ok", "resource_license_id": "other-open"})
+                self._insert_pub_obs(conn, "k_bad_res", "Hyderabad", "Groundwater Depth", 9.0, "m bgl", "2026-01-01", "groundwater_depth_below_ground_level", "Station", {"package_id": "p", "resource_id": "r_bad", "resource_license_id": "restricted", "license_evidence": "restricted"})
+                self._insert_pub_obs(conn, "k_ok_res", "Hyderabad", "Groundwater Depth", 11.0, "m bgl", "2026-01-01", "groundwater_depth_below_ground_level", "Station", {"package_id": "p", "resource_id": "r_ok", "resource_license_id": "other-open", "license_evidence": "CKAN verified other-open"})
                 conn.commit()
                 conn.close()
 
@@ -210,7 +211,7 @@ class Phase23EnvQualityCorrectionsTests(unittest.TestCase):
         try:
             with patch.dict(os.environ, {"SATELLITE_DB_PATH": str(tmpdir / "sat.db")}):
                 conn = sat_db.get_sat_conn()
-                qf = {"package_id": "p", "resource_id": "r", "resource_license_id": "other-open"}
+                qf = {"package_id": "p", "resource_id": "r", "resource_license_id": "other-open", "license_evidence": "CKAN verified other-open"}
                 self._insert_pub_obs(conn, "k_ca", "Hyderabad", "Groundwater Depth", 12.0, "m bgl", "2026-05-01", "gw", "Manual gauge", qf)
                 self._insert_pub_obs(conn, "k_cb", "Mumbai", "Groundwater Depth", 9.0, "m bgl", "2026-05-01", "gw", "Telemetry sensor", qf)
                 conn.commit()

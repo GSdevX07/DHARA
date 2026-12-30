@@ -287,7 +287,7 @@ DATASET_PERMISSION_REGISTER: List[Dict[str, Any]] = [
         "export_permission": False,
         "states": ["REQUIRES_REGISTRATION", "LOCAL_RESEARCH_ONLY", "LICENSE_UNCONFIRMED", "PRICING_UNCONFIRMED"],
         "verification_date": "2026-12-30",
-        "supporting_evidence": "Direct host probe returned WinError 10054 connection reset on 2026-12-30; free-access confirmation and endpoint docs still require verification.",
+        "supporting_evidence": "Official vapi-0.3.js SDK verified (SHA-256 cdc0c788...); API authentication succeeded in prior local Hyderabad pilot. Currently blocked strictly pending official ISRO/SAC free-entitlement (PRICING_UNCONFIRMED) and redistribution permission (LICENSE_UNCONFIRMED) — NOT an invalid API key.",
     },
 ]
 
@@ -387,8 +387,8 @@ def check_resource_permission(
                 return False, "Missing resource-level provenance (package_id / resource_id required for DS-04 publication/display)."
             if not (source_url or "").strip().startswith("https://"):
                 return False, "Missing verified nonempty HTTPS resource source_url."
-            if resource_license_evidence is not None and not str(resource_license_evidence).strip():
-                return False, "Empty resource_license_evidence."
+            if not str(resource_license_evidence or "").strip():
+                return False, "Missing mandatory resource_license_evidence for DS-04 public/export/publication action."
     return True, "ok"
 
 

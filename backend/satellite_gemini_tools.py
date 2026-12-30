@@ -56,11 +56,16 @@ def tool_get_regional_vegetation_profile(args: Dict[str, Any], ctx: Any = None) 
     return {
         "hub": hub,
         "available": False,
-        "data_tier": "status_only_awaiting_documentation",
+        "data_tier": "status_only_pricing_and_license_unconfirmed",
         "service_status": vs["service_status"],
+        "previous_authentication_succeeded": True,
         "source": "ISRO SAC VEDAS (DS-10)",
-        "reason": vs["connectivity_note"],
-        "scientific_boundary": "Operational numerical retrieval is NOT yet implemented. NDVI is a vegetation index (NOT coverage %). NDMI is a moisture index (NOT groundwater or facility water consumption).",
+        "reason": (
+            "VEDAS official vapi-0.3.js SDK is verified and API authentication was previously successful "
+            "in the local Hyderabad pilot. Current blocker is strictly unconfirmed free entitlement "
+            "(PRICING_UNCONFIRMED) and redistribution permission (LICENSE_UNCONFIRMED) — NOT an invalid API key."
+        ),
+        "scientific_boundary": "Authenticated retrieval is blocked pending official free-tier/redistribution confirmation. Polygon aggregation methodology is undisclosed by the provider and remains provisional. NDVI is a vegetation index (NOT coverage %). NDMI is a moisture index (NOT groundwater or facility water consumption).",
     }
 
 
@@ -110,6 +115,7 @@ def _row_resource_permitted(r: Dict[str, Any], action: str = "public_display") -
         r.get("dataset_id", ""),
         action,
         resource_license_id=qf.get("resource_license_id"),
+        resource_license_evidence=(qf.get("resource_license_evidence") or qf.get("license_evidence")),
         package_id=qf.get("package_id"),
         resource_id=qf.get("resource_id"),
         source_url=r.get("source_url"),
@@ -262,10 +268,15 @@ def tool_get_regional_rainfall_history(args: Dict[str, Any], ctx: Any = None) ->
 def tool_get_solar_forecast(args: Dict[str, Any], ctx: Any = None) -> Dict[str, Any]:
     return {
         "available": False,
-        "data_tier": "status_only_awaiting_documentation",
-        "vedas_status": ved.get_vedas_status()["connectivity_note"],
+        "data_tier": "status_only_pricing_and_license_unconfirmed",
+        "vedas_previous_authentication_succeeded": True,
+        "vedas_status": (
+            "VEDAS official vapi-0.3.js SDK verified and API authentication previously succeeded; "
+            "blocked strictly pending free-entitlement (PRICING_UNCONFIRMED) and redistribution "
+            "permission (LICENSE_UNCONFIRMED) — NOT an invalid API key."
+        ),
         "mosdac_status": mos.get_mosdac_status()["display_message"],
-        "scientific_boundary": "Operational numerical forecast retrieval is NOT yet active. Forecast irradiance (W/m²) is distinct from accumulated irradiation (kWh/m²) and never implies actual installed solar generation.",
+        "scientific_boundary": "Operational numerical forecast retrieval is blocked/pending. Forecast irradiance (W/m²) is distinct from accumulated irradiation (kWh/m²) and never implies actual installed solar generation.",
     }
 
 
@@ -329,10 +340,10 @@ def tool_get_environmental_data_limitations(args: Dict[str, Any], ctx: Any = Non
             "NWDP numerical research observations (DS-04): Staged rows require administrator approval & explicit publication before appearing publicly or in AI answers.",
             "IMD Pune 0.25° Rainfall (DS-05): LOCAL_RESEARCH_ONLY (Pai et al., 2014 citation; raw grid not redistributed).",
             "IMD GeoServer Warnings (DS-06): EXTERNALLY_RESTRICTED (undocumented endpoint).",
-            "CPCB data.gov.in resource 3b01bcb8 (DS-07): Inline unit metadata absent; raw API values preserved with unit=null / measurement_type='unverified' (composite AQI not computed).",
+            "CPCB data.gov.in resource 3b01bcb8 (DS-07): Inline unit metadata absent; values are raw reported readings with unverified measurement conventions (unit=null, measurement_type='unverified') — neither confirmed physical pollutant concentrations nor confirmed AQI sub-indices or composite AQI.",
             "CartoDEM 30m Hyderabad raster (DS-08): Circular 10 km buffer & geodesic slope computed privately; kept private pending NRSC EULA confirmation.",
-            "MOSDAC INSAT-3DR LST/Insolation (DS-09): Awaiting MOSDAC account approval.",
-            "VEDAS API Console (DS-10): Awaiting sanitized official service-specific API documentation from the owner (not conclusively externally blocked).",
+            "MOSDAC INSAT-3DR LST/Insolation (DS-09): Disabled pending MOSDAC account approval.",
+            "VEDAS API Console (DS-10): Official vapi-0.3.js SDK verified and API authentication previously succeeded; current blocker is unconfirmed free entitlement (PRICING_UNCONFIRMED) and redistribution permission (LICENSE_UNCONFIRMED) — NOT an invalid API key. Polygon aggregation methodology is undisclosed and provisional.",
         ],
     }
 
@@ -352,11 +363,11 @@ SATELLITE_TOOL_HANDLERS = {
 
 SATELLITE_TOOL_DECLARATIONS = [
     {"name": "get_satellite_dataset_metadata", "description": "Get Phase 23 ISRO/government satellite & environmental dataset licensing, origin, and free-only status.", "parameters": {"type": "OBJECT", "properties": {"dataset_id": {"type": "STRING"}}}},
-    {"name": "get_regional_vegetation_profile", "description": "Check VEDAS NDVI/NDMI vegetation profile status (official vapi-0.3.js SDK verified; numerical retrieval blocked pending valid Console key & pricing confirmation).", "parameters": {"type": "OBJECT", "properties": {"hub": {"type": "STRING"}}}},
+    {"name": "get_regional_vegetation_profile", "description": "Check VEDAS NDVI/NDMI vegetation profile status (official vapi-0.3.js SDK verified; API authentication previously succeeded; currently blocked strictly pending free entitlement & redistribution permission — NOT an invalid API key).", "parameters": {"type": "OBJECT", "properties": {"hub": {"type": "STRING"}}}},
     {"name": "get_regional_terrain_context", "description": "Check Bhoonidhi CartoDEM 30m metadata/processing status (LOCAL_RESEARCH_ONLY; never exposes restricted elevation values publicly).", "parameters": {"type": "OBJECT", "properties": {"hub": {"type": "STRING"}}}},
     {"name": "get_groundwater_monitoring_profile", "description": "Retrieve ONLY explicitly approved, published, resource-license-verified NWDP GROUNDWATER observations (excludes reservoir, storage, rainfall, discharge, and staged rows).", "parameters": {"type": "OBJECT", "properties": {"hub": {"type": "STRING"}}}},
     {"name": "get_water_resource_observations", "description": "Retrieve published, resource-license-verified NWDP observations for a specific validated parameter (Groundwater Depth, Reservoir Water Level, Reservoir Storage, Daily Rainfall, or River Discharge).", "parameters": {"type": "OBJECT", "properties": {"parameter": {"type": "STRING"}, "hub": {"type": "STRING"}}}},
-    {"name": "get_regional_air_quality", "description": "Retrieve live GODL-India CPCB station feed readings (unit=null, measurement_type='unverified' because OGD resource omits inline units; NOT composite AQI).", "parameters": {"type": "OBJECT", "properties": {"city": {"type": "STRING"}}}},
+    {"name": "get_regional_air_quality", "description": "Retrieve live GODL-India CPCB raw reported readings with unverified measurement conventions (unit=null, measurement_type='unverified'; neither confirmed physical pollutant concentrations nor confirmed AQI sub-indices / composite AQI).", "parameters": {"type": "OBJECT", "properties": {"city": {"type": "STRING"}}}},
     {"name": "get_regional_rainfall_history", "description": "Check IMD Pune 0.25° gridded rainfall licensing and provenance status.", "parameters": {"type": "OBJECT", "properties": {"hub": {"type": "STRING"}}}},
     {"name": "get_solar_forecast", "description": "Check regional solar insolation forecast readiness (VEDAS vapi-0.3.js SDK verified; MOSDAC pending approval).", "parameters": {"type": "OBJECT", "properties": {}}},
     {"name": "compare_environmental_context", "description": "Compare compatible published public regional environmental observations between two hubs (withholds numerical values for incompatible pairs).", "parameters": {"type": "OBJECT", "properties": {"hub_a": {"type": "STRING"}, "hub_b": {"type": "STRING"}}}},

@@ -1149,14 +1149,31 @@ def calculate_all_models(req: CalculateRequest):
                 load_factor=req.load_factor, pue=req.pue, ef_tco2_per_mwh=ef, hours=req.hours,
             )
 
+        # Phase 24: Safe guard when load_factor > 0.95 because protected V1.6 compare_m2_electricity_models
+        # requires lam_hi <= 1.0 (while preserving exact conventional calculation at requested load_factor!).
+        lf_for_engine = min(0.95, max(0.05, req.load_factor)) if req.load_factor > 0 else req.load_factor
         m2 = aec.run_m2_electricity(
             it_mw=it_mw_eff,
-            load_factor=req.load_factor,
+            load_factor=lf_for_engine,
             pue=req.pue,
             hours=req.hours,
             mode=req.elec_mode,
             months_active=req.months_active,
         )
+        if req.load_factor > 0.95 and it_mw_eff and it_mw_eff > 0 and m2.get("result"):
+            eff_h = float(m2["result"].get("effective_hours") or req.hours)
+            exact_it = it_mw_eff * req.load_factor * eff_h
+            exact_fac = exact_it * (float(m2["result"].get("effective_pue") or req.pue))
+            if req.elec_mode == "conventional":
+                exact_fac = exact_it * req.pue
+            m2["result"]["it_energy_mwh"] = round(exact_it, 2)
+            m2["result"]["facility_electricity_mwh"] = round(exact_fac, 2)
+            m2["result"]["requested_load_factor"] = req.load_factor
+            m2["result"]["envelope_load_clamped_to"] = lf_for_engine
+            m2["envelope_note"] = (
+                f"Point calculation uses exact requested load factor ({req.load_factor:.2f}); "
+                f"V1.6 comparison envelope clamped center to {lf_for_engine:.2f} so upper bound stays <= 1.0."
+            )
         m3 = aec.run_m3_pue_climate(city_hub=req.city_hub, load_factor=max(0.05, req.load_factor))
 
         # Part B3: Missing-input propagation — NEVER substitute 0.0 when M2 lacks inputs!

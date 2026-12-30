@@ -195,7 +195,7 @@ class Phase23FinalAcceptanceTests(unittest.TestCase):
         self.assertIn(vs["service_status"], ("awaiting_credentials", "invalid_api_key_format", "pricing_unconfirmed_blocked", "authorized_ready"))
         veg = sgt.tool_get_regional_vegetation_profile({"hub": "Hyderabad"})
         self.assertFalse(veg["available"])
-        self.assertEqual(veg["data_tier"], "status_only_awaiting_documentation")
+        self.assertEqual(veg["data_tier"], "status_only_pricing_and_license_unconfirmed")
         terr = sgt.tool_get_regional_terrain_context({"hub": "Hyderabad"})
         self.assertFalse(terr["public_numerical_values_exposed"])
         self.assertNotIn("447.67", json.dumps(terr))

@@ -154,6 +154,35 @@ def validate_yyyymmdd(date_str: str) -> bool:
         return False
 
 
+def validate_vapi_timestamp(ts_str: str) -> bool:
+    """Validate VAPI point-profile timestamps (YYYYMMDD, ISO-8601, or RFC-2822 forecast GMT dates)."""
+    s = str(ts_str or "").strip()
+    if not s:
+        return False
+    if validate_yyyymmdd(s):
+        return True
+    for fmt in (
+        "%Y-%m-%d",
+        "%Y%m%d %H:%M:%S",
+        "%Y%m%d %H:%M",
+        "%Y-%m-%d %H:%M:%S",
+        "%Y-%m-%d %H:%M",
+        "%Y-%m-%dT%H:%M:%S",
+        "%Y-%m-%dT%H:%M:%SZ",
+    ):
+        try:
+            dt = datetime.strptime(s, fmt)
+            return 1990 <= dt.year <= 2100
+        except ValueError:
+            continue
+    try:
+        from email.utils import parsedate_to_datetime
+        dt = parsedate_to_datetime(s)
+        return dt is not None and 1990 <= dt.year <= 2100
+    except (TypeError, ValueError, IndexError):
+        return False
+
+
 def validate_lon_lat(lon: float, lat: float) -> Tuple[bool, str]:
     try:
         lo, la = float(lon), float(lat)
@@ -385,7 +414,10 @@ def _classify_point_response(param: str, raw_list: Any) -> Dict[str, Any]:
         if not (isinstance(entry, list) and len(entry) >= 2):
             invalid_cnt += 1
             continue
-        ts = str(entry[0])
+        ts = str(entry[0]).strip()
+        if not validate_vapi_timestamp(ts):
+            invalid_cnt += 1
+            continue
         if ts in seen:
             continue
         seen.add(ts)

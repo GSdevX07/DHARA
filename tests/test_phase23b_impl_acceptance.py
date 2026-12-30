@@ -137,6 +137,7 @@ class Phase23BImplAcceptanceTests(unittest.TestCase):
                         "data_origin": "Ground-station (Telangana GW)",
                         "package_id": "pkg-ts-gw", "resource_id": "res-ts-gw-1",
                         "resource_license_id": "other-open",
+                        "license_evidence": "Phase 23B CKAN audit other-open",
                     }), sat_db.now_utc_iso()),
                 )
                 conn.commit()
