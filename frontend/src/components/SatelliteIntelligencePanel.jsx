@@ -2,6 +2,19 @@ import React, { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatIST } from "../utils/formatIST.js";
 
+const STATE_LABELS = {
+  APPROVED_FOR_PUBLIC_DISPLAY: "Public",
+  APPROVED_FOR_NUMERICAL_ANALYSIS: "Analysis approved",
+  LOCAL_RESEARCH_ONLY: "Private research only",
+  REQUIRES_REGISTRATION: "Account required",
+  LICENSE_UNCONFIRMED: "Sharing permission pending",
+  EXTERNALLY_RESTRICTED: "Restricted by source",
+  SCIENTIFICALLY_UNSUITABLE: "Coverage not suitable",
+  PRICING_UNCONFIRMED: "Free usage unconfirmed",
+  PAID_SERVICE_BLOCKED: "Paid access blocked",
+};
+const fmtState = (s) => STATE_LABELS[s] || String(s).replace(/_/g, " ").toLowerCase();
+
 const SECTIONS = [
   ["overview", "Overview"],
   ["air_quality", "Air Quality"],
@@ -65,11 +78,11 @@ export default function SatelliteIntelligencePanel() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div className="card" style={{ marginBottom: 0 }}>
-        <div className="apple-feature-kicker">DHARA Satellite &amp; Environmental Intelligence (Phase 23)</div>
+        <div className="apple-feature-kicker">DHARA Satellite &amp; Environmental Context</div>
         <h3 style={{ margin: "2px 0 6px" }}>Regional Environmental Context</h3>
         <p className="muted-meta" style={{ margin: "0 0 12px" }}>
-          Verified zero-cost satellite metadata and open government station observations across 12 Indian data center hubs.
-          Regional observations never replace metered facility IT load, electricity, water consumption, PUE, or WUE.
+          Free satellite information and open government station readings across 12 major Indian data center hubs.
+          Regional readings never replace actual metered facility electricity, water, or efficiency data.
         </p>
         <div className="subnav-pills" style={{ marginBottom: 0 }}>
           {SECTIONS.map(([key, label]) => (
@@ -97,27 +110,27 @@ export default function SatelliteIntelligencePanel() {
             <div className="kpi kpi-blue">
               <div className="label">Priority Hubs</div>
               <div className="val">{overview?.hubs_count ?? 12}</div>
-              <div className="kpi-sub">Geodesic AEQD buffers</div>
+              <div className="kpi-sub">10 km study areas</div>
             </div>
             <div className="kpi kpi-water-direct">
               <div className="label">Satellite Items Indexed</div>
               <div className="val">{overview?.catalogue_items_indexed ?? 0}</div>
-              <div className="kpi-sub">Bhoonidhi metadata only</div>
+              <div className="kpi-sub">ISRO catalogue listings</div>
             </div>
             <div className="kpi kpi-orange">
               <div className="label">Published Observations</div>
               <div className="val">{overview?.published_observations_count ?? 0}</div>
-              <div className="kpi-sub">Admin-approved &amp; licensed</div>
+              <div className="kpi-sub">Reviewed &amp; approved</div>
             </div>
           </div>
           <div className="subcard">
             <h4 style={{ marginTop: 0 }}>Active &amp; Restricted Capabilities</h4>
             <ul style={{ margin: 0, paddingLeft: 18, fontSize: "0.86rem", color: "var(--text-secondary)", display: "flex", flexDirection: "column", gap: 6 }}>
-              <li><strong>Air Quality (CPCB / data.gov.in):</strong> Active — GODL-India live authorized public feed (raw values preserved verbatim; <em>unit unverified</em> because OGD resource omits inline units).</li>
-              <li><strong>Water Resources (NWDP CKAN):</strong> Active — Open-license (<code>other-open</code>) catalogue discovery; numerical station charts display <em>only explicitly approved &amp; published</em> observations (staged rows stay admin-only).</li>
-              <li><strong>Terrain &amp; Optical Metadata (ISRO Bhoonidhi):</strong> Authenticated metadata discovery &amp; private circular-buffer CartoDEM 30m processing (<code>LOCAL_RESEARCH_ONLY</code>; never exposed publicly).</li>
-              <li><strong>Vegetation (NDVI/NDMI) &amp; Solar (VEDAS VAPI v0.3):</strong> Official SDK verified (<code>vapi-0.3.js</code>; public observation-date metadata live; API authentication succeeded previously). Authenticated numerical retrieval is blocked strictly pending official free-entitlement and redistribution confirmation.</li>
-              <li><strong>Surface Heat (MOSDAC INSAT-3DR LST):</strong> Not shown publicly — pending official account approval.</li>
+              <li><strong>Air Quality (CPCB / data.gov.in):</strong> Active live public feed. Raw numbers are shown as reported; <em>units are unverified</em> because the government feed does not list them.</li>
+              <li><strong>Water Resources (National Water Data Portal):</strong> Open-license dataset listings are live. Station charts show <em>only reviewed and published</em> readings (unpublished drafts remain private).</li>
+              <li><strong>Terrain &amp; Elevation (ISRO Bhoonidhi):</strong> Metadata discovery works. Processed elevation stats are kept private until public sharing permission is confirmed.</li>
+              <li><strong>Vegetation &amp; Solar Forecasts (ISRO VEDAS):</strong> Connection worked previously. New data pulls are paused until free usage and public sharing rules are confirmed.</li>
+              <li><strong>Surface Heat (ISRO MOSDAC):</strong> Not shown yet because account approval is still pending.</li>
             </ul>
           </div>
         </div>
@@ -127,9 +140,9 @@ export default function SatelliteIntelligencePanel() {
         <div className="card" style={{ marginBottom: 0 }}>
           <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 12 }}>
             <div>
-              <h4 style={{ margin: 0 }}>CPCB Real-Time Air Quality Feed (GODL-India · Live Authorized Feed)</h4>
+              <h4 style={{ margin: 0 }}>CPCB Live Air Quality Feed (Open Government Data)</h4>
               <p className="muted-footnote" style={{ margin: "2px 0 0" }}>
-                Raw reported readings with <strong>unverified measurement conventions</strong> — neither confirmed physical pollutant concentrations nor confirmed AQI sub-indices or composite AQI.
+                Raw reported readings with <strong>unverified units</strong>: not confirmed pollutant concentrations or official Air Quality Index (AQI) scores.
               </p>
             </div>
             <select className="input" style={{ maxWidth: 200 }} value={selectedCity} onChange={(e) => setSelectedCity(e.target.value)} aria-label="Select city for CPCB air quality">
@@ -180,7 +193,7 @@ export default function SatelliteIntelligencePanel() {
                 </table>
               </div>
               <p className="muted-footnote" style={{ marginTop: 10, marginBottom: 0 }}>
-                {aqiData.attribution}. <strong>Unit unverified:</strong> OGD resource <code>3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69</code> omits inline unit metadata. Raw API values are preserved verbatim — neither confirmed physical concentrations nor confirmed AQI sub-indices. Composite AQI is not computed.
+                Source: Open Government Data Platform India (CPCB). <strong>Unit unverified:</strong> this public feed does not include unit labels, so numbers are shown exactly as received. Official composite AQI is not calculated here.
               </p>
             </>
           )}
@@ -191,9 +204,9 @@ export default function SatelliteIntelligencePanel() {
         <div className="card" style={{ marginBottom: 0 }}>
           <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 8 }}>
             <div>
-              <h4 style={{ margin: 0 }}>NWDP Open-License Numerical Station Observations &amp; Catalogue</h4>
+              <h4 style={{ margin: 0 }}>Water Data &amp; Dataset Listings</h4>
               <p className="muted-footnote" style={{ margin: "2px 0 0" }}>
-                Groundwater depth (m bgl) is strictly distinct from CGWB extraction-stage classifications and reservoir surface elevation (m MSL).
+                Groundwater depth is separate from regional extraction ratings and reservoir water level.
               </p>
             </div>
             <select className="input" style={{ minWidth: 250, maxWidth: 290 }} value={nwdpParam} onChange={(e) => setNwdpParam(e.target.value)} aria-label="Select NWDP parameter">
@@ -215,7 +228,7 @@ export default function SatelliteIntelligencePanel() {
           {!nwdpLoading && nwdpSamples.length > 0 && (
             <div className="subcard" style={{ marginBottom: 14 }}>
               <h5 style={{ marginTop: 0, marginBottom: 2 }}>
-                Actual Verified Station Readings ({nwdpSamples.length}) — {nwdpParam}
+                Published Station Readings ({nwdpSamples.length}): {nwdpParam}
               </h5>
               <p className="muted-footnote" style={{ marginTop: 0, marginBottom: 8 }}>
                 First station shown: <strong>{nwdpSamples[0]?.station || nwdpSamples[0]?.district || "Station"}</strong>
@@ -243,7 +256,7 @@ export default function SatelliteIntelligencePanel() {
                 </ResponsiveContainer>
               </div>
               <p className="muted-footnote" style={{ marginBottom: 0 }}>
-                Unit: <strong>{nwdpSamples[0]?.unit}</strong> · Source: NWIC CKAN <code>other-open</code> verified Phase 23B numerical CSV samples. Unresolved sign conventions and missing/uncorroborated coordinates are excluded from charts.
+                Unit: <strong>{nwdpSamples[0]?.unit}</strong> · Source: National Water Data Portal open-license records. Readings with unclear signs or unverified locations are excluded.
               </p>
             </div>
           )}
@@ -267,7 +280,7 @@ export default function SatelliteIntelligencePanel() {
                       <tr key={p.name}>
                         <td><strong>{p.title}</strong></td>
                         <td>{p.organization}</td>
-                        <td><span className="pe-pill pe-pill-ok">{p.license_id}</span></td>
+                        <td><span className="pe-pill pe-pill-ok">{p.license_id === "other-open" ? "Open Data" : (p.license_id || "Open")}</span></td>
                         <td>{p.csv_count}</td>
                       </tr>
                     ))}
@@ -281,9 +294,9 @@ export default function SatelliteIntelligencePanel() {
 
       {section === "terrain" && (
         <div className="card" style={{ marginBottom: 0 }}>
-          <h4 style={{ marginTop: 0 }}>12 Priority Regional Hubs (Geodesic 10 km Contextual Buffers)</h4>
+          <h4 style={{ marginTop: 0 }}>12 Priority Regional Hubs (10 km Study Areas)</h4>
           <p className="muted-footnote" style={{ marginTop: 0 }}>
-            Public regional reference coordinates only — computed in local Azimuthal Equidistant CRS (WGS84, meters). Never exact facility boundaries.
+            General city reference points used to measure 10 km circular study areas. These are not exact data center property boundaries.
           </p>
           <div className="table-scroll">
             <table style={{ fontSize: "0.82rem" }}>
@@ -317,9 +330,9 @@ export default function SatelliteIntelligencePanel() {
 
       {section === "methodology" && (
         <div className="card" style={{ marginBottom: 0 }}>
-          <h4 style={{ marginTop: 0 }}>Dataset Licensing &amp; Redistribution Register (Phase 23A/23B)</h4>
+          <h4 style={{ marginTop: 0 }}>Data Sources &amp; Sharing Rules</h4>
           <p className="muted-footnote" style={{ marginTop: 0 }}>
-            Licensing restrictions are enforced in backend routes, exports, map layers, and AI tools. Raw Bhuvan tiles, IMD GeoServer warnings, and Assam-only Flood Hazard Zonation are excluded from public display.
+            Data sharing rules are enforced automatically by the server. Restricted maps, unverified warnings, and Assam-only flood layers are kept off public pages.
           </p>
           <div className="table-scroll">
             <table style={{ fontSize: "0.78rem" }}>
@@ -330,7 +343,7 @@ export default function SatelliteIntelligencePanel() {
                   <th>Provider</th>
                   <th>Public Display</th>
                   <th>Export</th>
-                  <th>States</th>
+                  <th>Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -339,9 +352,9 @@ export default function SatelliteIntelligencePanel() {
                     <td style={{ whiteSpace: "nowrap" }}><strong>{d.dataset_id}</strong></td>
                     <td>{d.dataset_name}</td>
                     <td>{d.provider}</td>
-                    <td style={{ whiteSpace: "nowrap" }}><span className={d.public_display ? "pe-pill pe-pill-ok" : "pe-pill pe-pill-warn"}>{d.public_display ? "Permitted" : "Restricted"}</span></td>
+                    <td style={{ whiteSpace: "nowrap" }}><span className={d.public_display ? "pe-pill pe-pill-ok" : "pe-pill pe-pill-warn"}>{d.public_display ? "Allowed" : "Restricted"}</span></td>
                     <td style={{ whiteSpace: "nowrap" }}>{d.export_permitted ? "Yes" : "Blocked"}</td>
-                    <td>{(d.states || []).join(", ")}</td>
+                    <td>{(d.states || []).map(fmtState).join(", ")}</td>
                   </tr>
                 ))}
               </tbody>

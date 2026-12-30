@@ -139,7 +139,7 @@ export default function ResourceCalculatorPage({ entities = [], climateHubs = []
   const downloadMarkdownSummary = () => {
     if (!output) return;
     const lines = [
-      `# DHARA — Resource Scenario Summary`,
+      `# DHARA: Resource Scenario Summary`,
       ``,
       `- **Generated:** ${new Date().toISOString()}`,
       `- **Mode:** ${calcMode === "facility" ? `Facility evidence assessment (${selectedFacility})` : "Hypothetical user-defined scenario"}`,
@@ -169,7 +169,7 @@ export default function ResourceCalculatorPage({ entities = [], climateHubs = []
       ``,
       `## Sources & Governance`,
       `- Emissions factor: CEA CO₂ Baseline Database v22.0 (mainland grid; island territories excluded).`,
-      `- Disclaimer: Calculated values are conditional scenarios for research exploration only — never metered facility disclosures.`,
+      `- Disclaimer: Calculated values are conditional scenarios for research exploration only, never metered facility disclosures.`,
     ];
     const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -364,7 +364,7 @@ export default function ResourceCalculatorPage({ entities = [], climateHubs = []
               <input
                 type="range"
                 min="0.05"
-                max="0.95"
+                max="1"
                 step="0.05"
                 value={form.load_factor}
                 onChange={(e) => setForm({ ...form, load_factor: e.target.value })}

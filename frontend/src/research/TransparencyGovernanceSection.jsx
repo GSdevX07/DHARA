@@ -360,7 +360,7 @@ export default function TransparencyGovernanceSection({ activeSection, onSelectF
             />
           </p>
           <div className="muted-footnote">
-            Phase Citations ({selectedSource.phase_citations_count}):{" "}
+            Source Citations ({selectedSource.phase_citations_count}):{" "}
             {(selectedSource.phase_citations || []).map((c) => `${c.research_phase} / ${c.original_source_id} (${c.source_workbook_name})`).join(" • ")}
           </div>
         </div>
@@ -397,7 +397,7 @@ export default function TransparencyGovernanceSection({ activeSection, onSelectF
             </select>
           </div>
           <div>
-            <label className="filter-label" htmlFor="src-phase">Research Phase Filter</label>
+            <label className="filter-label" htmlFor="src-phase">Source Group Filter</label>
             <input
               id="src-phase"
               className="input"

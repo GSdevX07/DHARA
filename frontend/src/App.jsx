@@ -339,7 +339,7 @@ export default function App() {
       {/* Compact Sticky Translucent Navigation Bar (64px) */}
       <header className="site-nav">
         <div className="site-nav-inner">
-          <button type="button" className="site-brand" onClick={() => handleNavigate("home")} title="DHARA — Data-center Hub for Analytics, Research and Assessment">
+          <button type="button" className="site-brand" onClick={() => handleNavigate("home")} title="DHARA: Data-center Hub for Analytics, Research and Assessment">
             <span className="site-brand-mark"><BrandMark /></span>
             <span>DHARA</span>
           </button>
@@ -600,7 +600,7 @@ export default function App() {
         <div className="site-footer-inner">
           <div className="site-footer-top">
             <div>
-              <strong style={{ color: "var(--text)" }}>DHARA — Data-center Hub for Analytics, Research and Assessment</strong>
+              <strong style={{ color: "var(--text)" }}>DHARA: Data-center Hub for Analytics, Research and Assessment</strong>
               <p style={{ margin: "2px 0 0", fontSize: "0.78rem", color: "var(--accent)", fontWeight: 500 }}>
                 Data Center Sustainability Intelligence · Mapping Infrastructure. Measuring Impact. Protecting Earth.
               </p>

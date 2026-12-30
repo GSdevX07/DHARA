@@ -603,7 +603,7 @@ export default function ResearchAutomationTab({
                 </div>
               ) : (
                 <div style={{ marginTop: 4, color: "var(--text-secondary)" }}>
-                  No existing duplicate facility matched in V8 inventory.
+                  No existing duplicate facility matched in the current inventory.
                 </div>
               )}
             </div>

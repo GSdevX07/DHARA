@@ -383,7 +383,7 @@ export default function AdminContributionsPage({ onDataChanged, onOpenFacility }
 
       {tab === "overlay" && (
         <div className="card" style={{ marginBottom: 0 }}>
-          <h3 style={{ marginTop: 0 }}>Approved Research Overlay (Separate from V8 Base DB)</h3>
+          <h3 style={{ marginTop: 0 }}>Approved Research Updates (Separate from Main Database)</h3>
           <div className="table-scroll">
             <table>
               <thead>

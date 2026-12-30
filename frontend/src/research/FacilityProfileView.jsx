@@ -166,10 +166,10 @@ export default function FacilityProfileView({ facilityId, onSelectFacility, onSe
             <table>
               <tbody>
                 <tr><th>Facility ID / Boundary</th><td><code>{f.facility_id}</code> ({f.entity_boundary})</td></tr>
-                <tr><th>Operational Status</th><td>{f.operational_status} (Phase {f.source_phase})</td></tr>
+                <tr><th>Operational Status</th><td>{f.operational_status}</td></tr>
                 <tr><th>IT Load / Commissioning</th><td>{formatNullableNumber(f.it_load_mw, { suffix: "MW" })} / {f.commissioning_year || "Unavailable"}</td></tr>
                 <tr>
-                  <th>Coordinates (WGS84)</th>
+                  <th>Coordinates</th>
                   <td>
                     {latTxt !== null && lonTxt !== null ? (
                       <>

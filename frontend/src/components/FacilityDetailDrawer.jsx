@@ -584,19 +584,19 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
             />
             <div style={{ background: "var(--surface-subtle)", border: "1px solid var(--border-subtle)", borderRadius: 9, padding: "10px 12px", marginBottom: 12 }}>
               <div style={{ fontSize: "0.82rem", fontWeight: 700, marginBottom: 4 }}>
-                Published satellite &amp; station observations (Phase 23)
+                Published satellite &amp; station observations
               </div>
               {pubSatObs.length > 0 ? (
                 <ul style={{ margin: 0, paddingLeft: 16, fontSize: "0.82rem" }}>
                   {pubSatObs.slice(0, 4).map((o, idx) => (
                     <li key={idx}>
-                      <strong>{o.parameter}:</strong> {o.normalized_value} {o.unit} ({o.observation_period}) — regional context only
+                      <strong>{o.parameter}:</strong> {o.normalized_value} {o.unit} ({o.observation_period}), regional context only
                     </li>
                   ))}
                 </ul>
               ) : (
                 <div style={{ fontSize: "0.81rem", color: "var(--text-muted)" }}>
-                  No explicitly approved and published Phase 23 observations are available for this area yet. Unpublished staged research stays administrator-only.
+                  No approved and published satellite or station observations are available for this area yet. Unpublished drafts stay private for review.
                 </div>
               )}
             </div>

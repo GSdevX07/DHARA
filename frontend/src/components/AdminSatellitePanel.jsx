@@ -44,7 +44,7 @@ export default function AdminSatellitePanel({ authHeaders }) {
   };
 
   if (err && !status) return <div className="banner-warn">{err}</div>;
-  if (!status) return <div className="card"><p className="muted-meta">Loading Phase 23 satellite status…</p></div>;
+  if (!status) return <div className="card"><p className="muted-meta">Loading satellite status…</p></div>;
 
   const pol = status.cost_policy || {};
 
@@ -103,9 +103,9 @@ export default function AdminSatellitePanel({ authHeaders }) {
       </div>
 
       <div className="card" style={{ marginBottom: 0 }}>
-        <h4 style={{ marginTop: 0 }}>Private CartoDEM 30m Raster Processing Results (<code>LOCAL_RESEARCH_ONLY</code>)</h4>
+        <h4 style={{ marginTop: 0 }}>Private CartoDEM 30m Elevation Results (Research Only)</h4>
         <p className="muted-footnote" style={{ marginTop: 0 }}>
-          Actual processed GeoTIFF statistics (10 km geodesic buffer) retained strictly in the private admin interface pending NRSC EULA confirmation. Never exposed publicly.
+          Processed elevation statistics (10 km circular area) kept private in the admin panel until NRSC sharing permission is confirmed. Never shown publicly.
         </p>
         {(status.private_raster_results || []).length === 0 ? (
           <p className="muted-meta" style={{ marginBottom: 0 }}>No raster processing results stored yet.</p>
@@ -118,7 +118,7 @@ export default function AdminSatellitePanel({ authHeaders }) {
                   <th>Metric</th>
                   <th>Value</th>
                   <th>Unit</th>
-                  <th>Resolution / CRS</th>
+                  <th>Resolution / Map System</th>
                   <th>Valid Px %</th>
                   <th>Sensor</th>
                 </tr>

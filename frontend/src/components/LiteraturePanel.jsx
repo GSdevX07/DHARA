@@ -372,7 +372,7 @@ export default function LiteraturePanel({ authHeaders, onRunWfI, runningWfI }) {
         <div className="card" style={{ marginBottom: 0 }}>
           <h3 style={{ marginTop: 0 }}>Scientific Literature Monitoring</h3>
           <p className="muted-meta" style={{ marginTop: 0 }}>
-            Papers are checked against V8 and AEC-PI V1 to V1.8 literature registers. Abstract-only and metadata-only reviews are clearly labeled; paywalls are never bypassed.
+            Papers are checked against existing project literature registers. Abstract-only and metadata-only reviews are clearly labeled; paywalls are never bypassed.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
             {[
@@ -492,7 +492,7 @@ export default function LiteraturePanel({ authHeaders, onRunWfI, runningWfI }) {
           </div>
           <h3 style={{ marginTop: 0 }}>Accepted Literature Register (v1.0)</h3>
           <p className="muted-meta" style={{ marginTop: 0 }}>
-            Versioned bibliography preserved separately from the authoritative V8 database for future research paper preparation.
+            Saved reading list kept separate from the main database for future research paper preparation.
           </p>
           {registerItems.length === 0 ? (
             <p className="muted-meta" style={{ marginBottom: 0 }}>
