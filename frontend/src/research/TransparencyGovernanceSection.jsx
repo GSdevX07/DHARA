@@ -13,15 +13,15 @@ import {
 } from "./ResearchCommon";
 
 const MISSING_TAXONOMY = [
-  ["UNAVAILABLE", "Genuine non-disclosure in public/verified sources — never displayed as 0."],
+  ["UNAVAILABLE", "Genuine non-disclosure in public/verified sources; never displayed as 0."],
   ["VERIFIED_ZERO", "Confirmed 0.0 (e.g. RailTel conventional borrowings = 0.0 INR; Lakshadweep 0 DCs)."],
   ["PARTIAL", "Disclosed only for a subset of entities, fiscal periods, or balance components."],
   ["HISTORICAL", "Valid prior-year or historical snapshot; superseded or unconfirmed for current year."],
   ["CALCULATED", "Derived directly via verifiable accounting formula (e.g. Digital Realty Calculated EBITDA)."],
   ["ADJUSTED", "Issuer-adjusted non-GAAP metric (e.g. Adjusted EBITDA, NPI, Rating Agency PBILDT)."],
   ["REPORTED", "Directly stated in audited filings or official operator reports."],
-  ["DESIGN_OR_TARGET", "Design/permitted engineering ceiling — NOT measured operational utilization."],
-  ["SPECIFICATION_ONLY", "Hardware/rack technical spec — NEVER converted to synthetic electricity kWh."],
+  ["DESIGN_OR_TARGET", "Design/permitted engineering ceiling, NOT measured operational utilization."],
+  ["SPECIFICATION_ONLY", "Hardware/rack technical spec, NEVER converted to synthetic electricity kWh."],
 ];
 
 export default function TransparencyGovernanceSection({ activeSection, onSelectFacility, onSelectCompany }) {
@@ -177,7 +177,7 @@ export default function TransparencyGovernanceSection({ activeSection, onSelectF
             <h3>
               Accepted Research Governance Rules (
               {govRulesTotal !== undefined ? `${govRulesTotal} Rules` : "Loading..."}{" "}
-              {limitations?.research_version ? `— ${limitations.research_version}` : ""})
+              {limitations?.research_version ? `(${limitations.research_version})` : ""})
             </h3>
             {limitations?.rules ? (
               <div className="table-scroll" style={{ maxHeight: 330 }}>
@@ -305,30 +305,28 @@ export default function TransparencyGovernanceSection({ activeSection, onSelectF
 
       {arch && (
         <div className="card" style={{ marginBottom: 16 }}>
-          <h3>Database Architecture &amp; Read-Only Research Conventions</h3>
+          <h3>How Our Research Data Is Organized</h3>
           <div className="grid-2">
             <div className="subcard">
               <div>
-                <strong>Total User Tables:</strong>{" "}
+                <strong>Total Data Tables:</strong>{" "}
                 {formatNullableNumber(arch.total_user_tables, { decimals: 0 })} (
-                {formatNullableNumber(arch.legacy_and_environmental_tables, { decimals: 0 })} legacy/env +{" "}
-                {formatNullableNumber(arch.integrated_research_tables, { decimals: 0 })} research)
+                {formatNullableNumber(arch.legacy_and_environmental_tables, { decimals: 0 })} environment &amp; global +{" "}
+                {formatNullableNumber(arch.integrated_research_tables, { decimals: 0 })} India research)
               </div>
-              <div><strong>Migration Phase:</strong> <code>{arch.migration_phase}</code></div>
-              <div><strong>Authoritative Baseline:</strong> <code>{arch.source_baseline}</code></div>
               <div style={{ marginTop: 6 }}>
-                <strong>Six Authoritative Governance Views:</strong>
+                <strong>Summary Views:</strong>
                 <ul style={{ margin: "4px 0 0", paddingLeft: 18, fontSize: "0.82rem" }}>
                   {(arch.governance_views || []).map((v) => <li key={v}><code>{v}</code></li>)}
                 </ul>
               </div>
             </div>
             <div className="subcard">
-              <div><strong>Read-Only Enforcement:</strong> <code>{conv?.read_only_enforcement}</code></div>
+              <div><strong>Safe Access:</strong> {conv?.read_only_enforcement}</div>
               <div><strong>Pagination:</strong> {conv?.pagination}</div>
-              <div><strong>Null Semantics:</strong> {conv?.null_semantics}</div>
-              <div><strong>Geography Separation:</strong> {conv?.geography_separation}</div>
-              <div><strong>Frozen v4 Preservation:</strong> {conv?.frozen_v4_isolation}</div>
+              <div><strong>Missing Data Rule:</strong> {conv?.null_semantics}</div>
+              <div><strong>Location Separation:</strong> {conv?.geography_separation}</div>
+              <div><strong>Original Data Protection:</strong> {conv?.frozen_v4_isolation}</div>
             </div>
           </div>
         </div>

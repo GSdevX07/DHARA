@@ -1,0 +1,167 @@
+{
+  "id": "india-dc-wf-a-p22",
+  "name": "WF-A: Discover New Data Centers",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "nodes": [
+    {
+      "id": "68289fdd-7368-5ebc-a76d-38ef35d99f3b",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        260
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 2 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "41d11633-2d1e-5ded-97ce-b6359482fe06",
+      "name": "Run Backend Workflow A",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        260
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.N8N_BACKEND_URL || 'http://127.0.0.1:8000' }}/api/v1/automation/internal/workflows/A/run",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Automation-Key",
+              "value": "={{ $env.N8N_AUTOMATION_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "e9ecb0b4-4b85-5164-8a0a-c166fc7ca541",
+      "name": "Stage Summary (No Auto-Publish)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        760,
+        200
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "workflow",
+              "value": "A",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "status",
+              "value": "={{ $json.status || 'completed' }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "auto_published",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e0027102-3db1-5fef-8563-e400443b0902",
+      "name": "Record Error Notice",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        760,
+        360
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "workflow",
+              "value": "A",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "status",
+              "value": "failed",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "error",
+              "value": "={{ $json.error?.message || 'Execution error' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Run Backend Workflow A",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Backend Workflow A": {
+      "main": [
+        [
+          {
+            "node": "Stage Summary (No Auto-Publish)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Error Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

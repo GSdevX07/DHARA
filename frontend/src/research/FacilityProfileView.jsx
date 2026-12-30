@@ -137,15 +137,15 @@ export default function FacilityProfileView({ facilityId, onSelectFacility, onSe
               onChange={(e) => onSelectFacility && onSelectFacility(e.target.value)}
             >
               {!["IN-MH-014", "IN-MH-039", "US-OK-DC-001", "US-IA-DC-004", "US-OR-DC-013", "US-AZ-DC-023", "SG-DC-001"].includes(activeId) && (
-                <option value={activeId}>{activeId} — {f.facility_name}</option>
+                <option value={activeId}>{activeId}: {f.facility_name}</option>
               )}
-              <option value="IN-MH-014">IN-MH-014 — Yotta NM1 (Panvel)</option>
-              <option value="IN-MH-039">IN-MH-039 — Verified Rooftop (India)</option>
-              <option value="US-OK-DC-001">US-OK-DC-001 — Google Mayes County</option>
-              <option value="US-IA-DC-004">US-IA-DC-004 — Microsoft Des Moines</option>
-              <option value="US-OR-DC-013">US-OR-DC-013 — Verified Rooftop (OR)</option>
-              <option value="US-AZ-DC-023">US-AZ-DC-023 — Verified Rooftop (AZ)</option>
-              <option value="SG-DC-001">SG-DC-001 — Singapore Example</option>
+              <option value="IN-MH-014">IN-MH-014: Yotta NM1 (Panvel)</option>
+              <option value="IN-MH-039">IN-MH-039: Verified Rooftop (India)</option>
+              <option value="US-OK-DC-001">US-OK-DC-001: Google Mayes County</option>
+              <option value="US-IA-DC-004">US-IA-DC-004: Microsoft Des Moines</option>
+              <option value="US-OR-DC-013">US-OR-DC-013: Verified Rooftop (OR)</option>
+              <option value="US-AZ-DC-023">US-AZ-DC-023: Verified Rooftop (AZ)</option>
+              <option value="SG-DC-001">SG-DC-001: Singapore Example</option>
             </select>
           </form>
         </div>
@@ -181,7 +181,7 @@ export default function FacilityProfileView({ facilityId, onSelectFacility, onSe
                         )}
                       </>
                     ) : (
-                      <span className="text-unavail">Unavailable (NULL — never fabricated)</span>
+                      <span className="text-unavail">Unavailable (NULL: never fabricated)</span>
                     )}
                   </td>
                 </tr>

@@ -16,15 +16,15 @@ import {
 } from "./ResearchCommon";
 
 const FEATURED_COMPANIES = [
-  ["COMP-014", "COMP-014 — Keppel Data Centres (3 Legal Entities & Dual Dates)"],
-  ["COMP-003", "COMP-003 — Digital Realty (Calculated EBITDA & Utility Expense)"],
-  ["COMP-032", "COMP-032 — Global Switch (Power Pass-Through Revenue)"],
-  ["COMP-034", "COMP-034 — RailTel (Verified Zero Conventional Debt)"],
-  ["COMP-012", "COMP-012 — Amazon Web Services (Multi-Currency DEBT-BD-013)"],
-  ["COMP-047", "COMP-047 — ESDS (2 Tickers NSE+BSE / 1 Issuer)"],
-  ["COMP-002", "COMP-002 — STT GDC India (SG HQ vs India Reporting)"],
-  ["COMP-052", "COMP-052 — Govt of Tripura / NIC (Shared BUDGET-NIC-001)"],
-  ["COMP-023", "COMP-023 — Yotta Data Services"],
+  ["COMP-014", "COMP-014: Keppel Data Centres (3 Legal Entities & Dual Dates)"],
+  ["COMP-003", "COMP-003: Digital Realty (Calculated EBITDA & Utility Expense)"],
+  ["COMP-032", "COMP-032: Global Switch (Power Pass-Through Revenue)"],
+  ["COMP-034", "COMP-034: RailTel (Verified Zero Conventional Debt)"],
+  ["COMP-012", "COMP-012: Amazon Web Services (Multi-Currency DEBT-BD-013)"],
+  ["COMP-047", "COMP-047: ESDS (2 Tickers NSE+BSE / 1 Issuer)"],
+  ["COMP-002", "COMP-002: STT GDC India (SG HQ vs India Reporting)"],
+  ["COMP-052", "COMP-052: Govt of Tripura / NIC (Shared BUDGET-NIC-001)"],
+  ["COMP-023", "COMP-023: Yotta Data Services"],
 ];
 
 export default function CorporateExplorerSection({
@@ -235,7 +235,7 @@ export default function CorporateExplorerSection({
               onChange={(e) => onSelectCompany && onSelectCompany(e.target.value)}
             >
               {!FEATURED_COMPANIES.some(([id]) => id === companyId) && (
-                <option value={companyId}>{companyId} — {comp?.canonical_company_name || "Selected"}</option>
+                <option value={companyId}>{companyId}: {comp?.canonical_company_name || "Selected"}</option>
               )}
               {FEATURED_COMPANIES.map(([id, lbl]) => (
                 <option key={id} value={id}>{lbl}</option>
@@ -363,7 +363,7 @@ export default function CorporateExplorerSection({
                       <td><code>{c.canonical_company_id}</code></td>
                       <td>
                         <strong>{c.canonical_company_name}</strong>
-                        <div className="muted-footnote">{c.operator_category} • {c.ownership_structure_type || "—"}</div>
+                        <div className="muted-footnote">{c.operator_category} • {c.ownership_structure_type || "N/A"}</div>
                       </td>
                       <td>{c.hq_country}</td>
                       <td>{formatNullableNumber(c.verified_operating_facilities_count, { decimals: 0, verifiedZero: true })}</td>
@@ -455,7 +455,7 @@ export default function CorporateExplorerSection({
             title="Legal Entity Separation & Exchange Listing Rules"
             notices={[
               ...(detailBundle.detail.governance_notices || []),
-              "Keppel maintains 3 distinct legal entities (Keppel Data Centres Holding Pte. Ltd., Keppel Ltd., and Keppel DC REIT) — NEVER conflated into a single borrower.",
+              "Keppel maintains 3 distinct legal entities (Keppel Data Centres Holding Pte. Ltd., Keppel Ltd., and Keppel DC REIT), NEVER conflated into a single borrower.",
               "Exchange-specific tickers are tracked individually without double-counting market capitalization across dual-listed issuers (e.g. ESDS NSE + BSE).",
             ]}
           />
@@ -466,10 +466,10 @@ export default function CorporateExplorerSection({
               <table>
                 <tbody>
                   <tr><th>Canonical Operator ID</th><td><code>{comp.canonical_company_id}</code> ({comp.canonical_company_name})</td></tr>
-                  <tr><th>Operating Legal Entity</th><td>{own.entity_boundary_separation?.operating_entity_legal_name || "Same / Unavailable"} (<code>{own.entity_boundary_separation?.operating_entity_id || "—"}</code>)</td></tr>
-                  <tr><th>Debt Reporting Entity</th><td>{own.entity_boundary_separation?.debt_reporting_entity_name || "Unavailable"} (<code>{own.entity_boundary_separation?.reporting_entity_id || "—"}</code>)</td></tr>
-                  <tr><th>Immediate / Ultimate Parent</th><td>{own.corporate_ownership?.immediate_parent_name || "—"} / <strong>{own.corporate_ownership?.ultimate_parent_name || "—"}</strong></td></tr>
-                  <tr><th>Ownership &amp; Listing</th><td>{own.corporate_ownership?.ownership_structure_type || "—"} • {own.corporate_ownership?.public_listing_status || "—"}</td></tr>
+                  <tr><th>Operating Legal Entity</th><td>{own.entity_boundary_separation?.operating_entity_legal_name || "Same / Unavailable"} (<code>{own.entity_boundary_separation?.operating_entity_id || "N/A"}</code>)</td></tr>
+                  <tr><th>Debt Reporting Entity</th><td>{own.entity_boundary_separation?.debt_reporting_entity_name || "Unavailable"} (<code>{own.entity_boundary_separation?.reporting_entity_id || "N/A"}</code>)</td></tr>
+                  <tr><th>Immediate / Ultimate Parent</th><td>{own.corporate_ownership?.immediate_parent_name || "N/A"} / <strong>{own.corporate_ownership?.ultimate_parent_name || "N/A"}</strong></td></tr>
+                  <tr><th>Ownership &amp; Listing</th><td>{own.corporate_ownership?.ownership_structure_type || "N/A"} • {own.corporate_ownership?.public_listing_status || "N/A"}</td></tr>
                   <tr><th>Corporate HQ Country (Not Reporting Geo)</th><td><strong>{own.corporate_hq_country}</strong></td></tr>
                   <tr><th>Entity Boundary Note</th><td className="muted-footnote">{own.entity_boundary_separation?.entity_boundary_note || "Standard"}</td></tr>
                 </tbody>
@@ -583,7 +583,7 @@ export default function CorporateExplorerSection({
                           <div className="muted-footnote">{r.financial_reporting_boundary} • FY: {r.latest_fy_period || "N/A"}</div>
                         </td>
                         <td>
-                          <code>{r.reporting_currency || "N/A"}</code> ({r.amount_unit_scale || "—"})
+                          <code>{r.reporting_currency || "N/A"}</code> ({r.amount_unit_scale || "N/A"})
                           <div className="muted-footnote">
                             Verified Reporting Geo: <strong>{r.verified_reporting_geography || "NULL / Unallocated"}</strong>
                             <br />Corporate HQ: {fin.corporate_hq_country}
@@ -630,7 +630,7 @@ export default function CorporateExplorerSection({
           </div>
 
           <div className="card">
-            <h3>Historical Financial Series ({fhist.records_count ?? 0} rows — Native Currency &amp; Fiscal Boundary Preserved)</h3>
+            <h3>Historical Financial Series ({fhist.records_count ?? 0} rows, Native Currency &amp; Fiscal Boundary Preserved)</h3>
             {fhist.financial_history_observations?.length ? (
               <div className="table-scroll">
                 <table>
@@ -796,7 +796,7 @@ export default function CorporateExplorerSection({
           </div>
 
           <div className="card" style={{ marginBottom: 16 }}>
-            <h3>Authoritative Corporate Debt Balance — {comp.canonical_company_name}</h3>
+            <h3>Authoritative Corporate Debt Balance: {comp.canonical_company_name}</h3>
             {debt.debt_summary ? (
               <div className="grid-2">
                 <div className="subcard">
@@ -823,7 +823,7 @@ export default function CorporateExplorerSection({
 
             {debt.debt_auxiliary_schedules?.length > 0 && (
               <div style={{ marginTop: 14 }}>
-                <h4>Auxiliary / Dual-Date Schedules ({debt.debt_auxiliary_schedules.length} — e.g. Keppel FY2025 vs Sep 2026)</h4>
+                <h4>Auxiliary / Dual-Date Schedules ({debt.debt_auxiliary_schedules.length}, e.g. Keppel FY2025 vs Sep 2026)</h4>
                 <div className="table-scroll">
                   <table>
                     <thead><tr><th>Aux ID</th><th>Reporting Entity</th><th>As-Of / Period</th><th>Metric &amp; Assurance</th><th>Value (Native Currency)</th><th>Source</th></tr></thead>
@@ -871,7 +871,7 @@ export default function CorporateExplorerSection({
                         <td>
                           <strong>{di.legal_issuer_or_borrower}</strong>
                           <div className="muted-footnote">{di.instrument_description} ({di.accounting_classification})</div>
-                          <div className="muted-footnote">Rate: {di.interest_rate_or_spread || "—"} • Maturity: {di.maturity_date_or_year || "—"}</div>
+                          <div className="muted-footnote">Rate: {di.interest_rate_or_spread || "N/A"} • Maturity: {di.maturity_date_or_year || "N/A"}</div>
                         </td>
                         <td><code>{di.currency || "Multi/N/A"}</code> ({di.amount_unit_scale})</td>
                         <td>
@@ -914,7 +914,7 @@ export default function CorporateExplorerSection({
 
             {inst.multi_currency_components?.length > 0 && (
               <div style={{ marginTop: 14 }}>
-                <h4>Multi-Currency Instrument Components ({inst.multi_currency_components.length} — Unconverted Tranches)</h4>
+                <h4>Multi-Currency Instrument Components ({inst.multi_currency_components.length}, Unconverted Tranches)</h4>
                 <div className="table-scroll">
                   <table>
                     <thead><tr><th>Component ID</th><th>Parent Instrument</th><th>Currency &amp; Basis</th><th>Original Issuance</th><th>Drawn Outstanding</th><th>Source</th></tr></thead>
@@ -922,7 +922,7 @@ export default function CorporateExplorerSection({
                       {inst.multi_currency_components.map((mc) => (
                         <tr key={mc.component_id}>
                           <td><code>{mc.component_id}</code></td>
-                          <td><code>{mc.parent_instrument_id}</code> — {mc.component_description}</td>
+                          <td><code>{mc.parent_instrument_id}</code>: {mc.component_description}</td>
                           <td><code>{mc.currency}</code> ({mc.amount_unit_scale}) • {mc.amount_basis}</td>
                           <td>{formatNullableNumber(mc.original_issuance_amount, { suffix: formatMonetaryUnit(mc.currency, mc.amount_unit_scale) })}</td>
                           <td>{formatNullableNumber(mc.drawn_outstanding_principal, { suffix: formatMonetaryUnit(mc.currency, mc.amount_unit_scale) })}</td>
@@ -1028,7 +1028,7 @@ export default function CorporateExplorerSection({
 
           {detailBundle && comp && (
             <div className="card">
-              <h3>Selected Operator Government Budget Links — {comp.canonical_company_name}</h3>
+              <h3>Selected Operator Government Budget Links: {comp.canonical_company_name}</h3>
               {cgov?.government_budget_links?.length ? (
                 <div className="table-scroll">
                   <table>
@@ -1037,7 +1037,7 @@ export default function CorporateExplorerSection({
                       {cgov.government_budget_links.map((l) => (
                         <tr key={l.govt_link_id}>
                           <td><code>{l.govt_link_id}</code></td>
-                          <td><code>{l.unique_budget_id}</code> — {l.funding_authority}</td>
+                          <td><code>{l.unique_budget_id}</code>: {l.funding_authority}</td>
                           <td>{String(l.shared_budget_flag)}</td>
                           <td><strong>{l.unique_budget_amount_counting_flag}</strong></td>
                           <td>

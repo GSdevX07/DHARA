@@ -12,3 +12,13 @@ data/*.db
 data/candidate_dev/
 frontend/dist/
 
+
+# Phase 16C private local research sidecar DB and overlays (do not commit)
+data/private_research/
+
+
+data/automation/
+
+data/contributions/
+
+data/candidate_rc/

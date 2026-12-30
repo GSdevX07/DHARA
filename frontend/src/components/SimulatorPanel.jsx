@@ -102,7 +102,7 @@ export default function SimulatorPanel() {
   const exportCsv = () => {
     if (!output || !baseline) return;
     const lines = [
-      ["Note", "Calculated estimate — NOT a reported measurement from an actual building."],
+      ["Note", "Calculated estimate (NOT a reported measurement from an actual building)."],
       [],
       ["Type", "Item", "Value", "Unit"],
       ["Input", "IT power size", form.rated_it_power_mw, "MW"],
@@ -135,7 +135,7 @@ export default function SimulatorPanel() {
     <div className="card">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
         <h3 style={{ margin: 0 }}>Simple Energy &amp; Water Calculator</h3>
-        <span className="pe-pill pe-pill-warn">Calculated estimate — not a real site report</span>
+        <span className="pe-pill pe-pill-warn">Calculated estimate (not a real site report)</span>
       </div>
       <p className="muted-meta" style={{ marginTop: 6 }}>
         Enter basic numbers below to estimate how much electricity, water, and carbon a hypothetical data center would use in one year.
@@ -268,7 +268,7 @@ export default function SimulatorPanel() {
               • Electricity Carbon (tonnes CO₂/yr) = Total Electricity (MWh) × Grid Carbon Factor (kg CO₂/kWh)
             </p>
             <p className="muted-footnote">
-              These ranges are simple low/high scenario tests — not statistical confidence intervals or verified facility reports.
+              These ranges are simple low/high scenario tests, not statistical confidence intervals or verified facility reports.
             </p>
             <div className="table-scroll">
               <table>

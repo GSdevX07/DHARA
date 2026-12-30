@@ -1,0 +1,166 @@
+{
+  "id": "india-dc-wf-e-p22",
+  "name": "WF-E: Scientific Source Verification",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "nodes": [
+    {
+      "id": "99ec94c2-14f5-5f1c-a6e6-57c35c2af5f4",
+      "name": "Webhook Verify Source",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        260
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "verify-research-source",
+        "responseMode": "lastNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "b557c0f9-a7db-5427-b2c2-0fd2be65c3cd",
+      "name": "Run Backend Workflow E",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        260
+      ],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.N8N_BACKEND_URL || 'http://127.0.0.1:8000' }}/api/v1/automation/internal/verify-source",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Automation-Key",
+              "value": "={{ $env.N8N_AUTOMATION_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ url: $json.body?.url || $json.url || '' }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "69d1f495-0405-59b3-8c6b-a3c43b68885e",
+      "name": "Stage Summary (No Auto-Publish)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        760,
+        200
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "workflow",
+              "value": "E",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "status",
+              "value": "={{ $json.status || 'completed' }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "auto_published",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "95a321d7-cb2f-5398-b813-429af18aa7bd",
+      "name": "Record Error Notice",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        760,
+        360
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "workflow",
+              "value": "E",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "status",
+              "value": "failed",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "error",
+              "value": "={{ $json.error?.message || 'Execution error' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Verify Source": {
+      "main": [
+        [
+          {
+            "node": "Run Backend Workflow E",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Backend Workflow E": {
+      "main": [
+        [
+          {
+            "node": "Stage Summary (No Auto-Publish)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Error Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

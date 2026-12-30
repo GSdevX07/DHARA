@@ -64,12 +64,17 @@ export default function IndiaDirectoryExplorer({ boot, onOpenFacility }) {
   const mwText = (v) => (v != null && Number.isFinite(Number(v)) && Number(v) > 0 ? `${Number(v).toLocaleString()} MW` : "Not reported");
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div className="card" style={{ marginBottom: 0 }}>
-        <h3 style={{ marginTop: 0 }}>Explore India by State, District, City &amp; Company</h3>
-        <p className="muted-meta" style={{ marginTop: 0 }}>
-          Operating capacity and planned capacity are always shown separately so upcoming announcements are never mixed with facilities running today.
+    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+      <div style={{ padding: "4px 2px 2px" }}>
+        <div className="apple-feature-kicker">National Inventory</div>
+        <h2 style={{ margin: "0 0 6px", fontSize: "clamp(1.6rem, 3vw, 2.2rem)", fontWeight: 700, letterSpacing: "-0.03em", color: "var(--text)" }}>
+          Explore data centers.
+        </h2>
+        <p className="muted-meta" style={{ maxWidth: 680, fontSize: "0.96rem", margin: 0 }}>
+          Browse India&apos;s documented sites by state, district, city, or company. Operating capacity and planned projects are always kept separate.
         </p>
+      </div>
+      <div className="card" style={{ marginBottom: 0 }}>
 
         {/* Simple Chart */}
         {topStatesChart.length > 0 && (
@@ -78,14 +83,14 @@ export default function IndiaDirectoryExplorer({ boot, onOpenFacility }) {
             <p className="muted-footnote" style={{ marginTop: 0 }}>
               Hover over any bar to compare operating sites, projects under construction, and planned announcements.
             </p>
-            <div style={{ height: 270 }}>
+            <div style={{ height: 300 }}>
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={topStatesChart} margin={{ top: 8, right: 16, left: 0, bottom: 38 }}>
+                <BarChart data={topStatesChart} margin={{ top: 8, right: 16, left: 0, bottom: 58 }}>
                   <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" angle={-25} textAnchor="end" interval={0} tick={{ fontSize: 11 }} />
+                  <XAxis dataKey="name" angle={-28} textAnchor="end" interval={0} height={64} tick={{ fontSize: 11 }} />
                   <YAxis allowDecimals={false} />
                   <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: "0.8rem" }} />
+                  <Legend verticalAlign="top" height={30} wrapperStyle={{ fontSize: "0.8rem" }} />
                   <Bar dataKey="Operating" stackId="a" fill="#16a34a" />
                   <Bar dataKey="Under construction" stackId="a" fill="#7c3aed" />
                   <Bar dataKey="Planned" stackId="a" fill="#ea580c" />

@@ -52,7 +52,7 @@ function buildWriPopupHtml(p) {
   return `
     <div style="font-size:12px;line-height:1.4;max-width:290px;">
       <strong>River Basin Water Stress Area</strong><br/>
-      Region: ${p.name_1 || "—"}, ${p.name_0 || "—"}<br/>
+      Region: ${p.name_1 || "N/A"}, ${p.name_0 || "N/A"}<br/>
       <strong>Water-Stress Category:</strong> ${p.bws_label || "Unavailable"}<br/>
       <strong>Water-Stress Score:</strong> ${scoreTxt}<br/>
       <strong>Water Depletion (BWD):</strong> ${p.bwd_label || "N/A"}<br/>
@@ -220,7 +220,7 @@ export default function MapExplorer({ v6Boot, onSelectEntity, onOpenResearchFaci
           <div className="card">
             <h3>Global Map &amp; Water Stress</h3>
             <p className="muted-meta" style={{ marginTop: 0 }}>
-              Green pins show verified facility or campus locations ({filteredVerified.length}). Dashed amber circles show approximate city areas ({filteredApprox.length}). Background colors show regional water stress — they do not prove a data center caused water shortages.
+              Green pins show verified facility or campus locations ({filteredVerified.length}). Dashed amber circles show approximate city areas ({filteredApprox.length}). Background colors show regional water stress; they do not prove a data center caused water shortages.
             </p>
 
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>

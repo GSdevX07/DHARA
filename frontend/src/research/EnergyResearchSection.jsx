@@ -337,7 +337,7 @@ export default function EnergyResearchSection({ onSelectFacility, onSelectCompan
                         </td>
                         <td>
                           <div>Physical: <strong>{row.physical_country || "Unallocated"}</strong></div>
-                          <div className="muted-footnote">HQ: {row.hq_country || "—"}</div>
+                          <div className="muted-footnote">HQ: {row.hq_country || "N/A"}</div>
                           <StatusBadge status={row.geographic_allocation_status} />
                         </td>
                         <td>

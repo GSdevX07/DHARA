@@ -666,10 +666,10 @@ export default function IndiaNationalMapPanel({ v6Boot, onFindNearby, initialFac
             <div className="subcard"><strong>{summary.distinct_coordinate_positions}</strong> distinct map spots ({summary.overlapping_coordinate_groups} shared areas)</div>
             <div className="subcard"><strong>{summary.nearby_unique_pairs?.toLocaleString()}</strong> unique nearby pairs (≤250 km)</div>
             <div className="subcard"><strong>{summary.states_and_uts}</strong> states/UTs • <strong>{summary.revenue_districts}</strong> districts</div>
-            <div className="subcard"><strong>{summary.verified_operational_it_facilities ?? "—"}</strong> reconciled op. IT sites ({summary.verified_operational_it_mw != null ? `${Number(summary.verified_operational_it_mw).toLocaleString()} MW` : "—"} vs raw V8 {summary.raw_v8_operational_it_mw != null ? `${Number(summary.raw_v8_operational_it_mw).toLocaleString()} MW` : "—"})</div>
-            <div className="subcard"><strong>{summary.total_quarantined_mw != null ? `${Number(summary.total_quarantined_mw).toLocaleString()} MW` : "—"}</strong> quarantined (V1.1 + Recovery V1) • <strong>{summary.verified_planned_uc_projects ?? "—"}</strong> planned ({summary.verified_planned_uc_mw != null ? `${Number(summary.verified_planned_uc_mw).toLocaleString()} MW` : "—"})</div>
-            <div className="subcard"><strong>{summary.era5_hourly_hubs_count ?? 0}</strong> ERA5 hourly hubs (2025) • <strong>{summary.synthetic_monthly_hubs_count ?? 0}</strong> synthetic monthly hubs</div>
-            <div className="subcard"><strong>{summary.cgwb_2025_recovered ?? 0}</strong> CGWB 2025 district updates</div>
+            <div className="subcard"><strong>{summary.verified_operational_it_facilities ?? "N/A"}</strong> verified operating sites ({summary.verified_operational_it_mw != null ? `${Number(summary.verified_operational_it_mw).toLocaleString()} MW` : "N/A"})</div>
+            <div className="subcard"><strong>{summary.total_quarantined_mw != null ? `${Number(summary.total_quarantined_mw).toLocaleString()} MW` : "N/A"}</strong> excluded duplicates/unverified • <strong>{summary.verified_planned_uc_projects ?? "N/A"}</strong> planned ({summary.verified_planned_uc_mw != null ? `${Number(summary.verified_planned_uc_mw).toLocaleString()} MW` : "N/A"})</div>
+            <div className="subcard"><strong>{summary.era5_hourly_hubs_count ?? 0}</strong> hourly weather hubs • <strong>{summary.synthetic_monthly_hubs_count ?? 0}</strong> monthly weather hubs</div>
+            <div className="subcard"><strong>{summary.cgwb_2025_recovered ?? 0}</strong> district groundwater updates (2025)</div>
           </div>
           {summary.per_model_eligibility && (
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>

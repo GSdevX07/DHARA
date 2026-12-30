@@ -29,6 +29,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
 
 from . import aec_pi_engine as aec
+from . import evidence_overlay
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 PRIVATE_DIR = BASE_DIR / "data" / "private_research"
@@ -229,6 +230,7 @@ def v8_bootstrap():
             if r["display_lat"] is not None and r["display_lon"] is not None:
                 overlap_counts[f"{round(float(r['display_lat']), 5)},{round(float(r['display_lon']), 5)}"] += 1
 
+        overlay_by_id = evidence_overlay.get_published_by_entity()
         entities = []
         for r in raw_entities:
             lat, lon = r.get("display_lat"), r.get("display_lon")
@@ -236,7 +238,7 @@ def v8_bootstrap():
             cid = r["canonical_entity_id"]
             ri = recon_by_id.get(cid, {})
             op_mw = ri.get("reconciled_operational_it_mw")
-            entities.append({
+            ent_dict = {
                 "canonical_entity_id": cid,
                 "historical_facility_id": r["historical_facility_id"],
                 "jurisdiction_id": r["jurisdiction_id"],
@@ -278,16 +280,79 @@ def v8_bootstrap():
                 "coord_group_key": coord_key,
                 "overlap_count": overlap_counts[coord_key] if coord_key else 0,
                 "actual_production_eligibility": None,
-            })
+            }
+            if cid in overlay_by_id:
+                ent_dict = evidence_overlay.apply_overlay_to_entity_summary(ent_dict, overlay_by_id[cid])
+                eff_mw = ent_dict.get("operational_it_mw")
+                ent_dict["estimate_status"] = "ESTIMATABLE" if (eff_mw and eff_mw > 0 and int(r.get("is_sensitive_withheld") or 0) == 0) else "INSUFFICIENT"
+            entities.append(ent_dict)
+
+        # Append explicitly PUBLISHED new facilities from the separate research overlay
+        pub_new_facs = evidence_overlay.get_published_new_facilities()
+        states = _safe_query(conn, "SELECT * FROM map_states ORDER BY state_ut ASC")
+        st_lookup = {s["state_ut"].strip().lower(): s for s in states if s.get("state_ut")}
+        for nf in pub_new_facs:
+            sm = st_lookup.get((nf.get("state_ut") or "").strip().lower())
+            syn = evidence_overlay.build_synthetic_entity_dict(
+                nf,
+                jurisdiction_id=sm.get("jurisdiction_id") if sm else None,
+                iso_code=sm.get("iso_code") if sm else None,
+            )
+            if syn.get("coord_group_key"):
+                ck = syn["coord_group_key"]
+                overlap_counts[ck] += 1
+                syn["overlap_count"] = overlap_counts[ck]
+            entities.append(syn)
 
         displayed = [e for e in entities if e["display_lat"] is not None and e["display_lon"] is not None]
         inv_only = [e for e in entities if e["display_lat"] is None or e["display_lon"] is None]
         cat_counts = Counter(e["pin_category"] for e in displayed)
 
-        states = _safe_query(conn, "SELECT * FROM map_states ORDER BY state_ut ASC")
-        state_stats = _safe_query(conn, "SELECT * FROM v5_regional_state_stats ORDER BY total_research_records DESC, state_ut ASC")
-        district_stats = _safe_query(conn, "SELECT * FROM v5_regional_district_stats ORDER BY total_research_records DESC, district ASC")
-        city_stats = _safe_query(conn, "SELECT * FROM v5_regional_city_stats ORDER BY available_public_locations DESC, city_or_locality ASC")
+        state_stats = [dict(s) for s in _safe_query(conn, "SELECT * FROM v5_regional_state_stats ORDER BY total_research_records DESC, state_ut ASC")]
+        district_stats = [dict(d) for d in _safe_query(conn, "SELECT * FROM v5_regional_district_stats ORDER BY total_research_records DESC, district ASC")]
+        city_stats = [dict(c) for c in _safe_query(conn, "SELECT * FROM v5_regional_city_stats ORDER BY available_public_locations DESC, city_or_locality ASC")]
+
+        # Update regional stats dynamically for published new facilities (never touches V8 base DB!)
+        if pub_new_facs:
+            ss_by_state = {(s.get("state_ut") or "").strip().lower(): s for s in state_stats}
+            for nf in pub_new_facs:
+                sk = (nf.get("state_ut") or "").strip().lower()
+                srow = ss_by_state.get(sk)
+                if srow:
+                    srow["total_research_records"] = int(srow.get("total_research_records") or 0) + 1
+                    lc = nf.get("national_lifecycle")
+                    if lc == "Commercial_Operating_Physical":
+                        srow["operating_commercial_dcs"] = int(srow.get("operating_commercial_dcs") or 0) + 1
+                    elif lc == "Verified_Construction_Pipeline":
+                        srow["under_construction_projects"] = int(srow.get("under_construction_projects") or 0) + 1
+                    else:
+                        srow["proposed_or_planned_projects"] = int(srow.get("proposed_or_planned_projects") or 0) + 1
+                    if int(nf.get("public_marker") or 0) == 1:
+                        srow["available_public_locations"] = int(srow.get("available_public_locations") or 0) + 1
+                if nf.get("district"):
+                    dk = (sk, nf["district"].strip().lower())
+                    dmatch = next((d for d in district_stats if (d.get("state_ut") or "").strip().lower() == dk[0] and (d.get("district") or "").strip().lower() == dk[1]), None)
+                    if dmatch:
+                        dmatch["total_research_records"] = int(dmatch.get("total_research_records") or 0) + 1
+                        if int(nf.get("public_marker") or 0) == 1:
+                            dmatch["available_public_locations"] = int(dmatch.get("available_public_locations") or 0) + 1
+                    else:
+                        district_stats.append({
+                            "state_ut": nf.get("state_ut"),
+                            "district": nf["district"],
+                            "total_research_records": 1,
+                            "operating_commercial_dcs": 1 if nf.get("national_lifecycle") == "Commercial_Operating_Physical" else 0,
+                            "available_public_locations": 1 if int(nf.get("public_marker") or 0) == 1 else 0,
+                        })
+                if nf.get("city"):
+                    ck_city = (sk, nf["city"].strip().lower())
+                    cmatch = next((c for c in city_stats if (c.get("state_ut") or "").strip().lower() == ck_city[0] and (c.get("city_or_locality") or "").strip().lower() == ck_city[1]), None)
+                    if cmatch:
+                        cmatch["total_research_records"] = int(cmatch.get("total_research_records") or 0) + 1
+                        if int(nf.get("public_marker") or 0) == 1:
+                            cmatch["available_public_locations"] = int(cmatch.get("available_public_locations") or 0) + 1
+            state_stats.sort(key=lambda s: (-int(s.get("total_research_records") or 0), s.get("state_ut") or ""))
+
         districts = _safe_query(conn, "SELECT * FROM map_districts ORDER BY state_ut ASC, district ASC")
         model_registers = _safe_query(conn, "SELECT * FROM v8_model_input_registers ORDER BY model_id ASC")
         audit_rows = _safe_query(conn, "SELECT * FROM v8_claude_audit_verification ORDER BY audit_id ASC")
@@ -307,8 +372,14 @@ def v8_bootstrap():
                 feats.append({"type": "Feature", "geometry": f.get("geometry"), "properties": p})
             boundaries = {"type": "FeatureCollection", "metadata": gj.get("metadata", {}), "features": feats}
 
+        # Recompute effective operating IT totals when published community overlays exist
+        eff_op_mw_vals = [float(e["operational_it_mw"]) for e in entities if e.get("operational_it_mw") is not None and float(e["operational_it_mw"]) > 0]
+        eff_op_mw_total = round(sum(eff_op_mw_vals), 3) if overlay_by_id else recon_sum["reconciled_operational_it_mw"]
+        eff_op_mw_count = len(eff_op_mw_vals) if overlay_by_id else recon_sum["reconciled_operational_it_facilities"]
+
         summary = {
             "total_records": len(entities),
+            "published_community_updates_count": sum(len(v) for v in overlay_by_id.values()),
             "displayed_locations_total": len(displayed),
             "public_facility_markers": sum(1 for e in displayed if e["public_marker"] == 1),
             "research_context_markers": sum(1 for e in displayed if e["public_marker"] == 0),
@@ -324,8 +395,8 @@ def v8_bootstrap():
             "v1_1_quarantined_mw": recon_sum["v1_1_quarantined_mw"],
             "recovery_v1_quarantined_mw": recon_sum["recovery_v1_quarantined_mw"],
             "total_quarantined_mw": recon_sum["total_quarantined_mw"],
-            "verified_operational_it_mw": recon_sum["reconciled_operational_it_mw"],
-            "verified_operational_it_facilities": recon_sum["reconciled_operational_it_facilities"],
+            "verified_operational_it_mw": eff_op_mw_total,
+            "verified_operational_it_facilities": eff_op_mw_count,
             "verified_planned_uc_mw": round(sum(pl_mw_vals), 2),
             "verified_planned_uc_projects": len(pl_mw_vals),
             "per_model_eligibility": recon_sum["per_model_eligibility"],
@@ -406,6 +477,9 @@ def v8_facility_detail(entity_id: str):
             (eid, eid),
         ).fetchone()
         if not m:
+            pub_nf = evidence_overlay.get_published_new_facility_by_id(eid)
+            if pub_nf:
+                return evidence_overlay.build_synthetic_facility_detail(pub_nf)
             raise HTTPException(status_code=404, detail="Facility not found.")
         ent = dict(m)
         cid, hid, jid = ent["canonical_entity_id"], ent["historical_facility_id"], ent["jurisdiction_id"]
@@ -483,18 +557,8 @@ def v8_facility_detail(entity_id: str):
         web_srcs_v6 = [s for s in _safe_query(conn, "SELECT * FROM v6_web_sources") if s.get("url") in urls]
         web_srcs_v2 = _safe_query(conn, "SELECT * FROM map_web_sources_v2 WHERE canonical_entity_id = ?", (cid,))
 
-        return {
-            "actual_production_eligibility": None,
-            "applicability_audit": app_row,
-            "capacity_reconciled_v8": cap_row,
-            "reconciled_capacity_audit": recon_info,
-            "recovery_v1_overlay": recovery_overlay,
-            "aecpi_assessment": abstention,
-            "geographic_context": geo_ctx,
-            "cgwb_2025_district": cgwb_2025_dist,
-            "parameter_matrix": all_params,
-            "nearby_summary": nearby_summary,
-            "overview": {
+        pub_updates = evidence_overlay.get_published_for_facility(cid)
+        overview_dict = {
                 "entity_name": ent["entity_name"],
                 "historical_facility_id": hid,
                 "canonical_entity_id": cid,
@@ -518,10 +582,43 @@ def v8_facility_detail(entity_id: str):
                 "verification_confidence": ent["verification_confidence"],
                 "public_marker": ent["public_marker"],
                 "pin_category": _classify_pin_category(ent),
-            },
+        }
+        eff_infra_mw = cap_row.get("operational_it_mw") if cap_row else None
+        for u in pub_updates:
+            if u.get("conflict_flag"):
+                continue
+            pk, nv = u.get("parameter_key"), u.get("new_value")
+            if pk == "it_capacity_mw" and nv is not None:
+                try:
+                    eff_infra_mw = float(str(nv).replace(",", "").strip())
+                except ValueError:
+                    pass
+            elif pk == "operator" and nv:
+                overview_dict.setdefault("original_operator", overview_dict["operator"])
+                overview_dict["operator"] = nv
+            elif pk == "facility_name" and nv:
+                overview_dict.setdefault("original_entity_name", overview_dict["entity_name"])
+                overview_dict["entity_name"] = nv
+            elif pk == "operational_status" and nv:
+                overview_dict.setdefault("original_operational_status", overview_dict["operational_status"])
+                overview_dict["operational_status"] = nv
+
+        return {
+            "actual_production_eligibility": None,
+            "published_community_updates": pub_updates,
+            "applicability_audit": app_row,
+            "capacity_reconciled_v8": cap_row,
+            "reconciled_capacity_audit": recon_info,
+            "recovery_v1_overlay": recovery_overlay,
+            "aecpi_assessment": abstention,
+            "geographic_context": geo_ctx,
+            "cgwb_2025_district": cgwb_2025_dist,
+            "parameter_matrix": all_params,
+            "nearby_summary": nearby_summary,
+            "overview": overview_dict,
             "infrastructure": {
                 "v3_parameters": group_rows("2."),
-                "frozen_it_load_mw": cap_row.get("operational_it_mw") if cap_row else None,
+                "frozen_it_load_mw": eff_infra_mw,
                 "typed_capacity_observations": _safe_query(conn, "SELECT raw_text, unit_class, numeric_quantity FROM typed_capacity_observations WHERE canonical_entity_id = ?", (cid,)),
                 "hardware_gpu_tpu_racks": _safe_query(conn, "SELECT hardware_record_type, accelerator_model, disclosed_unit_count, max_rack_density_kw FROM hardware_gpu_tpu_racks WHERE facility_id = ?", (hid,)),
                 "atomic_hardware_observations": _safe_query(conn, "SELECT system_or_model, accelerator_or_cpu, compute_capacity, rack_or_node_count FROM atomic_hardware_observations WHERE host_or_facility_id IN (?, ?)", (cid, hid)),
@@ -593,7 +690,36 @@ def v8_nearby_facilities(
     try:
         origin = conn.execute("SELECT canonical_entity_id, entity_name, operator_label, state_ut, district, public_marker, display_lat, display_lon, precision_class, national_lifecycle FROM map_entities WHERE canonical_entity_id = ? LIMIT 1", (cid,)).fetchone()
         if not origin:
-            raise HTTPException(status_code=404, detail="Facility not found.")
+            pub_nf = evidence_overlay.get_published_new_facility_by_id(cid)
+            if not pub_nf:
+                raise HTTPException(status_code=404, detail="Facility not found.")
+            if int(pub_nf.get("public_marker") or 0) != 1 or pub_nf.get("display_lat") is None or pub_nf.get("display_lon") is None:
+                return {
+                    "origin": evidence_overlay.build_synthetic_entity_dict(pub_nf),
+                    "eligible": False,
+                    "radius_km": radius_km,
+                    "count": 0,
+                    "results": [],
+                    "actual_production_eligibility": None,
+                }
+            pt = v8_nearby_point(
+                lat=float(pub_nf["display_lat"]),
+                lon=float(pub_nf["display_lon"]),
+                radius_km=radius_km,
+                status_group=status_group,
+                company=company,
+            )
+            filtered = [r for r in (pt.get("results") or []) if r.get("nearby_facility_id") != cid]
+            if not include_cross_state:
+                filtered = [r for r in filtered if (r.get("nearby_state_ut") or "").strip().lower() == (pub_nf.get("state_ut") or "").strip().lower()]
+            return {
+                "origin": evidence_overlay.build_synthetic_entity_dict(pub_nf),
+                "eligible": True,
+                "radius_km": radius_km,
+                "count": len(filtered),
+                "results": filtered,
+                "actual_production_eligibility": None,
+            }
         if int(origin["public_marker"] or 0) != 1:
             return {"origin": dict(origin), "eligible": False, "radius_km": radius_km, "count": 0, "results": [], "actual_production_eligibility": None}
 
@@ -609,6 +735,36 @@ def v8_nearby_facilities(
             params.append(company.strip().lower())
 
         results = _rows(conn.execute(f"SELECT * FROM v5_nearby_facilities_distance WHERE {' AND '.join(clauses)} ORDER BY distance_km ASC, nearby_facility_name ASC", tuple(params)))
+        # Include any eligible (public_marker=1) published new facilities within radius
+        if origin["display_lat"] is not None and origin["display_lon"] is not None:
+            for nf in evidence_overlay.get_published_new_facilities():
+                if nf["canonical_entity_id"] == cid or int(nf.get("public_marker") or 0) != 1:
+                    continue
+                if nf.get("display_lat") is None or nf.get("display_lon") is None:
+                    continue
+                if not include_cross_state and (nf.get("state_ut") or "").strip().lower() != (origin["state_ut"] or "").strip().lower():
+                    continue
+                if company and company.strip() and company.upper() != "ALL" and (nf.get("operator_label") or "").strip().lower() != company.strip().lower():
+                    continue
+                if status_group and status_group.strip() and status_group.upper() != "ALL" and status_group.strip().lower() not in (nf.get("national_lifecycle") or "").lower():
+                    continue
+                dist = _haversine_km(float(origin["display_lat"]), float(origin["display_lon"]), float(nf["display_lat"]), float(nf["display_lon"]))
+                if dist <= radius_km:
+                    eff_cap = nf.get("operational_it_mw")
+                    results.append({
+                        "nearby_facility_id": nf["canonical_entity_id"],
+                        "nearby_facility_name": nf.get("entity_name"),
+                        "nearby_operator": nf.get("operator_label"),
+                        "nearby_state_ut": nf.get("state_ut"),
+                        "nearby_district": nf.get("district"),
+                        "nearby_operational_status": nf.get("national_lifecycle"),
+                        "nearby_available_it_capacity": f"{eff_cap} MW" if eff_cap else None,
+                        "distance_km": round(dist, 2),
+                        "shared_generalized_coords_flag": False,
+                        "precision_class": nf.get("precision_class"),
+                        "has_community_update": True,
+                    })
+            results.sort(key=lambda x: (float(x.get("distance_km") or 0), x.get("nearby_facility_name") or ""))
         return {"origin": dict(origin), "eligible": True, "radius_km": radius_km, "count": len(results), "results": results, "actual_production_eligibility": None}
     finally:
         conn.close()
@@ -638,25 +794,57 @@ def v8_nearby_point(
                 """
             )
         )
+        overlay_by_id = evidence_overlay.get_published_by_entity()
         results = []
         for r in rows:
-            if company and company.strip() and company.upper() != "ALL" and (r.get("operator_label") or "").strip().lower() != company.strip().lower():
+            eff_row = evidence_overlay.apply_overlay_to_entity_summary(r, overlay_by_id.get(r["canonical_entity_id"], [])) if r["canonical_entity_id"] in overlay_by_id else r
+            op_label = eff_row.get("operator_label")
+            lc_val = eff_row.get("national_lifecycle")
+            if company and company.strip() and company.upper() != "ALL" and (op_label or "").strip().lower() != company.strip().lower():
                 continue
-            if status_group and status_group.strip() and status_group.upper() != "ALL" and status_group.strip().lower() not in (r.get("national_lifecycle") or "").lower():
+            if status_group and status_group.strip() and status_group.upper() != "ALL" and status_group.strip().lower() not in (lc_val or "").lower():
                 continue
             dist = _haversine_km(lat, lon, float(r["display_lat"]), float(r["display_lon"]))
             if dist <= radius_km:
+                eff_cap = eff_row.get("operational_it_mw") if "operational_it_mw" in eff_row else r.get("available_it_capacity")
                 results.append({
                     "nearby_facility_id": r["canonical_entity_id"],
-                    "nearby_facility_name": r["entity_name"],
-                    "nearby_operator": r["operator_label"],
+                    "nearby_facility_name": eff_row.get("entity_name"),
+                    "nearby_operator": op_label,
                     "nearby_state_ut": r["state_ut"],
                     "nearby_district": r["district"],
-                    "nearby_operational_status": r["national_lifecycle"],
-                    "nearby_available_it_capacity": f"{r['available_it_capacity']} MW" if r["available_it_capacity"] else None,
+                    "nearby_operational_status": lc_val,
+                    "nearby_available_it_capacity": f"{eff_cap} MW" if eff_cap else None,
                     "distance_km": round(dist, 2),
                     "shared_generalized_coords_flag": False,
                     "precision_class": r["precision_class"],
+                    "has_community_update": bool(eff_row.get("has_community_update")),
+                })
+        # Include published new facilities ONLY when public_marker=1 and authorized public coords exist
+        for nf in evidence_overlay.get_published_new_facilities():
+            if int(nf.get("public_marker") or 0) != 1 or nf.get("display_lat") is None or nf.get("display_lon") is None:
+                continue
+            op_label = nf.get("operator_label")
+            lc_val = nf.get("national_lifecycle")
+            if company and company.strip() and company.upper() != "ALL" and (op_label or "").strip().lower() != company.strip().lower():
+                continue
+            if status_group and status_group.strip() and status_group.upper() != "ALL" and status_group.strip().lower() not in (lc_val or "").lower():
+                continue
+            dist = _haversine_km(lat, lon, float(nf["display_lat"]), float(nf["display_lon"]))
+            if dist <= radius_km:
+                eff_cap = nf.get("operational_it_mw")
+                results.append({
+                    "nearby_facility_id": nf["canonical_entity_id"],
+                    "nearby_facility_name": nf.get("entity_name"),
+                    "nearby_operator": op_label,
+                    "nearby_state_ut": nf.get("state_ut"),
+                    "nearby_district": nf.get("district"),
+                    "nearby_operational_status": lc_val,
+                    "nearby_available_it_capacity": f"{eff_cap} MW" if eff_cap else None,
+                    "distance_km": round(dist, 2),
+                    "shared_generalized_coords_flag": False,
+                    "precision_class": nf.get("precision_class"),
+                    "has_community_update": True,
                 })
         results.sort(key=lambda x: (x["distance_km"], x["nearby_facility_name"] or ""))
         return {"radius_km": radius_km, "count": len(results), "stored_user_location": False, "actual_production_eligibility": None, "results": results}
@@ -690,7 +878,43 @@ def v8_compare(ids: str = Query(...)):
                 g22 = by_cid.get(cid, {}).get("G22_WATER_SOURCE")
                 if g22 and not (g22.get("value_text") or "").strip() and g22["availability_status"] == "UNAVAILABLE_AFTER_RESEARCH":
                     g22.update({"value_text": r["value_text"], "unit": r.get("unit"), "observation_level": r.get("observation_level") or "FACILITY", "availability_status": r["availability_status"]})
-        facilities = [{"info": ent_map[cid], "params": by_cid.get(cid, {})} for cid in unique_ids if cid in ent_map]
+        overlay_by_id = evidence_overlay.get_published_by_entity()
+        for nf in evidence_overlay.get_published_new_facilities():
+            cid_nf = nf["canonical_entity_id"]
+            if cid_nf in unique_ids and cid_nf not in ent_map:
+                ent_map[cid_nf] = {
+                    "canonical_entity_id": cid_nf,
+                    "entity_name": nf.get("entity_name"),
+                    "operator_label": nf.get("operator_label"),
+                    "state_ut": nf.get("state_ut"),
+                    "district": nf.get("district"),
+                    "national_lifecycle": nf.get("national_lifecycle"),
+                    "precision_class": nf.get("precision_class"),
+                    "is_published_new_facility": True,
+                }
+                syn_d = evidence_overlay.build_synthetic_facility_detail(nf)
+                by_cid[cid_nf] = {p["parameter_id"]: p for p in (syn_d.get("parameter_matrix") or [])}
+
+        # Include eligible (public_marker=1) published new facilities? No, compare uses ids directly!
+        facilities = []
+        for cid in unique_ids:
+            if cid not in ent_map:
+                continue
+            info = evidence_overlay.apply_overlay_to_entity_summary(ent_map[cid], overlay_by_id.get(cid, []))
+            pdict = by_cid.get(cid, {})
+            for u in overlay_by_id.get(cid, []):
+                if u.get("conflict_flag"):
+                    continue
+                if u.get("parameter_key") in ("it_capacity_mw", "operational_it_mw"):
+                    pdict = dict(pdict)
+                    pdict["G07_OPERATIONAL_IT_MW"] = {
+                        **(pdict.get("G07_OPERATIONAL_IT_MW") or {"parameter_id": "G07_OPERATIONAL_IT_MW"}),
+                        "value_text": f"{u['new_value']} {u.get('new_unit') or 'MW'}".strip(),
+                        "unit": u.get("new_unit") or "MW",
+                        "availability_status": "COMMUNITY_PUBLISHED",
+                        "source_url": u.get("new_source_url"),
+                    }
+            facilities.append({"info": info, "params": pdict, "published_community_updates": overlay_by_id.get(cid, [])})
         return {"count": len(facilities), "facilities": facilities}
     finally:
         conn.close()

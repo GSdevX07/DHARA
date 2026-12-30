@@ -27,7 +27,7 @@ export default function ActualVsCalculatedPage() {
       <div className="card" style={{ marginBottom: 0 }}>
         <h3 style={{ marginTop: 0 }}>How We Tested Our Models (Actual vs. Calculated)</h3>
         <p className="muted-meta" style={{ marginTop: 0 }}>
-          We show <strong>both successful and unsuccessful tests</strong> transparently. No false accuracy claims are made for Indian data centers — international validation checks physics consistency only.
+          We show <strong>both successful and unsuccessful tests</strong> transparently. No false accuracy claims are made for Indian data centers: international validation checks physics consistency only.
         </p>
 
         <div className="banner-warn" style={{ fontSize: "0.84rem" }}>
@@ -38,7 +38,7 @@ export default function ActualVsCalculatedPage() {
 
         <div className="grid-2" style={{ marginTop: 14 }}>
           <div className="subcard">
-            <h4 style={{ marginTop: 0 }}>Purged OVHcloud Holdout (NREL ESIF Removed)</h4>
+            <h4 style={{ marginTop: 0 }}>Independent Site Test (OVHcloud)</h4>
             <p className="muted-footnote" style={{ marginTop: 0 }}>
               Points closer to the dashed 1:1 line indicate better agreement. Dynamic cooling models tended to under-predict higher-WUE sites.
             </p>
@@ -50,7 +50,7 @@ export default function ActualVsCalculatedPage() {
                   <YAxis type="number" dataKey="logistic" name="Model WUE" domain={[0, 1.4]} unit=" L" />
                   <Tooltip cursor={{ strokeDasharray: "3 3" }} />
                   <ReferenceLine segment={[{ x: 0, y: 0 }, { x: 1.4, y: 1.4 }]} stroke="#64748b" strokeDasharray="4 4" />
-                  <Scatter name="Smooth logistic (V1.8)" data={scatterPts} fill="#7c3aed" />
+                  <Scatter name="Model estimate" data={scatterPts} fill="#7c3aed" />
                 </ScatterChart>
               </ResponsiveContainer>
             </div>
@@ -93,7 +93,7 @@ export default function ActualVsCalculatedPage() {
           </div>
         </div>
 
-        <h4 style={{ marginTop: 16 }}>Purged Holdout Summary Metrics</h4>
+        <h4 style={{ marginTop: 16 }}>Test Results Summary</h4>
         <div className="table-scroll">
           <table style={{ fontSize: "0.79rem" }}>
             <thead>
@@ -126,9 +126,9 @@ export default function ActualVsCalculatedPage() {
 
       {data.forensic_evidence_resolution?.length > 0 && (
         <div className="card" style={{ marginBottom: 0 }}>
-          <h3 style={{ marginTop: 0 }}>Forensic Evidence Resolution (Boundary &amp; Conflict Controls)</h3>
+          <h3 style={{ marginTop: 0 }}>Data Quality &amp; Boundary Checks</h3>
           <p className="muted-meta" style={{ marginTop: 0 }}>
-            Resolved contradictions and boundary checks from the Primary Measurement Acquisition &amp; Outstanding Evidence Resolution reviews.
+            How we resolved conflicting public reports and kept company-wide numbers separate from individual buildings.
           </p>
           <div className="grid-2" style={{ gap: 10 }}>
             {data.forensic_evidence_resolution.map((ev) => (
@@ -147,7 +147,7 @@ export default function ActualVsCalculatedPage() {
       )}
 
       <div className="card" style={{ marginBottom: 0 }}>
-        <h3 style={{ marginTop: 0 }}>Key Scientific Evidence Corrections Applied</h3>
+        <h3 style={{ marginTop: 0 }}>Data Corrections Made</h3>
         <div className="table-scroll" style={{ maxHeight: 340 }}>
           <table style={{ fontSize: "0.8rem" }}>
             <thead>

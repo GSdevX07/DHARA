@@ -241,7 +241,7 @@ export default function WaterCoolingResearchSection({ onSelectFacility, onSelect
                       </td>
                       <td>
                         <div>Physical: <strong>{w.physical_country || "Unallocated"}</strong></div>
-                        <div className="muted-footnote">HQ: {w.hq_country || "—"}</div>
+                        <div className="muted-footnote">HQ: {w.hq_country || "N/A"}</div>
                         <StatusBadge status={w.geographic_allocation_status} />
                       </td>
                       <td>

@@ -1,7 +1,136 @@
 import React, { useEffect, useState } from "react";
-import { InfoTip } from "../utils/plainEnglish.jsx";
 
-export default function HomePage({ health, v6Boot, onNavigate }) {
+/* Original minimalist editorial illustration — soft architectural fins, clean energy & cooling curves */
+function HeroInfrastructureGraphic() {
+  return (
+    <svg viewBox="0 0 960 360" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Abstract architectural illustration of digital infrastructure, clean energy, and water cooling flows">
+      <defs>
+        <linearGradient id="bgGrad" x1="0" y1="0" x2="960" y2="360" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" style={{ stopColor: "var(--hero-bg-1)" }} />
+          <stop offset="50%" style={{ stopColor: "var(--hero-bg-2)" }} />
+          <stop offset="100%" style={{ stopColor: "var(--hero-bg-3)" }} />
+        </linearGradient>
+        <linearGradient id="finGrad" x1="0" y1="0" x2="0" y2="240" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" style={{ stopColor: "var(--accent)", stopOpacity: 0.2 }} />
+          <stop offset="100%" style={{ stopColor: "var(--accent)", stopOpacity: 0.04 }} />
+        </linearGradient>
+        <linearGradient id="finGradTeal" x1="0" y1="0" x2="0" y2="240" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#0d9488" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#0d9488" stopOpacity="0.04" />
+        </linearGradient>
+        <linearGradient id="flowBlue" x1="40" y1="220" x2="920" y2="120" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" style={{ stopColor: "var(--accent)", stopOpacity: 0 }} />
+          <stop offset="35%" style={{ stopColor: "var(--accent)", stopOpacity: 0.65 }} />
+          <stop offset="70%" stopColor="#14b8a6" stopOpacity="0.65" />
+          <stop offset="100%" stopColor="#14b8a6" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+
+      <rect width="960" height="360" fill="url(#bgGrad)" />
+
+      {/* Subtle architectural grid lines */}
+      <g style={{ stroke: "var(--hero-grid)" }} strokeOpacity="0.45" strokeWidth="1">
+        <line x1="0" y1="290" x2="960" y2="290" />
+        <line x1="160" y1="40" x2="160" y2="290" />
+        <line x1="480" y1="40" x2="480" y2="290" />
+        <line x1="800" y1="40" x2="800" y2="290" />
+      </g>
+
+      {/* Glass server-rack inspired monolith fins */}
+      <g>
+        {[
+          { x: 255, y: 120, w: 34, h: 170, fill: "url(#finGrad)", stroke: "#0071e3" },
+          { x: 300, y: 88, w: 36, h: 202, fill: "url(#finGrad)", stroke: "#0071e3" },
+          { x: 347, y: 108, w: 36, h: 182, fill: "url(#finGradTeal)", stroke: "#0d9488" },
+          { x: 394, y: 66, w: 42, h: 224, fill: "url(#finGrad)", stroke: "#0071e3" },
+          { x: 447, y: 96, w: 38, h: 194, fill: "url(#finGradTeal)", stroke: "#0d9488" },
+          { x: 496, y: 58, w: 46, h: 232, fill: "url(#finGrad)", stroke: "#0071e3" },
+          { x: 553, y: 92, w: 38, h: 198, fill: "url(#finGradTeal)", stroke: "#0d9488" },
+          { x: 602, y: 114, w: 36, h: 176, fill: "url(#finGrad)", stroke: "#0071e3" },
+          { x: 649, y: 132, w: 34, h: 158, fill: "url(#finGradTeal)", stroke: "#0d9488" },
+        ].map((b, i) => (
+          <rect
+            key={i}
+            x={b.x}
+            y={b.y}
+            width={b.w}
+            height={b.h}
+            rx="10"
+            fill={b.fill}
+            stroke={b.stroke}
+            strokeOpacity="0.22"
+            strokeWidth="1.2"
+          />
+        ))}
+      </g>
+
+      {/* Flowing translucent energy & cooling curves */}
+      <path d="M20 250 C 200 180, 340 285, 510 180 C 660 90, 770 190, 940 120" stroke="url(#flowBlue)" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <path d="M20 272 C 210 215, 360 255, 530 205 C 690 155, 810 210, 940 165" stroke="url(#flowBlue)" strokeWidth="1.8" strokeOpacity="0.65" fill="none" strokeLinecap="round" />
+
+      {/* Subtle hub nodes suggesting national connectivity */}
+      {[
+        { cx: 290, cy: 232, r: 4.5, c: "#0071e3" },
+        { cx: 415, cy: 205, r: 5, c: "#0071e3" },
+        { cx: 519, cy: 175, r: 6, c: "#0d9488" },
+        { cx: 620, cy: 162, r: 4.5, c: "#0071e3" },
+        { cx: 740, cy: 150, r: 4, c: "#0d9488" },
+      ].map((n, i) => (
+        <g key={i}>
+          <circle cx={n.cx} cy={n.cy} r={n.r + 7} fill={n.c} fillOpacity="0.12" />
+          <circle cx={n.cx} cy={n.cy} r={n.r} fill={n.c} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+const MapIcon = () => (
+  <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3z" />
+    <path d="M9 3v15M15 6v15" />
+  </svg>
+);
+
+const SearchGridIcon = () => (
+  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="11" cy="11" r="7" />
+    <path d="M21 21l-4.3-4.3" />
+  </svg>
+);
+
+const PinIcon = () => (
+  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" />
+    <circle cx="12" cy="10" r="2.5" />
+  </svg>
+);
+
+const CalcIcon = () => (
+  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="4" y="3" width="16" height="18" rx="3" />
+    <line x1="8" y1="7" x2="16" y2="7" />
+    <circle cx="9" cy="12" r="0.8" fill="currentColor" />
+    <circle cx="15" cy="12" r="0.8" fill="currentColor" />
+    <circle cx="9" cy="16.5" r="0.8" fill="currentColor" />
+    <circle cx="15" cy="16.5" r="0.8" fill="currentColor" />
+  </svg>
+);
+
+const DropIcon = () => (
+  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 2.7l5.7 6.8a7.4 7.4 0 1 1-11.4 0L12 2.7z" />
+  </svg>
+);
+
+const ChatSparkIcon = () => (
+  <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1L3 21l1.5-5.4A8.5 8.5 0 1 1 21 12z" />
+    <path d="M12 8.5v7M8.5 12h7" />
+  </svg>
+);
+
+export default function HomePage({ v6Boot, onNavigate }) {
   const [fallbackSummary, setFallbackSummary] = useState(null);
 
   useEffect(() => {
@@ -14,164 +143,213 @@ export default function HomePage({ health, v6Boot, onNavigate }) {
       .catch(() => {});
   }, [v6Boot]);
 
-  const indiaSummary = v6Boot?.summary || fallbackSummary;
-
-  const quickCards = [
-    {
-      tab: "map",
-      title: "India Map",
-      desc: "Explore individual location pins for data centers, upcoming projects, and university computing centers across all 28 states and 8 union territories.",
-      cta: "Open India Map",
-      accent: "#16a34a",
-    },
-    {
-      tab: "calculator",
-      title: "Resource Calculator",
-      desc: "Estimate electricity, cooling water, indirect grid water, and carbon emissions with honest abstention when key inputs are missing.",
-      cta: "Open Calculator",
-      accent: "#d97706",
-    },
-    {
-      tab: "environment",
-      title: "Environment & Groundwater",
-      desc: "Understand water sources, cooling methods, nearby groundwater levels, electricity & carbon context, and community concerns.",
-      cta: "Explore Environment",
-      accent: "#0284c7",
-    },
-    {
-      tab: "nearby",
-      title: "Nearby Data Centers",
-      desc: "Find public data centers near your current location (with permission), near another facility, or near any spot you click on the map.",
-      cta: "Find Nearby",
-      accent: "#0d9488",
-    },
-    {
-      tab: "compare",
-      title: "Compare Data Centers",
-      desc: "Compare 2 to 4 facilities side by side across size, cooling, water, electricity, investment, and certifications.",
-      cta: "Compare Sites",
-      accent: "#7c3aed",
-    },
-    {
-      tab: "research",
-      title: "Scientific Method & Validation",
-      desc: "Read how our eight models work, inspect actual-vs-calculated tests (including models that did not beat baselines), and browse all sources.",
-      cta: "Explore Research",
-      accent: "#2563eb",
-    },
-  ];
+  const s = v6Boot?.summary || fallbackSummary;
+  const operatingTotal = s
+    ? (s.operating_commercial_dcs || 0) + (s.operating_government_dcs || 0)
+    : null;
 
   return (
-    <div className="home-wrap">
-      <section className="hero-card">
-        <div className="hero-eyebrow">Public Research Platform</div>
-        <h2>How much water and electricity do data centers use?</h2>
-        <p className="hero-lead">
-          Data centers power everyday apps, cloud storage, banking, and AI — and they need electricity and cooling water to run.
-          This platform gathers publicly available records across <strong>India</strong>, <strong>Singapore</strong>, and selected <strong>US locations</strong> so anyone can explore what is known, what is estimated, and what companies have not yet made public.
+    <div>
+      {/* Editorial Hero */}
+      <section className="apple-hero">
+        <div className="apple-hero-eyebrow">Data Center Sustainability Research Platform</div>
+        <h1>The infrastructure behind India&apos;s digital future.</h1>
+        <p className="apple-hero-lead">
+          Discover India&apos;s data centers, explore their resource requirements and understand their environmental impact.
         </p>
-        <div className="hero-actions">
+        <div className="apple-hero-actions">
           <button type="button" className="btn" onClick={() => onNavigate("map")}>
-            Explore the India Map
+            Explore India Map
           </button>
-          <button type="button" className="btn-secondary" onClick={() => onNavigate("calculator")}>
-            Try the Simple Calculator
+          <button type="button" className="btn-secondary" onClick={() => onNavigate("chat")}>
+            Ask AI
           </button>
+        </div>
+        <div className="apple-hero-visual">
+          <HeroInfrastructureGraphic />
         </div>
       </section>
 
-      {indiaSummary && (
-        <section className="card">
-          <h3 style={{ marginBottom: 4 }}>At a Glance — India Coverage</h3>
-          <p className="muted-meta" style={{ marginTop: 0, marginBottom: 14 }}>
-            Simple summary counts from our current research database. Operating facilities are counted separately from planned projects and other background records.
-          </p>
-          <div className="grid-4">
-            <div className="kpi kpi-green">
-              <div className="label">Public Facility Pins <InfoTip customText="Verified public commercial data center locations shown on the map and included in nearby search." /></div>
-              <div className="val">{indiaSummary.public_facility_markers}</div>
-              <div className="kpi-sub">{indiaSummary.operating_commercial_dcs} operating commercial sites</div>
+      {/* Live Research Statistics */}
+      {s && (
+        <section className="apple-stats-band" aria-label="Key research statistics">
+          <div className="apple-stats-grid">
+            <div className="apple-stat-item">
+              <div className="apple-stat-num">{s.total_records?.toLocaleString() ?? "N/A"}</div>
+              <div className="apple-stat-lbl">Research records</div>
+              <div className="apple-stat-sub">Includes planned &amp; context entries</div>
             </div>
-            <div className="kpi kpi-blue">
-              <div className="label">Reconciled Operating IT Capacity <InfoTip customText="Admissible operational IT capacity after removing quarantined master-plan/campus envelopes and unverified RFS records. Planned capacity is kept separate." /></div>
-              <div className="val">{indiaSummary.verified_operational_it_mw != null ? `${Number(indiaSummary.verified_operational_it_mw).toLocaleString()} MW` : "—"}</div>
-              <div className="kpi-sub">
-                {indiaSummary.verified_operational_it_facilities} sites • {indiaSummary.verified_planned_uc_mw != null ? `${Number(indiaSummary.verified_planned_uc_mw).toLocaleString()} MW planned (separate)` : "planned kept separate"}
+            <div className="apple-stat-item">
+              <div className="apple-stat-num">{s.states_and_uts ?? "N/A"}</div>
+              <div className="apple-stat-lbl">States &amp; Union Territories</div>
+              <div className="apple-stat-sub">Full national coverage</div>
+            </div>
+            <div className="apple-stat-item">
+              <div className="apple-stat-num">{s.operating_commercial_dcs ?? "N/A"}</div>
+              <div className="apple-stat-lbl">Operating commercial sites</div>
+              <div className="apple-stat-sub">
+                {operatingTotal && operatingTotal > (s.operating_commercial_dcs || 0)
+                  ? `+ ${s.operating_government_dcs} government facilities`
+                  : "Separate from planned projects"}
               </div>
             </div>
-            <div className="kpi kpi-teal">
-              <div className="label">Mapped Locations</div>
-              <div className="val">{indiaSummary.displayed_locations_total}</div>
-              <div className="kpi-sub">{indiaSummary.nearby_unique_pairs?.toLocaleString()} nearby pairs • {indiaSummary.states_and_uts} states &amp; UTs</div>
+            <div className="apple-stat-item">
+              <div className="apple-stat-num">{s.public_facility_markers ?? "N/A"}</div>
+              <div className="apple-stat-lbl">Authorized mapped locations</div>
+              <div className="apple-stat-sub">{s.displayed_locations_total} total plotted locations</div>
             </div>
-            <div className="kpi">
-              <div className="label">Total Research Records</div>
-              <div className="val">{indiaSummary.total_records}</div>
-              <div className="kpi-sub">{indiaSummary.inventory_only_records} without map pins yet</div>
+            <div className="apple-stat-item">
+              <div className="apple-stat-num">8</div>
+              <div className="apple-stat-lbl">Scientific models</div>
+              <div className="apple-stat-sub">Energy, water, carbon &amp; stress</div>
+            </div>
+            <div className="apple-stat-item">
+              <div className="apple-stat-num">
+                {s.verified_operational_it_mw != null
+                  ? `${Number(s.verified_operational_it_mw).toLocaleString()}`
+                  : "N/A"}
+              </div>
+              <div className="apple-stat-lbl">Verified operating IT MW</div>
+              <div className="apple-stat-sub">
+                {s.verified_operational_it_facilities} verified sites
+              </div>
             </div>
           </div>
-          {indiaSummary.raw_v8_operational_it_mw != null && (
-            <p className="muted-footnote" style={{ marginTop: 10, marginBottom: 8 }}>
-              <strong>Capacity reconciliation trail:</strong> Raw V8 ({Number(indiaSummary.raw_v8_operational_it_mw).toLocaleString()} MW, {indiaSummary.raw_v8_operational_it_facilities} rows)
-              {" → "}minus {Number(indiaSummary.v1_1_quarantined_mw || 0).toLocaleString()} MW master-plan/campus envelopes (V1.1 admissible: {Number(indiaSummary.v1_1_admissible_it_mw || 0).toLocaleString()} MW)
-              {" → "}after Recovery V1 quarantines &amp; primary corrections: <strong>{Number(indiaSummary.verified_operational_it_mw).toLocaleString()} MW</strong> ({indiaSummary.verified_operational_it_facilities} sites).
-            </p>
-          )}
-          {indiaSummary.per_model_eligibility && (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
-              {Object.entries(indiaSummary.per_model_eligibility).map(([k, cnt]) => (
-                <span key={k} className="pe-pill pe-pill-info" style={{ fontSize: "0.73rem" }}>
-                  {k.replace("_", " ")}: <strong>{cnt}</strong>
-                </span>
-              ))}
-            </div>
-          )}
+          <p className="muted-footnote" style={{ marginTop: 18, marginBottom: 0 }}>
+            Research records include active data centers, under-construction projects, announced proposals, and background entries. Only verified active sites are counted as operating facilities. Missing information is always marked unavailable and never replaced with zero.
+          </p>
         </section>
       )}
 
-      <section className="home-cards-grid">
-        {quickCards.map((c) => (
-          <div
-            key={c.tab}
-            className="card home-nav-card"
-            style={{ borderTop: `4px solid ${c.accent}`, marginBottom: 0 }}
-          >
-            <h3 style={{ marginBottom: 6 }}>{c.title}</h3>
-            <p style={{ fontSize: "0.9rem", color: "#475569", marginTop: 0, marginBottom: 14, flex: 1 }}>
-              {c.desc}
+      {/* Editorial Explore Sections */}
+      <section className="apple-feature-stack" aria-label="Explore platform features">
+        {/* Wide Feature 1: India Map */}
+        <article className="apple-feature-wide">
+          <div>
+            <div className="apple-feature-kicker">Interactive Map</div>
+            <h2 className="apple-feature-title">See every documented hub across India.</h2>
+            <p className="apple-feature-desc">
+              Explore individual authorized pins across all 28 states and 8 union territories, inspect overlapping sites, and overlay groundwater and climate context without losing sight of the map.
             </p>
-            <button type="button" className="btn-secondary" onClick={() => onNavigate(c.tab)}>
-              {c.cta} →
+            <button type="button" className="apple-feature-cta" onClick={() => onNavigate("map")}>
+              Open India Map →
             </button>
           </div>
-        ))}
+          <div className="apple-feature-glyph">
+            <MapIcon />
+          </div>
+        </article>
+
+        {/* Paired Features: Inventory & Nearby */}
+        <div className="apple-feature-pair">
+          <article className="apple-feature-panel">
+            <div>
+              <div className="apple-feature-kicker">Data Center Inventory</div>
+              <h2 className="apple-feature-title">Search every record clearly.</h2>
+              <p className="apple-feature-desc">
+                Filter by operator, state, district, or status. Every researched record remains searchable, even when public coordinates are not available.
+              </p>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+              <button type="button" className="apple-feature-cta" style={{ marginTop: 0 }} onClick={() => onNavigate("data-centers")}>
+                Explore Inventory →
+              </button>
+              <span style={{ color: "var(--accent)", opacity: 0.7 }}><SearchGridIcon /></span>
+            </div>
+          </article>
+
+          <article className="apple-feature-panel">
+            <div>
+              <div className="apple-feature-kicker">Nearby Discovery</div>
+              <h2 className="apple-feature-title">Find facilities near any city or town.</h2>
+              <p className="apple-feature-desc">
+                Use your location (with permission), search any Indian city or town, or pick an existing site to see approximate straight-line distances to authorized facilities.
+              </p>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+              <button type="button" className="apple-feature-cta" style={{ marginTop: 0 }} onClick={() => onNavigate("nearby")}>
+                Find Nearby →
+              </button>
+              <span style={{ color: "var(--accent)", opacity: 0.7 }}><PinIcon /></span>
+            </div>
+          </article>
+        </div>
+
+        {/* Paired Features: Calculator & Environment */}
+        <div className="apple-feature-pair">
+          <article className="apple-feature-panel">
+            <div>
+              <div className="apple-feature-kicker">Resource Calculator</div>
+              <h2 className="apple-feature-title">Understand electricity, water &amp; carbon.</h2>
+              <p className="apple-feature-desc">
+                Model realistic IT load, cooling technology, water recycling, and grid emission scenarios, powered by verified backend engineering calculations.
+              </p>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+              <button type="button" className="apple-feature-cta" style={{ marginTop: 0 }} onClick={() => onNavigate("calculator")}>
+                Open Calculator →
+              </button>
+              <span style={{ color: "var(--accent)", opacity: 0.7 }}><CalcIcon /></span>
+            </div>
+          </article>
+
+          <article className="apple-feature-panel">
+            <div>
+              <div className="apple-feature-kicker">Environmental Research</div>
+              <h2 className="apple-feature-title">Context on water stress &amp; climate.</h2>
+              <p className="apple-feature-desc">
+                Review groundwater classifications, rainfall patterns, cooling water sources, and regional electricity carbon intensity alongside documented community concerns.
+              </p>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+              <button type="button" className="apple-feature-cta" style={{ marginTop: 0 }} onClick={() => onNavigate("environment")}>
+                Explore Environment →
+              </button>
+              <span style={{ color: "var(--accent)", opacity: 0.7 }}><DropIcon /></span>
+            </div>
+          </article>
+        </div>
+
+        {/* Wide Feature 2: AI Research Assistant */}
+        <article className="apple-feature-wide">
+          <div>
+            <div className="apple-feature-kicker">AI Research Assistant</div>
+            <h2 className="apple-feature-title">Ask questions in plain language or by voice.</h2>
+            <p className="apple-feature-desc">
+              Query verified data center counts, compare facilities, check groundwater conditions, or run resource scenarios in English, Telugu, or Hindi, backed by live research records and transparent source citations.
+            </p>
+            <button type="button" className="apple-feature-cta" onClick={() => onNavigate("chat")}>
+              Start a Conversation →
+            </button>
+          </div>
+          <div className="apple-feature-glyph">
+            <ChatSparkIcon />
+          </div>
+        </article>
       </section>
 
-      <section className="card" style={{ marginTop: 18 }}>
-        <h3 style={{ marginBottom: 8 }}>How to Read Our Numbers</h3>
-        <div className="grid-4" style={{ gap: 10 }}>
-          <div className="subcard">
-            <strong>Reported value</strong>
-            <p className="muted-footnote" style={{ marginBottom: 0 }}>Published directly in an official filing, company report, or government document.</p>
-          </div>
-          <div className="subcard">
-            <strong>Designed or planned</strong>
-            <p className="muted-footnote" style={{ marginBottom: 0 }}>What a facility was designed for on paper — not necessarily its actual daily usage.</p>
-          </div>
-          <div className="subcard">
-            <strong>Company or regional info</strong>
-            <p className="muted-footnote" style={{ marginBottom: 0 }}>Applies to a whole company, district, or state — never treated as one building's exact number.</p>
-          </div>
-          <div className="subcard">
-            <strong>Not publicly available</strong>
-            <p className="muted-footnote" style={{ marginBottom: 0 }}>Missing information is always labeled clearly and is <strong>never</strong> shown as zero.</p>
-          </div>
-        </div>
-        {health && (
-          <p className="muted-footnote" style={{ marginTop: 12, marginBottom: 0 }}>
-            Also includes global reference records for the United States and Singapore, plus {health.environmental_records_total} environmental measurements for regional context.
+      {/* Simple Research Introduction */}
+      <section className="apple-intro-band">
+        <div className="apple-feature-kicker">About This Research</div>
+        <h2 className="apple-feature-title" style={{ marginBottom: 12 }}>Honest numbers, even when data is missing.</h2>
+        <p className="apple-feature-desc" style={{ maxWidth: 780, marginBottom: 16 }}>
+          Data centers power everyday apps, banking, cloud storage, and artificial intelligence, and they rely on electricity and cooling water. Because many operators do not publish building-level bills, this platform carefully separates reported facts from estimated ranges, regional context, and hypothetical scenarios.
+        </p>
+
+        <details className="adv-details" style={{ maxWidth: 780 }}>
+          <summary>How our calculation framework works</summary>
+          <p className="muted-meta" style={{ marginTop: 10 }}>
+            We combine established engineering relationships for IT capacity, electricity use, climate-adjusted cooling efficiency, cooling tower water balance, power-plant water footprint, grid carbon emissions, groundwater stress context, and future demand scenarios. Whenever key inputs are missing, the system explicitly states that there is insufficient input data rather than guessing.
           </p>
-        )}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 10 }}>
+            <button type="button" className="apple-feature-cta" style={{ marginTop: 0 }} onClick={() => onNavigate("method")}>
+              Read Scientific Method →
+            </button>
+            <button type="button" className="apple-feature-cta" style={{ marginTop: 0 }} onClick={() => onNavigate("validation")}>
+              See Actual vs. Calculated Tests →
+            </button>
+          </div>
+        </details>
       </section>
     </div>
   );

@@ -153,7 +153,7 @@ export default function ResearchOverviewSection({ onNavigateSection }) {
                 ? overview.us_covered_states_only.join(", ")
                 : "Unavailable"}
             </strong>{" "}
-            — never nationwide US coverage. India zero-operating-facility jurisdictions preserved:{" "}
+            (never nationwide US coverage). India zero-operating-facility jurisdictions preserved:{" "}
             {Array.isArray(overview.india_zero_facility_jurisdictions)
               ? overview.india_zero_facility_jurisdictions.length
               : "Unavailable"}

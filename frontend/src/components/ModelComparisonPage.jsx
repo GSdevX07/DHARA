@@ -35,7 +35,7 @@ export default function ModelComparisonPage() {
       <div className="card" style={{ marginBottom: 0 }}>
         <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
           <h3 style={{ margin: 0 }}>Interactive Cooling &amp; Model Comparison</h3>
-          <span className="pe-pill pe-pill-purple">Research only — not default predictions</span>
+          <span className="pe-pill pe-pill-purple">Research only (not default predictions)</span>
         </div>
         <p className="muted-meta" style={{ marginTop: 4 }}>
           Compare experimental dynamic cooling transition models against the simple fixed 0.35 L/kWh baseline using identical weather and electrical inputs.
@@ -78,7 +78,7 @@ export default function ModelComparisonPage() {
                 {cmp.weather_provenance.is_synthetic
                   ? "Synthetic hourly profile from monthly NASA POWER climatology (NOT actual hourly ERA5 reanalysis)"
                   : `Actual cached hourly ERA5 reanalysis (${cmp.weather_provenance.n_hours} hrs, ${cmp.weather_provenance.hub_used})`}
-                {cmp.weather_provenance.warning ? ` — ${cmp.weather_provenance.warning}` : ""}
+                {cmp.weather_provenance.warning ? `: ${cmp.weather_provenance.warning}` : ""}
               </div>
             )}
             <div style={{ height: 260, marginBottom: 12 }}>
@@ -158,7 +158,7 @@ export default function ModelComparisonPage() {
                 <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: "0.8rem", color: "#475569" }}>
                   {registry.research_only_modules.map((rm) => (
                     <li key={rm.module} style={{ marginBottom: 4 }}>
-                      <strong>{rm.module}:</strong> {rm.components} — <em>{rm.status}</em>
+                      <strong>{rm.module}:</strong> {rm.components}: <em>{rm.status}</em>
                     </li>
                   ))}
                 </ul>

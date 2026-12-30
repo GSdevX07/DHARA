@@ -46,8 +46,16 @@ export default function ResourceCalculatorPage({ entities = [], climateHubs = []
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const hubOptions = climateHubs.length ? climateHubs : ["Mumbai", "Navi Mumbai", "Pune", "Chennai", "Hyderabad", "Bengaluru", "Delhi NCR", "Noida", "Gurugram", "Ahmedabad", "Kolkata", "Kochi"];
-  const stateOptions = useMemo(() => (states.length ? states.map((s) => s.state_ut) : ["Maharashtra", "Tamil Nadu", "Telangana", "Karnataka", "Uttar Pradesh", "Andaman and Nicobar Islands", "Lakshadweep"]), [states]);
+  const hubOptions = climateHubs.length
+    ? climateHubs
+    : ["Mumbai", "Navi Mumbai", "Pune", "Chennai", "Hyderabad", "Bengaluru", "Delhi NCR", "Noida", "Gurugram", "Ahmedabad", "Kolkata", "Kochi"];
+  const stateOptions = useMemo(
+    () =>
+      states.length
+        ? states.map((s) => s.state_ut)
+        : ["Maharashtra", "Tamil Nadu", "Telangana", "Karnataka", "Uttar Pradesh", "Andaman and Nicobar Islands", "Lakshadweep"],
+    [states]
+  );
 
   const handleLoadFacility = (cid) => {
     setSelectedFacility(cid);
@@ -123,248 +131,265 @@ export default function ResourceCalculatorPage({ entities = [], climateHubs = []
     const direct = output.m4_water?.result?.total_consumption_ml_yr ?? 0;
     const indirect = output.m5_indirect_water?.indirect_water_consumption_ml_yr ?? 0;
     return [
-      { label: "On-site water", ml: Number(direct) },
-      { label: "Power plant water", ml: Number(indirect) },
+      { label: "On-site cooling", ml: Number(direct) },
+      { label: "Power-plant water", ml: Number(indirect) },
     ];
   }, [output]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div className="card" style={{ marginBottom: 0 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-          <div>
-            <h3 style={{ margin: 0 }}>Resource Calculator</h3>
-            <p className="muted-meta" style={{ margin: "3px 0 0" }}>
-              Explore how IT capacity, electricity, cooling, water recycling, carbon, groundwater, and future plans connect. All calculations run on our verified backend models — temporary scenarios are never saved to the research database.
-            </p>
+    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+      {/* Clean Page Header */}
+      <div style={{ padding: "4px 2px 2px" }}>
+        <div className="apple-feature-kicker">Interactive Scenario Tool</div>
+        <h2 style={{ margin: "0 0 6px", fontSize: "clamp(1.6rem, 3vw, 2.2rem)", fontWeight: 700, letterSpacing: "-0.03em", color: "var(--text)" }}>
+          Understand resource requirements.
+        </h2>
+        <p className="muted-meta" style={{ maxWidth: 680, fontSize: "0.96rem", margin: 0 }}>
+          Adjust power capacity, load, cooling, and recycling to see estimated electricity, water, and carbon needs. Scenarios are temporary and never overwrite real research records.
+        </p>
+      </div>
+
+      {/* Two-Column Apple-Inspired Layout */}
+      <div className="calc-layout-grid">
+        {/* Left Column: Inputs */}
+        <div className="card" style={{ marginBottom: 0 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 14 }}>
+            <h3 style={{ margin: 0, fontSize: "1.06rem" }}>Scenario Inputs</h3>
+            <span className="pe-pill pe-pill-warn">Hypothetical</span>
           </div>
-          <span className="pe-pill pe-pill-warn">User-selected scenario</span>
-        </div>
 
-        {/* Optional Facility Auto-Load */}
-        <div className="subcard" style={{ marginTop: 12, marginBottom: 14, display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-          <strong style={{ fontSize: "0.86rem" }}>Start from an existing facility (optional):</strong>
-          <select
-            className="input"
-            style={{ maxWidth: 380 }}
-            value={selectedFacility}
-            onChange={(e) => handleLoadFacility(e.target.value)}
-            aria-label="Load facility inputs"
-          >
-            <option value="">— Enter custom numbers —</option>
-            {entities.filter((e) => !e.is_sensitive_withheld).slice(0, 220).map((e) => (
-              <option key={e.canonical_entity_id} value={e.canonical_entity_id}>
-                {e.entity_name} ({e.state_ut}){e.operational_it_mw ? ` — ${e.operational_it_mw} MW` : " — missing IT MW"}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => {
-              setSelectedFacility("");
-              setForm(DEFAULTS);
-              runCalc(DEFAULTS);
-            }}
-          >
-            Reset
-          </button>
-        </div>
+          <label className="calc-lbl" style={{ marginBottom: 14 }}>
+            Start from a documented facility (optional)
+            <select
+              className="input"
+              value={selectedFacility}
+              onChange={(e) => handleLoadFacility(e.target.value)}
+              aria-label="Load facility inputs"
+            >
+              <option value="">Custom numbers</option>
+              {entities.filter((e) => !e.is_sensitive_withheld).slice(0, 220).map((e) => (
+                <option key={e.canonical_entity_id} value={e.canonical_entity_id}>
+                  {e.entity_name} ({e.state_ut}){e.operational_it_mw ? ` · ${e.operational_it_mw} MW` : " · IT MW unavailable"}
+                </option>
+              ))}
+            </select>
+          </label>
 
-        {/* Input Groups */}
-        <div className="grid-2" style={{ gap: 14 }}>
-          <div className="subcard">
-            <h4 style={{ marginTop: 0 }}>Capacity, Electricity &amp; Efficiency</h4>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))", gap: 9 }}>
-              <label className="calc-lbl">Operational IT (MW)<InfoTip termKey="it_capacity" />
-                <input className="input" type="number" step="0.5" value={form.it_mw} placeholder="Leave blank to test M1" onChange={(e) => setForm({ ...form, it_mw: e.target.value })} />
+          <div className="subcard" style={{ marginBottom: 12 }}>
+            <h4 style={{ marginTop: 0 }}>Power &amp; Efficiency</h4>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              <label className="calc-lbl">
+                Operating IT (MW)<InfoTip termKey="it_capacity" />
+                <input className="input" type="number" step="0.5" value={form.it_mw} placeholder="Blank to estimate" onChange={(e) => setForm({ ...form, it_mw: e.target.value })} />
               </label>
-              <label className="calc-lbl">Average load (0–1)<InfoTip termKey="load_factor" />
-                <input className="input" type="number" step="0.05" min="0" max="1" value={form.load_factor} onChange={(e) => setForm({ ...form, load_factor: e.target.value })} />
-              </label>
-              <label className="calc-lbl">Assumed PUE<InfoTip termKey="pue" />
+              <label className="calc-lbl">
+                Assumed PUE<InfoTip termKey="pue" />
                 <input className="input" type="number" step="0.02" min="1" max="5" value={form.pue} onChange={(e) => setForm({ ...form, pue: e.target.value })} />
               </label>
-              <label className="calc-lbl">Active months / yr
-                <input className="input" type="number" step="0.5" min="0.5" max="12" value={form.months_active} onChange={(e) => setForm({ ...form, months_active: e.target.value })} />
-              </label>
-              <label className="calc-lbl">Electricity model
-                <select className="input" value={form.elec_mode} onChange={(e) => setForm({ ...form, elec_mode: e.target.value })}>
-                  <option value="conventional">Standard (C × load × PUE)</option>
-                  <option value="affine">Affine part-load</option>
-                  <option value="quadratic">Quadratic part-load</option>
-                </select>
-              </label>
-              <label className="calc-lbl">Climate hub
+            </div>
+            <label className="calc-lbl" style={{ marginTop: 10 }}>
+              Average load factor: <strong>{Math.round(Number(form.load_factor) * 100)}%</strong><InfoTip termKey="load_factor" />
+              <input
+                type="range"
+                min="0.05"
+                max="1"
+                step="0.05"
+                value={form.load_factor}
+                onChange={(e) => setForm({ ...form, load_factor: e.target.value })}
+                style={{ accentColor: "var(--accent)", width: "100%" }}
+              />
+            </label>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}>
+              <label className="calc-lbl">
+                Weather city
                 <select className="input" value={form.city_hub} onChange={(e) => setForm({ ...form, city_hub: e.target.value })}>
                   {hubOptions.map((h) => <option key={h} value={h}>{h}</option>)}
                 </select>
               </label>
-              <label className="calc-lbl">State / UT (carbon grid)
+              <label className="calc-lbl">
+                State / UT (grid)
                 <select className="input" value={form.state_ut} onChange={(e) => setForm({ ...form, state_ut: e.target.value })}>
                   {stateOptions.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               </label>
-              <label className="calc-lbl">Renewable share (%)
+              <label className="calc-lbl">
+                Active months/yr
+                <input className="input" type="number" step="0.5" min="0.5" max="12" value={form.months_active} onChange={(e) => setForm({ ...form, months_active: e.target.value })} />
+              </label>
+              <label className="calc-lbl">
+                Renewable share (%)
                 <input className="input" type="number" step="5" min="0" max="100" value={form.renewable_share_pct} onChange={(e) => setForm({ ...form, renewable_share_pct: e.target.value })} />
               </label>
             </div>
-            <details className="adv-details" style={{ marginTop: 10 }}>
-              <summary>Optional: estimate IT capacity from proxies (racks, gross MW, floor area)</summary>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 8 }}>
-                <label className="calc-lbl">Rack count<input className="input" type="number" value={form.racks} onChange={(e) => setForm({ ...form, racks: e.target.value })} /></label>
-                <label className="calc-lbl">Gross power (MW)<input className="input" type="number" value={form.gross_mw} onChange={(e) => setForm({ ...form, gross_mw: e.target.value })} /></label>
-                <label className="calc-lbl">Data hall (sq ft)<input className="input" type="number" value={form.hall_sqft} onChange={(e) => setForm({ ...form, hall_sqft: e.target.value })} /></label>
-                <label className="calc-lbl">Building (sq ft)<input className="input" type="number" value={form.building_sqft} onChange={(e) => setForm({ ...form, building_sqft: e.target.value })} /></label>
-              </div>
-            </details>
           </div>
 
-          <div className="subcard">
-            <h4 style={{ marginTop: 0 }}>Cooling, Water Recycling &amp; Future Capacity</h4>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))", gap: 9 }}>
-              <label className="calc-lbl">Cooling scenario
+          <div className="subcard" style={{ marginBottom: 12 }}>
+            <h4 style={{ marginTop: 0 }}>Cooling &amp; Water</h4>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              <label className="calc-lbl" style={{ gridColumn: "1 / -1" }}>
+                Cooling method
                 <select className="input" value={form.cooling_mode} onChange={(e) => setForm({ ...form, cooling_mode: e.target.value })}>
                   <option value="open_cooling_tower">Evaporative cooling tower</option>
-                  <option value="adiabatic_assist_air_cooled">Adiabatic water-assisted air</option>
-                  <option value="pure_dry_air_cooled">Dry air-cooled (zero cooling water)</option>
+                  <option value="adiabatic_assist_air_cooled">Water-assisted air cooling</option>
+                  <option value="pure_dry_air_cooled">Dry air cooling (no cooling water)</option>
                 </select>
               </label>
-              <label className="calc-lbl">Cycles of concentration
+              <label className="calc-lbl">
+                Cycles of conc.
                 <input className="input" type="number" step="0.5" min="1.5" max="15" value={form.coc} onChange={(e) => setForm({ ...form, coc: e.target.value })} />
               </label>
-              <label className="calc-lbl">Domestic water (ML/yr)
+              <label className="calc-lbl">
+                Domestic water (ML/yr)
                 <input className="input" type="number" step="0.5" min="0" value={form.domestic_ml_yr} onChange={(e) => setForm({ ...form, domestic_ml_yr: e.target.value })} />
               </label>
-              <label className="calc-lbl">RO capacity (KLD)
-                <input className="input" type="number" step="20" min="0" value={form.ro_rated_kld} onChange={(e) => setForm({ ...form, ro_rated_kld: e.target.value })} />
-              </label>
-              <label className="calc-lbl">RO usage (0–1)
-                <input className="input" type="number" step="0.1" min="0" max="1" value={form.ro_operating_factor} onChange={(e) => setForm({ ...form, ro_operating_factor: e.target.value })} />
-              </label>
-              <label className="calc-lbl">STP reuse (ML/yr)
+              <label className="calc-lbl">
+                Recycled STP (ML/yr)
                 <input className="input" type="number" step="0.5" min="0" value={form.stp_reuse_ml_yr} onChange={(e) => setForm({ ...form, stp_reuse_ml_yr: e.target.value })} />
               </label>
-              <label className="calc-lbl">Planned future IT (MW)
+              <label className="calc-lbl">
+                Planned future IT (MW)
                 <input className="input" type="number" step="5" min="0" value={form.planned_it_mw} onChange={(e) => setForm({ ...form, planned_it_mw: e.target.value })} />
               </label>
-              <label className="checkbox-label" style={{ alignSelf: "end", paddingBottom: 8 }}>
-                <input type="checkbox" checked={form.zld_enabled} onChange={(e) => setForm({ ...form, zld_enabled: e.target.checked })} />
-                Zero Liquid Discharge (ZLD)
-              </label>
             </div>
-            <details className="adv-details" style={{ marginTop: 10 }}>
-              <summary>Optional: indirect power-plant water &amp; groundwater check</summary>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 8 }}>
-                <label className="calc-lbl">Grid water cons. (L/kWh)<input className="input" type="number" step="0.1" value={form.grid_wcf_cons_l_per_kwh} onChange={(e) => setForm({ ...form, grid_wcf_cons_l_per_kwh: e.target.value })} /></label>
-                <label className="calc-lbl">T&amp;D loss (%)<input className="input" type="number" step="1" value={form.td_loss_pct} onChange={(e) => setForm({ ...form, td_loss_pct: e.target.value })} /></label>
-                <label className="calc-lbl">District extractable (MCM)<input className="input" type="number" value={form.district_extractable_mcm} onChange={(e) => setForm({ ...form, district_extractable_mcm: e.target.value })} /></label>
-                <label className="calc-lbl">Assumed GW share (%)<input className="input" type="number" min="0" max="100" value={form.gw_share_pct} onChange={(e) => setForm({ ...form, gw_share_pct: e.target.value })} /></label>
-              </div>
-            </details>
+            <label className="checkbox-label" style={{ marginTop: 10 }}>
+              <input type="checkbox" checked={form.zld_enabled} onChange={(e) => setForm({ ...form, zld_enabled: e.target.checked })} />
+              Zero Liquid Discharge (ZLD)
+            </label>
           </div>
-        </div>
 
-        <div style={{ marginTop: 14, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-          <button type="button" className="btn" onClick={() => runCalc()} disabled={loading}>
-            {loading ? "Calculating..." : "Calculate Scenarios"}
-          </button>
-          <span className="muted-footnote" style={{ margin: 0 }}>
-            Every number below is a temporary scenario estimate based on your inputs — not a metered facility measurement.
-          </span>
-        </div>
+          <details className="adv-details" style={{ marginBottom: 14 }}>
+            <summary>Advanced options (building proxies, RO, power-plant water, groundwater)</summary>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}>
+              <label className="calc-lbl">Electricity method
+                <select className="input" value={form.elec_mode} onChange={(e) => setForm({ ...form, elec_mode: e.target.value })}>
+                  <option value="conventional">Standard (IT × load × PUE)</option>
+                  <option value="affine">Affine part-load</option>
+                  <option value="quadratic">Quadratic part-load</option>
+                </select>
+              </label>
+              <label className="calc-lbl">Rack count<input className="input" type="number" value={form.racks} onChange={(e) => setForm({ ...form, racks: e.target.value })} /></label>
+              <label className="calc-lbl">Gross power (MW)<input className="input" type="number" value={form.gross_mw} onChange={(e) => setForm({ ...form, gross_mw: e.target.value })} /></label>
+              <label className="calc-lbl">Data hall (sq ft)<input className="input" type="number" value={form.hall_sqft} onChange={(e) => setForm({ ...form, hall_sqft: e.target.value })} /></label>
+              <label className="calc-lbl">Building (sq ft)<input className="input" type="number" value={form.building_sqft} onChange={(e) => setForm({ ...form, building_sqft: e.target.value })} /></label>
+              <label className="calc-lbl">RO capacity (KLD)<input className="input" type="number" step="20" min="0" value={form.ro_rated_kld} onChange={(e) => setForm({ ...form, ro_rated_kld: e.target.value })} /></label>
+              <label className="calc-lbl">RO usage (0–1)<input className="input" type="number" step="0.1" min="0" max="1" value={form.ro_operating_factor} onChange={(e) => setForm({ ...form, ro_operating_factor: e.target.value })} /></label>
+              <label className="calc-lbl">Grid water (L/kWh)<input className="input" type="number" step="0.1" value={form.grid_wcf_cons_l_per_kwh} onChange={(e) => setForm({ ...form, grid_wcf_cons_l_per_kwh: e.target.value })} /></label>
+              <label className="calc-lbl">T&amp;D loss (%)<input className="input" type="number" step="1" value={form.td_loss_pct} onChange={(e) => setForm({ ...form, td_loss_pct: e.target.value })} /></label>
+              <label className="calc-lbl">District water (MCM)<input className="input" type="number" value={form.district_extractable_mcm} onChange={(e) => setForm({ ...form, district_extractable_mcm: e.target.value })} /></label>
+              <label className="calc-lbl">Groundwater share (%)<input className="input" type="number" min="0" max="100" value={form.gw_share_pct} onChange={(e) => setForm({ ...form, gw_share_pct: e.target.value })} /></label>
+            </div>
+          </details>
 
-        {error && <div className="banner-err" style={{ marginTop: 12 }}>{error}</div>}
-      </div>
-
-      {/* Results */}
-      {output && (
-        <div className="card" style={{ marginBottom: 0 }}>
-          <h3 style={{ marginTop: 0 }}>Calculated Scenario Results</h3>
-          {output.m3_pue?.weather_provenance && (
-            <div
-              className={output.m3_pue.weather_provenance.is_synthetic ? "banner-warn" : "banner-info"}
-              style={{ fontSize: "0.82rem", marginBottom: 12 }}
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <button type="button" className="btn" onClick={() => runCalc()} disabled={loading} style={{ flex: 1 }}>
+              {loading ? "Calculating…" : "Calculate"}
+            </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => {
+                setSelectedFacility("");
+                setForm(DEFAULTS);
+                runCalc(DEFAULTS);
+              }}
             >
-              <strong>Weather data source ({output.m3_pue.weather_provenance.hub_used}):</strong>{" "}
-              {output.m3_pue.weather_provenance.is_synthetic
-                ? "Synthetic hourly profile expanded from monthly NASA POWER climatology (NOT actual hourly ERA5 reanalysis)."
-                : `Genuine cached CY2025 hourly ERA5 reanalysis (${output.m3_pue.weather_provenance.n_hours} hrs).`}
-              {output.m3_pue.weather_provenance.warning ? ` ${output.m3_pue.weather_provenance.warning}` : ""}
+              Reset
+            </button>
+          </div>
+          {error && <div className="banner-err" style={{ marginTop: 12, marginBottom: 0 }}>{error}</div>}
+        </div>
+
+        {/* Right Column: Sticky Results & Visualizations */}
+        <div className="calc-sticky-results">
+          {!output ? (
+            <div className="card" style={{ textAlign: "center", padding: "56px 24px", color: "var(--text-muted)" }}>
+              Adjust inputs and click <strong>Calculate</strong> to see estimated resource needs.
+            </div>
+          ) : (
+            <div className="card" style={{ marginBottom: 0 }}>
+              <h3 style={{ marginTop: 0 }}>Estimated Results</h3>
+
+              {output.m3_pue?.weather_provenance && (
+                <div
+                  className={output.m3_pue.weather_provenance.is_synthetic ? "banner-warn" : "banner-info"}
+                  style={{ fontSize: "0.82rem" }}
+                >
+                  <strong>Weather data ({output.m3_pue.weather_provenance.hub_used}):</strong>{" "}
+                  {output.m3_pue.weather_provenance.is_synthetic
+                    ? "Monthly-derived profile (not actual hourly weather records)."
+                    : `Full-year hourly weather record (${output.m3_pue.weather_provenance.n_hours} hours).`}
+                </div>
+              )}
+
+              <div className="grid-2" style={{ gap: 12, marginBottom: 16 }}>
+                <div className="kpi kpi-blue">
+                  <div className="label">Annual Electricity</div>
+                  <div className="val">{output.m2_electricity?.result ? `${output.m2_electricity.result.facility_electricity_mwh.toLocaleString()} MWh` : "Unavailable"}</div>
+                  <div className="kpi-sub">{output.m2_electricity?.result ? `IT load: ${output.m2_electricity.result.it_energy_mwh.toLocaleString()} MWh` : output.m2_electricity?.message}</div>
+                </div>
+                <div className="kpi kpi-teal">
+                  <div className="label">Weather-Adjusted Efficiency (PUE)</div>
+                  <div className="val">{output.m3_pue?.result ? output.m3_pue.result.climate_adjusted_pue : "Unavailable"}</div>
+                  <div className="kpi-sub">{output.m3_pue?.city_hub} • Baseline: 1.50</div>
+                </div>
+                <div className="kpi kpi-water-direct">
+                  <div className="label">On-Site Cooling Water</div>
+                  <div className="val">{output.m4_water?.result ? `${output.m4_water.result.total_consumption_ml_yr} ML/yr` : "Unavailable"}</div>
+                  <div className="kpi-sub">{output.m4_water?.result ? `WUE: ${output.m4_water.result.wue_l_per_kwh} L/kWh` : output.m4_water?.message}</div>
+                </div>
+                <div className="kpi kpi-orange">
+                  <div className="label">Carbon Emissions</div>
+                  <div className="val">{output.m6_carbon?.scope2_tonnes_co2_yr != null ? `${output.m6_carbon.scope2_tonnes_co2_yr.toLocaleString()} tCO₂` : "Not applicable"}</div>
+                  <div className="kpi-sub">{output.m6_carbon?.factor_name || output.m6_carbon?.message}</div>
+                </div>
+              </div>
+
+              <div className="subcard" style={{ marginBottom: 14 }}>
+                <h4 style={{ marginTop: 0 }}>On-Site Cooling vs. Power-Plant Water (ML/year)</h4>
+                <div style={{ height: 220 }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={waterChartData} margin={{ top: 8, right: 16, left: 6, bottom: 8 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
+                      <XAxis dataKey="label" stroke="var(--text-secondary)" fontSize={12} />
+                      <YAxis stroke="var(--text-secondary)" fontSize={12} />
+                      <Tooltip formatter={(v) => [`${v} ML/yr`, "Estimated water"]} />
+                      <Bar dataKey="ml" fill="var(--accent)" radius={[8, 8, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                <p className="muted-footnote" style={{ marginBottom: 0 }}>
+                  Power-plant water is kept strictly separate from on-site cooling water so nothing is counted twice.
+                </p>
+              </div>
+
+              <div className="subcard">
+                <h4 style={{ marginTop: 0 }}>Plain-Language Summary</h4>
+                <ul style={{ margin: 0, paddingLeft: 18, fontSize: "0.86rem", color: "var(--text-secondary)", display: "flex", flexDirection: "column", gap: 6 }}>
+                  <li><strong>IT capacity range:</strong> {output.m1_capacity?.result ? `${output.m1_capacity.result.low_mw} – ${output.m1_capacity.result.high_mw} MW (estimated from building details)` : output.m1_capacity?.message}</li>
+                  <li><strong>Water balance check:</strong> {output.m4_water?.result?.mass_balance_residual_ml != null ? `Conserved cleanly (residual ${output.m4_water.result.mass_balance_residual_ml} ML)` : "Add IT capacity to calculate"}</li>
+                  <li><strong>Power-plant water:</strong> {output.m5_indirect_water?.indirect_water_consumption_ml_yr} ML/year consumed ({output.m5_indirect_water?.indirect_water_withdrawal_ml_yr} ML/year withdrawn)</li>
+                  <li><strong>Groundwater context:</strong> {output.m7_groundwater?.additional_pct_of_extractable != null ? `+${output.m7_groundwater.additional_pct_of_extractable}% of district extractable water` : output.m7_groundwater?.message}</li>
+                  <li><strong>Future demand:</strong> {output.m8_future_demand?.future_facility_electricity_mwh_yr != null ? `${output.m8_future_demand.future_facility_electricity_mwh_yr.toLocaleString()} MWh/year (separate planned scenario)` : output.m8_future_demand?.message}</li>
+                </ul>
+              </div>
+
+              <details className="adv-details" style={{ marginTop: 12 }}>
+                <summary>Scientific model references (M1–M8)</summary>
+                <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                  <li><strong>M1 (IT capacity):</strong> {output.m1_capacity?.original_source}</li>
+                  <li><strong>M2 (Electricity):</strong> {output.m2_electricity?.original_source}</li>
+                  <li><strong>M3 (Efficiency):</strong> {output.m3_pue?.original_source}</li>
+                  <li><strong>M4 (Cooling water):</strong> {output.m4_water?.original_source}</li>
+                  <li><strong>M5 (Power-plant water):</strong> {output.m5_indirect_water?.original_source}</li>
+                  <li><strong>M6 (Carbon):</strong> {output.m6_carbon?.original_source}</li>
+                  <li><strong>M7 (Groundwater):</strong> {output.m7_groundwater?.original_source}</li>
+                  <li><strong>M8 (Future demand):</strong> {output.m8_future_demand?.original_source}</li>
+                </ul>
+              </details>
             </div>
           )}
-          <div className="grid-4" style={{ marginBottom: 14 }}>
-            <div className="kpi">
-              <div className="label">Annual Electricity</div>
-              <div className="val">{output.m2_electricity?.result ? `${output.m2_electricity.result.facility_electricity_mwh.toLocaleString()} MWh` : "No estimate"}</div>
-              <div className="kpi-sub">{output.m2_electricity?.result ? `IT: ${output.m2_electricity.result.it_energy_mwh.toLocaleString()} MWh` : output.m2_electricity?.message}</div>
-            </div>
-            <div className="kpi kpi-teal">
-              <div className="label">Climate-Adjusted PUE</div>
-              <div className="val">{output.m3_pue?.result ? output.m3_pue.result.climate_adjusted_pue : "No estimate"}</div>
-              <div className="kpi-sub">{output.m3_pue?.city_hub} • Baseline: 1.50</div>
-            </div>
-            <div className="kpi kpi-water-direct">
-              <div className="label">On-Site Water</div>
-              <div className="val">{output.m4_water?.result ? `${output.m4_water.result.total_consumption_ml_yr} ML/yr` : "No estimate"}</div>
-              <div className="kpi-sub">{output.m4_water?.result ? `WUE: ${output.m4_water.result.wue_l_per_kwh} L/kWh` : output.m4_water?.message}</div>
-            </div>
-            <div className="kpi kpi-orange">
-              <div className="label">Carbon Emissions</div>
-              <div className="val">{output.m6_carbon?.scope2_tonnes_co2_yr != null ? `${output.m6_carbon.scope2_tonnes_co2_yr.toLocaleString()} tCO₂` : "Refused"}</div>
-              <div className="kpi-sub">{output.m6_carbon?.factor_name || output.m6_carbon?.message}</div>
-            </div>
-          </div>
-
-          <div className="grid-2">
-            <div className="subcard">
-              <h4 style={{ marginTop: 0 }}>On-Site vs. Power-Plant Water (ML/year)</h4>
-              <div style={{ height: 220 }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={waterChartData} margin={{ top: 8, right: 16, left: 6, bottom: 8 }}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="label" />
-                    <YAxis />
-                    <Tooltip formatter={(v) => [`${v} ML/yr`, "Estimated water"]} />
-                    <Bar dataKey="ml" fill="#0284c7" radius={[5, 5, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-              <p className="muted-footnote" style={{ marginBottom: 0 }}>
-                Indirect power-plant water is always kept separate from on-site cooling water so nothing is double-counted.
-              </p>
-            </div>
-
-            <div className="subcard">
-              <h4 style={{ marginTop: 0 }}>All 8 Models Summary</h4>
-              <ul style={{ margin: 0, paddingLeft: 18, fontSize: "0.84rem", display: "flex", flexDirection: "column", gap: 6 }}>
-                <li><strong>IT Capacity (M1):</strong> {output.m1_capacity?.result ? `${output.m1_capacity.result.low_mw} – ${output.m1_capacity.result.high_mw} MW (proxy range)` : output.m1_capacity?.message}</li>
-                <li><strong>Water Recycling &amp; Mass Balance (M4):</strong> {output.m4_water?.result?.mass_balance_residual_ml != null ? `Residual ${output.m4_water.result.mass_balance_residual_ml} ML (conserved)` : "Add IT capacity to compute"}</li>
-                <li><strong>Indirect Grid Water (M5):</strong> {output.m5_indirect_water?.indirect_water_consumption_ml_yr} ML/yr consumed ({output.m5_indirect_water?.indirect_water_withdrawal_ml_yr} ML/yr withdrawn)</li>
-                <li><strong>Groundwater Check (M7):</strong> {output.m7_groundwater?.additional_pct_of_extractable != null ? `+${output.m7_groundwater.additional_pct_of_extractable}% of district extractable water` : output.m7_groundwater?.message}</li>
-                <li><strong>Future Demand (M8):</strong> {output.m8_future_demand?.future_facility_electricity_mwh_yr != null ? `${output.m8_future_demand.future_facility_electricity_mwh_yr.toLocaleString()} MWh/yr (planned scenario)` : output.m8_future_demand?.message}</li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="banner-info" style={{ marginTop: 12, marginBottom: 0, fontSize: "0.84rem" }}>
-            <strong>How to make this estimate more reliable:</strong> Knowing a facility&apos;s actual operating electrical load and verified external cooling system would dramatically narrow uncertainty.
-          </div>
-          <details className="adv-details" style={{ marginTop: 10, marginBottom: 0 }}>
-            <summary>Original scientific package &amp; function provenance</summary>
-            <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: "0.78rem", color: "#475569" }}>
-              <li><strong>M1:</strong> {output.m1_capacity?.original_source}</li>
-              <li><strong>M2:</strong> {output.m2_electricity?.original_source}</li>
-              <li><strong>M3:</strong> {output.m3_pue?.original_source}</li>
-              <li><strong>M4:</strong> {output.m4_water?.original_source}</li>
-              <li><strong>M5:</strong> {output.m5_indirect_water?.original_source}</li>
-              <li><strong>M6:</strong> {output.m6_carbon?.original_source}</li>
-              <li><strong>M7:</strong> {output.m7_groundwater?.original_source}</li>
-              <li><strong>M8:</strong> {output.m8_future_demand?.original_source}</li>
-            </ul>
-          </details>
         </div>
-      )}
+      </div>
     </div>
   );
 }

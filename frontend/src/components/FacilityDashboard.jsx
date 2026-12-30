@@ -9,7 +9,7 @@ import {
   CartesianGrid,
 } from "recharts";
 
-const UNAVAILABLE = "Unavailable — Not publicly disclosed.";
+const UNAVAILABLE = "Unavailable (not publicly disclosed).";
 
 function getWriCardClass(label, isSpecial) {
   if (isSpecial) return "wri-card wri-special";
@@ -54,17 +54,17 @@ function buildFacilityProfileRows(entity, provenance) {
       (entity.pue_category || "").toLowerCase().includes("corporate") ||
       ((designPueProv?.accounting_boundary || "").toLowerCase().includes("operator design target"));
     designPueVal = isCorpTarget
-      ? `${entity.design_pue} (Operator-wide corporate design target — NOT an independently verified facility-specific specification or metered PUE)`
-      : `${entity.design_pue} (Operator design specification — NOT metered operational PUE)`;
+      ? `${entity.design_pue} (Operator-wide corporate design target, NOT an independently verified facility-specific specification or metered PUE)`
+      : `${entity.design_pue} (Operator design specification, NOT metered operational PUE)`;
   }
 
   let siteWueVal = UNAVAILABLE;
   if (entity.site_wue_l_per_kwh != null) {
     siteWueVal = `${entity.site_wue_l_per_kwh} L/kWh (Site-specific WUE)`;
   } else if (entity.regional_wue_l_per_kwh != null) {
-    siteWueVal = `${UNAVAILABLE} (Only Cloud Region proxy disclosed: ${entity.regional_wue_l_per_kwh} L/kWh — not site-specific)`;
+    siteWueVal = `${UNAVAILABLE} (Only Cloud Region proxy disclosed: ${entity.regional_wue_l_per_kwh} L/kWh, not site-specific)`;
   } else if (entity.fleet_wue_l_per_kwh != null) {
-    siteWueVal = `${UNAVAILABLE} (Only Global Fleet proxy disclosed: ${entity.fleet_wue_l_per_kwh} L/kWh — not site-specific)`;
+    siteWueVal = `${UNAVAILABLE} (Only Global Fleet proxy disclosed: ${entity.fleet_wue_l_per_kwh} L/kWh, not site-specific)`;
   }
 
   let directWaterVal = UNAVAILABLE;
@@ -100,7 +100,7 @@ function buildFacilityProfileRows(entity, provenance) {
     { field: "Water Source", value: entity.water_source || UNAVAILABLE, available: Boolean(entity.water_source), source: entity.water_source ? entity.original_source_url : null, period: entity.water_source ? entity.reporting_period : null },
     { field: "Server Count", value: serverCountVal, available: false },
     { field: "CPU / GPU / TPU / Chip Information", value: UNAVAILABLE, available: false },
-    { field: "Infrastructure Classification", value: `${entity.entity_scope} — ${entity.facility_type} (${entity.operational_status})`, available: true, source: entity.original_source_url, period: entity.reporting_period },
+    { field: "Infrastructure Classification", value: `${entity.entity_scope}: ${entity.facility_type} (${entity.operational_status})`, available: true, source: entity.original_source_url, period: entity.reporting_period },
   ];
 }
 
@@ -156,10 +156,10 @@ export default function FacilityDashboard({ entities, selectedId, onSelect }) {
     }
     return Object.entries(bySeries).map(([name, yrs]) => ({
       series: name,
-      y2015: yrs["2015"] ?? "—",
-      y2023: yrs["2023"] ?? "—",
-      y2024: yrs["2024"] ?? "—",
-      y2025: yrs["2025"] ?? "—",
+      y2015: yrs["2015"] ?? "N/A",
+      y2023: yrs["2023"] ?? "N/A",
+      y2024: yrs["2024"] ?? "N/A",
+      y2025: yrs["2025"] ?? "N/A",
     }));
   }, [sgPub]);
 
@@ -220,7 +220,7 @@ export default function FacilityDashboard({ entities, selectedId, onSelect }) {
                   <td><strong>{e.record_id}</strong></td>
                   <td>{e.facility_name}</td>
                   <td><span className="badge badge-warn">{e.entity_scope}</span></td>
-                  <td>{e.parent_entity_id || "—"}</td>
+                  <td>{e.parent_entity_id || "N/A"}</td>
                 </tr>
               ))}
             </tbody>
@@ -302,7 +302,7 @@ export default function FacilityDashboard({ entities, selectedId, onSelect }) {
               </div>
             ) : (
               <div className="banner-info">
-                <strong>WRI Aqueduct 4.0 Water Stress:</strong> Unavailable for this record — entity is an <em>{detail.entity.coordinate_classification}</em> centroid, so sub-basin polygon assignment is restricted to verified physical facilities/campuses only.
+                <strong>WRI Aqueduct 4.0 Water Stress:</strong> Unavailable for this record because this entity is an <em>{detail.entity.coordinate_classification}</em> centroid, so sub-basin polygon assignment is restricted to verified physical facilities/campuses only.
               </div>
             )}
 
@@ -311,7 +311,7 @@ export default function FacilityDashboard({ entities, selectedId, onSelect }) {
               <div className="banner-info" style={{ marginTop: 10 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 6, marginBottom: 6 }}>
                   <strong>Singapore PUB / MSE National Water-Resource Context</strong>
-                  <span className="badge badge-warn">National-Level Context — NOT Facility-Specific</span>
+                  <span className="badge badge-warn">National-Level Context (NOT Facility-Specific)</span>
                 </div>
                 <p style={{ margin: "0 0 8px", fontSize: "0.8rem" }}>
                   <em>{sgPub.non_attribution_note}</em>
@@ -489,7 +489,7 @@ export default function FacilityDashboard({ entities, selectedId, onSelect }) {
                   {activeCgwbWell && (
                     <>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: 6, fontSize: "0.84rem" }}>
-                        <strong>Candidate Monitoring Location: {activeCgwbWell.well_village} ({activeCgwbWell.candidate_location_id} — unconfirmed well identity)</strong>
+                        <strong>Candidate Monitoring Location: {activeCgwbWell.well_village} ({activeCgwbWell.candidate_location_id}, unconfirmed well identity)</strong>
                         <select className="input" style={{ maxWidth: 215 }} value={cgwbSeasonFilter} onChange={(e) => setCgwbSeasonFilter(e.target.value)}>
                           <option value="Pre-monsoon">Pre-monsoon</option>
                           <option value="January">January</option>

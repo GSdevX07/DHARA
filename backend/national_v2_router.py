@@ -1367,14 +1367,14 @@ def national_india_state_detail(jurisdiction_id: str, assessment_year: Optional[
         yr_sql = " AND assessment_year = ?" if assessment_year else ""
         yr_params: tuple[Any, ...] = (jid, assessment_year.strip()) if assessment_year else (jid,)
 
-        gw_dist = _rows(conn.execute(f"SELECT * FROM cgwb_district_year_observations WHERE jurisdiction_id = ?{yr_sql} ORDER BY district_name ASC, assessment_year ASC LIMIT 120", yr_params))
-        gw_sw = _rows(conn.execute(f"SELECT * FROM cgwb_statewide_year_observations WHERE jurisdiction_id = ?{yr_sql} ORDER BY assessment_year ASC LIMIT 50", yr_params))
-        tariffs = _rows(conn.execute("SELECT * FROM electricity_tariff_observations WHERE jurisdiction_id = ? ORDER BY tariff_obs_id ASC LIMIT 50", (jid,)))
-        emissions = _rows(conn.execute("SELECT * FROM generation_emissions_observations WHERE jurisdiction_id = ? ORDER BY gen_obs_id ASC LIMIT 50", (jid,)))
-        water = _rows(conn.execute("SELECT * FROM water_wastewater_observations WHERE jurisdiction_id = ? ORDER BY ww_obs_id ASC LIMIT 50", (jid,)))
-        climate = _rows(conn.execute("SELECT * FROM imd_climate_station_observations WHERE jurisdiction_id = ? ORDER BY clim_obs_id ASC LIMIT 30", (jid,)))
-        policies = _rows(conn.execute("SELECT * FROM policy_regulatory_observations WHERE jurisdiction_id = ? ORDER BY pol_obs_id ASC LIMIT 30", (jid,)))
-        env_reg = _rows(conn.execute("SELECT * FROM environmental_regulatory_observations WHERE jurisdiction_id = ? ORDER BY env_obs_id ASC LIMIT 30", (jid,)))
+        gw_dist = _rows(conn.execute(f"SELECT * FROM cgwb_district_year_observations WHERE jurisdiction_id = ?{yr_sql} ORDER BY district_name ASC, assessment_year ASC", yr_params))
+        gw_sw = _rows(conn.execute(f"SELECT * FROM cgwb_statewide_year_observations WHERE jurisdiction_id = ?{yr_sql} ORDER BY assessment_year ASC", yr_params))
+        tariffs = _rows(conn.execute("SELECT * FROM electricity_tariff_observations WHERE jurisdiction_id = ? ORDER BY tariff_obs_id ASC", (jid,)))
+        emissions = _rows(conn.execute("SELECT * FROM generation_emissions_observations WHERE jurisdiction_id = ? ORDER BY gen_obs_id ASC", (jid,)))
+        water = _rows(conn.execute("SELECT * FROM water_wastewater_observations WHERE jurisdiction_id = ? ORDER BY ww_obs_id ASC", (jid,)))
+        climate = _rows(conn.execute("SELECT * FROM imd_climate_station_observations WHERE jurisdiction_id = ? ORDER BY clim_obs_id ASC", (jid,)))
+        policies = _rows(conn.execute("SELECT * FROM policy_regulatory_observations WHERE jurisdiction_id = ? ORDER BY pol_obs_id ASC", (jid,)))
+        env_reg = _rows(conn.execute("SELECT * FROM environmental_regulatory_observations WHERE jurisdiction_id = ? ORDER BY env_obs_id ASC", (jid,)))
 
         return {
             "api_version": "v2-candidate-preview",
@@ -1384,6 +1384,16 @@ def national_india_state_detail(jurisdiction_id: str, assessment_year: Optional[
             "district_polygon_status": "UNAVAILABLE",
             "available_gw_assessment_years": gw_years,
             "applied_assessment_year": assessment_year,
+            "section_totals": {
+                "groundwater_district_year": len(gw_dist),
+                "groundwater_statewide_year": len(gw_sw),
+                "tariffs": len(tariffs),
+                "emissions": len(emissions),
+                "water_wastewater": len(water),
+                "climate": len(climate),
+                "policies": len(policies),
+                "environmental_regulations": len(env_reg),
+            },
             "groundwater_district_year": gw_dist,
             "groundwater_statewide_year": gw_sw,
             "tariffs": tariffs,

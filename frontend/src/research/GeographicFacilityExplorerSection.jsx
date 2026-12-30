@@ -445,7 +445,7 @@ export default function GeographicFacilityExplorerSection({ onSelectFacility, on
           <div className="legend-grid">
             <span className="legend-item">
               <span className="legend-swatch" style={{ background: "#15803d", border: "2px solid #052e16", borderRadius: "50%" }} />
-              Verified Exact Rooftop ({mapGeo ? synchronizedRooftopsCount : "—"})
+              Verified Exact Rooftop ({mapGeo ? synchronizedRooftopsCount : "N/A"})
             </span>
             <span className="legend-item">
               <span className="legend-swatch" style={{ background: "#f59e0b", border: "2px dashed #b45309", borderRadius: "50%" }} />

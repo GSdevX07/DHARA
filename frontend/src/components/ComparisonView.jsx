@@ -76,7 +76,7 @@ export default function ComparisonView({ entities = [], defaultMode = "pair" }) 
               <select className="input" value={leftId} onChange={(e) => setLeftId(e.target.value)}>
                 {entities.map((e) => (
                   <option key={e.record_id} value={e.record_id}>
-                    {e.record_id} — {e.facility_name} ({e.country}) [{e.entity_scope}]
+                    {e.record_id}: {e.facility_name} ({e.country}) [{e.entity_scope}]
                   </option>
                 ))}
               </select>
@@ -88,7 +88,7 @@ export default function ComparisonView({ entities = [], defaultMode = "pair" }) 
               <select className="input" value={rightId} onChange={(e) => setRightId(e.target.value)}>
                 {entities.map((e) => (
                   <option key={e.record_id} value={e.record_id}>
-                    {e.record_id} — {e.facility_name} ({e.country}) [{e.entity_scope}]
+                    {e.record_id}: {e.facility_name} ({e.country}) [{e.entity_scope}]
                   </option>
                 ))}
               </select>
@@ -178,7 +178,7 @@ export default function ComparisonView({ entities = [], defaultMode = "pair" }) 
                             <div style={{ color: "#b45309", marginTop: 4 }}>{item.side.status_note}</div>
                           ) : top ? (
                             <div style={{ marginTop: 4 }}>
-                              Nearest Candidate Monitoring Location: <strong>{top.well_village} ({top.candidate_location_id})</strong> — <strong>{top.distance_km} km</strong> ({top.screening_band})<br />
+                              Nearest Candidate Monitoring Location: <strong>{top.well_village} ({top.candidate_location_id})</strong>: <strong>{top.distance_km} km</strong> ({top.screening_band})<br />
                               Latest Depth: <strong>{top.latest_depth_m_bgl} m bgl</strong> ({top.latest_season}, {top.latest_observation_date})<br />
                               <small>Source PDF: {top.latest_source_file || "CGWB Compilation"} | Well ID missing in PDF ({top.location_matching_confidence}; manual confirmation required)</small>
                             </div>

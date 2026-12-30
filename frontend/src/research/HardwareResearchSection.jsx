@@ -237,7 +237,7 @@ export default function HardwareResearchSection({ onSelectFacility, onSelectComp
                       </td>
                       <td>
                         <div>Physical: <strong>{h.physical_country || "Unallocated"}</strong></div>
-                        <div className="muted-footnote">HQ: {h.hq_country || "—"}</div>
+                        <div className="muted-footnote">HQ: {h.hq_country || "N/A"}</div>
                         <StatusBadge status={h.geographic_allocation_status} />
                       </td>
                       <td>

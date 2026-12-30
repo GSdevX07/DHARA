@@ -13,7 +13,7 @@ export default function ScientificMethodPage() {
       <div className="card" style={{ marginBottom: 0 }}>
         <h3 style={{ marginTop: 0 }}>Our Scientific Method</h3>
         <p className="muted-meta" style={{ marginTop: 0 }}>
-          Our approach — <strong>Adaptive Evidence-Constrained Partial Identification (AEC-PI)</strong> — is an integrated research methodology combining established physical relationships with honest rules about when we do <em>not</em> have enough information to estimate a number.
+          Our method combines established physics and engineering formulas with honest rules about when we do <em>not</em> have enough information to estimate a number.
           We do not claim to have discovered new physical laws.
         </p>
 
@@ -39,46 +39,46 @@ export default function ScientificMethodPage() {
       </div>
 
       <div className="card" style={{ marginBottom: 0 }}>
-        <h3 style={{ marginTop: 0 }}>How the Eight Models Work</h3>
+        <h3 style={{ marginTop: 0 }}>How Our Calculations Work</h3>
         <details className="adv-details" open>
-          <summary>M1 — Estimating IT Capacity from Physical Proxies</summary>
-          <p className="muted-meta">Intersects independent ranges from rack counts, gross power, and building area. Refuses to estimate if proxies conflict.</p>
+          <summary>1. Estimating IT Capacity from Building Details</summary>
+          <p className="muted-meta">Uses rack counts, total power, and building area together. If numbers do not agree, we do not guess.</p>
           <MathBlock tex={"C_{IT} \\in \\bigcap_{p \\in \\mathcal{P}} \\left[ L_p(x_p),\\, U_p(x_p) \\right]"} />
         </details>
 
         <details className="adv-details">
-          <summary>M2 — Electricity Consumption (Conventional, Affine &amp; Time-Weighted)</summary>
+          <summary>2. Electricity Use</summary>
           <MathBlock tex={"E_{IT} = C_{IT} \\cdot \\lambda \\cdot H, \\qquad E_{\\text{facility}} = E_{IT} \\cdot \\text{PUE}"} />
           <MathBlock tex={"P_{\\text{facility}} = C_{IT}\\left(\\alpha + \\beta \\lambda\\right), \\qquad \\text{PUE}(\\lambda) = \\beta + \\frac{\\alpha}{\\lambda}"} />
         </details>
 
         <details className="adv-details">
-          <summary>M3 — Climate-Adjusted PUE</summary>
-          <p className="muted-meta">Uses regional dry-bulb temperature, wet-bulb temperature, humidity, and atmospheric pressure. Undefined when IT electricity is zero.</p>
+          <summary>3. Cooling Efficiency (PUE) by Local Weather</summary>
+          <p className="muted-meta">Uses local temperature, humidity, and air pressure. Efficiency is left blank when IT power is zero.</p>
           <MathBlock tex={"\\text{PUE}(t) = 1 + \\alpha_{\\text{elec}}(\\lambda_t) + \\alpha_{\\text{cool}}(T_{\\text{db}},\\, f_{\\text{evap}})"} />
         </details>
 
         <details className="adv-details">
-          <summary>M4 — Cooling Water Mass &amp; Dissolved-Solids Conservation</summary>
-          <p className="muted-meta">Enforces conservation of energy, water mass, and total dissolved solids (TDS). Zero Liquid Discharge (ZLD) converts discharge to evaporation rather than eliminating water consumption.</p>
+          <summary>4. On-Site Cooling Water</summary>
+          <p className="muted-meta">Tracks water evaporated, blown down, and discharged. Zero Liquid Discharge (ZLD) turns waste discharge into evaporation rather than removing water use.</p>
           <MathBlock tex={"W_{\\text{evap}} = \\frac{Q_{\\text{rej}} \\cdot f_{\\text{evap}} \\cdot 3600}{h_{fg}(T_{\\text{wb}})}, \\qquad W_{\\text{blowdown}} = \\frac{W_{\\text{evap}}}{\\text{CoC} - 1} - W_{\\text{drift}}"} />
           <MathBlock tex={"W_{\\text{fresh}} + W_{\\text{ext}} = W_{\\text{evap}} + W_{\\text{drift}} + W_{\\text{hum}} + W_{\\text{dom,cons}} + W_{\\text{ZLD}} + W_{\\text{disch}} + \\Delta S"} />
         </details>
 
         <details className="adv-details">
-          <summary>M5 — Indirect Power-Plant Water Footprint</summary>
+          <summary>5. Water Used to Generate Electricity</summary>
           <MathBlock tex={"W_{\\text{indirect}} = \\frac{E_{\\text{facility}}}{1 - \\ell_{\\text{T\\&D}}} \\cdot \\text{WCF}_{\\text{grid}}"} />
         </details>
 
         <details className="adv-details">
-          <summary>M6 — Electricity Carbon Emissions (CEA v22.0 FY 2025–26)</summary>
-          <p className="muted-meta">Applies mainland Indian grid emission factors (0.675 weighted avg, 0.963 simple operating margin, 0.446 build margin tCO₂/MWh). Excludes isolated island grids.</p>
-          <MathBlock tex={"\\text{CO}_2 = E_{\\text{grid}} \\cdot \\text{EF}_{\\text{CEA v22.0}}"} />
+          <summary>6. Electricity Carbon Emissions</summary>
+          <p className="muted-meta">Uses official Indian mainland grid emission factors (0.675 weighted average, 0.963 operating margin, 0.446 build margin tCO₂/MWh). Isolated islands are excluded.</p>
+          <MathBlock tex={"\\text{CO}_2 = E_{\\text{grid}} \\cdot \\text{EF}_{\\text{grid}}"} />
         </details>
 
         <details className="adv-details">
-          <summary>M7 &amp; M8 — Groundwater Context &amp; Future Demand Scenarios</summary>
-          <p className="muted-meta">Evaluates conditional district groundwater share without assuming actual groundwater pumping, and separates planned future capacity strictly from current operating capacity.</p>
+          <summary>7. Groundwater Context &amp; Future Demand</summary>
+          <p className="muted-meta">Shows local district groundwater stress for context only, and keeps planned future projects separate from data centers running today.</p>
           <MathBlock tex={"\\Delta \\text{Stage}(\\%) = 100 \\cdot \\frac{W_{\\text{hyp,GW}}}{R_{\\text{extractable,district}}}"} />
         </details>
       </div>

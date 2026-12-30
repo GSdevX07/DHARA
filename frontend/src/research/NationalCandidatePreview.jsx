@@ -2,14 +2,14 @@ import React, { useCallback, useEffect, useState } from "react";
 import { EmptyState, ErrorRetryBox, LoadingState } from "./ResearchCommon";
 
 const SUBTABS = [
-  ["governance", "Governance & Populations"],
-  ["entities", "India Canonical Entities"],
-  ["spatial", "Spatial Coverage Guard"],
-  ["groundwater", "CGWB Separated (NAT-I34)"],
-  ["tariffs", "Tariffs & Emissions"],
-  ["capacities", "Typed Capacities"],
-  ["disclosures", "Disclosure Matrix"],
-  ["documents", "Documents (NAT-I36)"],
+  ["governance", "Overview & Data Counts"],
+  ["entities", "India Data Centers"],
+  ["spatial", "Location Coverage"],
+  ["groundwater", "Groundwater (District vs State)"],
+  ["tariffs", "Electricity & Emissions"],
+  ["capacities", "IT Capacity Records"],
+  ["disclosures", "Public Disclosures"],
+  ["documents", "Documents"],
 ];
 
 async function fetchJson(url, signal) {
@@ -192,7 +192,7 @@ export default function NationalCandidatePreview() {
             <KpiCard label="Proposed Operating (Global)" value={fmtNum(elig?.proposed_operating_global)} note={`India ${fmtNum(elig?.proposed_operating_india)} + Non-India ${fmtNum(elig?.proposed_operating_non_india)}`} />
             <KpiCard label="Academic HPC Hosts" value={fmtNum(pop?.academic_hpc_hosts_table)} note="Distinct from commercial DCs" />
             <KpiCard label="Atomic Organizations" value={fmtNum(pop?.atomic_organizations_retained)} note={`${fmtNum(pop?.retired_duplicate_organizations)} duplicates retired`} />
-            <KpiCard label="Revenue Districts (v1.3)" value={fmtNum(pop?.legally_effective_revenue_districts)} note={`Out of ${fmtNum(pop?.administrative_district_records_total)} records`} />
+            <KpiCard label="Districts" value={fmtNum(pop?.legally_effective_revenue_districts)} note={`Out of ${fmtNum(pop?.administrative_district_records_total)} records`} />
             <KpiCard label="Immutable Controls" value={fmtNum(meta?.immutable_controls_total)} note={`Tables: ${fmtNum(pop?.candidate_tables_total)} • Views: ${fmtNum(pop?.candidate_views_total)}`} />
             <KpiCard label="Nearest-DC Coverage" value={spReg ? `${spReg.exact_nearest_dc_coverage_pct}%` : "UNAVAILABLE"} note={spReg?.nearest_dc_service_status || "UNAVAILABLE"} />
           </div>
@@ -206,9 +206,8 @@ export default function NationalCandidatePreview() {
             </ul>
           </div>
 
-          <p className="muted-meta" style={{ wordBreak: "break-all" }}>
-            Candidate Version: <code>{meta?.candidate_version}</code> • H733:{" "}
-            <code>{meta?.h733_sha256}</code>
+          <p className="muted-meta">
+            All data shown here is read directly from verified research records without altering the original source files.
           </p>
         </div>
       )}
@@ -318,7 +317,7 @@ export default function NationalCandidatePreview() {
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
             <select value={energyKind} onChange={(e) => setEnergyKind(e.target.value)} style={{ padding: "6px 8px" }}>
               <option value="tariffs">Electricity Tariffs (341)</option>
-              <option value="emissions">Generation &amp; Emissions (105 — NAT-I33)</option>
+              <option value="emissions">Power &amp; Emissions (105)</option>
               <option value="water">Water &amp; Wastewater (361)</option>
               <option value="hardware">Hardware Observations (312)</option>
             </select>

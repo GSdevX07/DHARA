@@ -150,8 +150,9 @@ function SimpleTable({ rows, emptyText = "No records publicly available for this
   );
 }
 
-export default function FacilityDetailDrawer({ detail, loading, error, onClose, onZoomTo, onFindNearby, initialTab = "overview" }) {
+export default function FacilityDetailDrawer({ detail, loading, error, onClose, onZoomTo, onFindNearby, onAskAI, onSuggestCorrection, initialTab = "overview" }) {
   const [tab, setTab] = useState(initialTab);
+  const communityUpdates = detail?.published_community_updates || [];
 
   useEffect(() => {
     setTab(initialTab || "overview");
@@ -179,7 +180,7 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
           period={p.reporting_period}
           missingReason={
             p.availability_status === "WITHHELD_SENSITIVE"
-              ? "Restricted information — not publicly shared for safety or privacy."
+              ? "Restricted information (not publicly shared for safety or privacy)."
               : p.availability_status === "NOT_APPLICABLE"
               ? "Not applicable for this type of record."
               : "Not publicly available."
@@ -189,7 +190,7 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
             p.availability_status === "CONTEXT_ONLY"
               ? "Applies to the whole company or region, not just this building."
               : p.availability_status === "REPORTED_DESIGN"
-              ? "Designed figure on paper — actual daily use may differ."
+              ? "Designed figure on paper; actual daily use may differ."
               : ""
           }
         />
@@ -235,58 +236,80 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
         right: 0,
         bottom: 0,
         width: "min(620px, 96vw)",
-        background: "#ffffff",
-        boxShadow: "-10px 0 32px rgba(15,23,42,0.22)",
+        background: "var(--surface)",
+        color: "var(--text)",
+        boxShadow: "var(--shadow-lg)",
         zIndex: 3000,
         display: "flex",
         flexDirection: "column",
-        borderLeft: "1px solid #cbd5e1",
+        borderLeft: "1px solid var(--border-subtle)",
       }}
     >
-      {/* Clean Header */}
-      <div style={{ padding: "14px 16px", background: "#142c4c", color: "#fff", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
+      {/* Clean Apple-Inspired Header */}
+      <div style={{ padding: "18px 20px 14px", background: "var(--surface)", color: "var(--text)", borderBottom: "1px solid var(--border-subtle)", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
         <div style={{ minWidth: 0 }}>
-          <h3 style={{ margin: "0 0 4px", fontSize: "1.06rem", color: "#fff" }} className="word-safe">
-            {loading ? "Loading facility information..." : (ov.entity_name || "Data Center Details")}
+          <h3 style={{ margin: "0 0 4px", fontSize: "1.18rem", fontWeight: 700, letterSpacing: "-0.02em", color: "var(--text)" }} className="word-safe">
+            {loading ? "Loading facility information…" : (ov.entity_name || "Data Center Details")}
           </h3>
           {!loading && ov.state_ut && (
-            <div style={{ fontSize: "0.82rem", color: "#dbeafe" }}>
+            <div style={{ fontSize: "0.84rem", color: "var(--text-muted)" }}>
               {locationText} • {friendlyLifecycle(ov.operational_status)}
             </div>
           )}
         </div>
         <div style={{ display: "flex", gap: 6, flexShrink: 0, flexWrap: "wrap", justifyContent: "flex-end" }}>
+          {ov.entity_name && onAskAI && (
+            <button
+              type="button"
+              onClick={() => onAskAI(ov.entity_name)}
+              className="btn"
+              style={{ padding: "5px 12px", fontSize: "0.78rem" }}
+            >
+              Ask AI
+            </button>
+          )}
           {ov.public_marker === 1 && onFindNearby && (
             <button
               type="button"
               onClick={() => onFindNearby(ov.canonical_entity_id)}
-              style={{ background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, padding: "5px 10px", fontSize: "0.78rem", fontWeight: 600, cursor: "pointer" }}
+              className="btn-secondary"
+              style={{ padding: "5px 11px", fontSize: "0.78rem" }}
             >
-              Find nearby
+              Nearby
             </button>
           )}
           {ov.display_lat != null && ov.display_lon != null && onZoomTo && (
             <button
               type="button"
               onClick={() => onZoomTo(ov.display_lat, ov.display_lon)}
-              style={{ background: "#0d9488", color: "#fff", border: "none", borderRadius: 6, padding: "5px 10px", fontSize: "0.8rem", fontWeight: 600, cursor: "pointer" }}
+              className="btn-secondary"
+              style={{ padding: "5px 11px", fontSize: "0.78rem" }}
             >
-              Show on map
+              On map
             </button>
           )}
           <button
             type="button"
             onClick={onClose}
+            aria-label="Back"
+            className="btn-secondary"
+            style={{ padding: "5px 11px", fontSize: "0.78rem" }}
+          >
+            ← Back
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
             aria-label="Close panel"
-            style={{ background: "#334155", color: "#fff", border: "none", borderRadius: 6, padding: "5px 11px", fontSize: "0.84rem", cursor: "pointer" }}
+            className="nav-icon-btn"
           >
             ✕
           </button>
         </div>
       </div>
 
-      {/* 6 Friendly Tabs */}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 5, padding: "9px 12px", background: "#f8fafc", borderBottom: "1px solid #dce4ee" }}>
+      {/* 6 Clean Pill Tabs */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: "10px 16px", background: "var(--surface-subtle)", borderBottom: "1px solid var(--border-subtle)" }}>
         {TABS.map(([k, lbl]) => (
           <button
             key={k}
@@ -294,13 +317,13 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
             data-testid={`drawer-tab-${k}`}
             onClick={() => setTab(k)}
             style={{
-              padding: "6px 11px",
+              padding: "6px 12px",
               borderRadius: 999,
-              border: tab === k ? "1px solid #142c4c" : "1px solid #cbd5e1",
-              background: tab === k ? "#142c4c" : "#ffffff",
-              color: tab === k ? "#ffffff" : "#334155",
-              fontSize: "0.78rem",
-              fontWeight: 600,
+              border: "none",
+              background: tab === k ? "var(--accent)" : "transparent",
+              color: tab === k ? "#ffffff" : "var(--text-secondary)",
+              fontSize: "0.8rem",
+              fontWeight: tab === k ? 600 : 500,
               cursor: "pointer",
             }}
           >
@@ -316,6 +339,23 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
 
         {!loading && !error && detail && tab === "overview" && (
           <div>
+            {communityUpdates.length > 0 && (
+              <div className="banner-info" style={{ marginBottom: 12, fontSize: "0.82rem" }}>
+                <strong>Published community updates ({communityUpdates.length}):</strong>
+                <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>
+                  {communityUpdates.map((u) => (
+                    <li key={u.id}>
+                      <strong>{String(u.parameter_key || "").replace(/_/g, " ")}:</strong> {u.new_value} {u.new_unit || ""}
+                      {u.reporting_period ? ` (${u.reporting_period})` : ""}
+                      {u.conflict_flag === 1 ? " (conflicting evidence noted)" : ""}
+                      {u.new_source_url && (
+                        <> {" "}<a href={u.new_source_url} target="_blank" rel="noreferrer" className="source-link">Source ↗</a></>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <SimpleFactGrid
               items={[
                 ["Where is this data center?", locationText],
@@ -390,7 +430,7 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
                 {detail.reconciled_capacity_audit?.reconciliation_status && detail.reconciled_capacity_audit.reconciliation_status !== "NO_OPERATIONAL_MW" && (
                   <div style={{ fontSize: "0.78rem", color: detail.reconciled_capacity_audit.reconciliation_status.startsWith("QUARANTINED") ? "#9a3412" : "#334155", marginBottom: 6 }}>
                     <strong>Capacity reconciliation:</strong> {detail.reconciled_capacity_audit.reconciliation_status.replace(/_/g, " ")}
-                    {detail.reconciled_capacity_audit.raw_v8_operational_it_mw != null && ` (raw V8: ${detail.reconciled_capacity_audit.raw_v8_operational_it_mw} MW → reconciled: ${detail.reconciled_capacity_audit.reconciled_operational_it_mw ?? "excluded"})`}
+                    {detail.reconciled_capacity_audit.raw_v8_operational_it_mw != null && ` (reported: ${detail.reconciled_capacity_audit.raw_v8_operational_it_mw} MW → verified: ${detail.reconciled_capacity_audit.reconciled_operational_it_mw ?? "excluded"})`}
                   </div>
                 )}
                 {detail.recovery_v1_overlay?.cooling?.length > 0 && (
@@ -401,7 +441,7 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
                 )}
                 {detail.cgwb_2025_district?.length > 0 && (
                   <div style={{ fontSize: "0.78rem", color: "#0369a1", marginBottom: 6 }}>
-                    <strong>District groundwater update (2025):</strong> {detail.cgwb_2025_district[0].district_name} — {detail.cgwb_2025_district[0].stage_of_extraction_pct != null ? `${detail.cgwb_2025_district[0].stage_of_extraction_pct}% extraction` : ""}{detail.cgwb_2025_district[0].cgwb_category ? ` (${detail.cgwb_2025_district[0].cgwb_category})` : ""}
+                    <strong>District groundwater update (2025):</strong> {detail.cgwb_2025_district[0].district_name}: {detail.cgwb_2025_district[0].stage_of_extraction_pct != null ? `${detail.cgwb_2025_district[0].stage_of_extraction_pct}% extraction` : ""}{detail.cgwb_2025_district[0].cgwb_category ? ` (${detail.cgwb_2025_district[0].cgwb_category})` : ""}
                   </div>
                 )}
                 <details className="adv-details" style={{ marginTop: 6, marginBottom: 0 }}>
@@ -416,7 +456,7 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
                     <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 6 }}>
                       {Object.entries(detail.aecpi_assessment.decisions || {}).map(([k, d]) => (
                         <div key={k} style={{ padding: "5px 8px", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 6 }}>
-                          <strong>{k.replace(/_/g, " ")}:</strong> {d.label} — {d.message}
+                          <strong>{k.replace(/_/g, " ")}:</strong> {d.label}: {d.message}
                           {d.missing?.length > 0 && (
                             <div style={{ fontSize: "0.74rem", color: "#64748b", marginTop: 2 }}>
                               Missing: {d.missing.join(", ")}
@@ -493,13 +533,13 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
             <ContextNote
               title="Local state electricity rates (background)"
               text={geoCtx.state_electricity_tariff_context}
-              note="These are general state electricity rates — not this facility's exact electricity bill."
+              note="These are general state electricity rates, not this facility's exact electricity bill."
             />
             <ContextNote
               title="Regional power grid carbon intensity (background)"
               text={geoCtx.grid_emission_context}
               tipKey="scope2"
-              note="Average emissions of the wider power grid — not a direct meter reading from this facility."
+              note="Average emissions of the wider power grid, not a direct meter reading from this facility."
             />
             <details className="adv-details">
               <summary>Show detailed electricity &amp; tariff records</summary>
@@ -557,7 +597,7 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
               ]}
             />
             <p className="muted-footnote">
-              Company-wide revenue, debt, and investments apply to the whole business — we never divide them equally across individual buildings.
+              Company-wide revenue, debt, and investments apply to the whole business. We never divide them equally across individual buildings.
             </p>
             <ContextNote
               title="State policies & incentives (background)"
@@ -624,7 +664,7 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
                   ["Confidence rating", friendlyConfidence(src.verification_confidence)],
                   ["Location accuracy", friendlyPrecision(src.coordinate_precision)],
                   ["Original file", cleanValue(src.source_workbook_metadata?.filename)],
-                  ["Sheet / Row", hasRealValue(src.sheet) ? `${src.sheet} / ${src.source_row ?? "—"}` : "Not publicly available"],
+                  ["Sheet / Row", hasRealValue(src.sheet) ? `${src.sheet} / ${src.source_row ?? "N/A"}` : "Not publicly available"],
                 ]}
               />
               {hasRealValue(src.location_evidence_summary) && (
@@ -646,6 +686,33 @@ export default function FacilityDetailDrawer({ detail, loading, error, onClose, 
           </div>
         )}
       </div>
+
+      {/* Subtle Contextual Correction Footer */}
+      {!loading && !error && ov.canonical_entity_id && onSuggestCorrection && (
+        <div
+          style={{
+            padding: "10px 18px",
+            borderTop: "1px solid var(--border-subtle)",
+            background: "var(--surface-subtle)",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 10,
+            fontSize: "0.8rem",
+            color: "var(--text-muted)",
+          }}
+        >
+          <span>Spot an error or missing measurement?</span>
+          <button
+            type="button"
+            className="btn-link"
+            style={{ fontSize: "0.8rem" }}
+            onClick={() => onSuggestCorrection(ov.canonical_entity_id, "it_capacity_mw")}
+          >
+            Suggest a correction →
+          </button>
+        </div>
+      )}
     </aside>
   );
 }
