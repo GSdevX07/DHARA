@@ -43,6 +43,7 @@ def pinned_provider_request(
     headers: Optional[Dict[str, str]] = None,
     body_bytes: Optional[bytes] = None,
     max_bytes: int = 8 * 1024 * 1024,
+    allow_partial_on_cap: bool = False,
     timeout_s: float = 20.0,
     allow_redirects: bool = False,
     secret_values: tuple[str, ...] = (),
@@ -94,15 +95,24 @@ def pinned_provider_request(
 
         chunks = []
         total = 0
+        partial = False
         while True:
             chunk = resp.read(65536)
             if not chunk:
                 break
             total += len(chunk)
             if total > max_bytes:
-                return {"ok": False, "status": status, "error": f"Response exceeded max_bytes cap ({max_bytes})", "duration_ms": dur, "pinned_ip": pinned_ip}
+                if allow_partial_on_cap and chunks:
+                    partial = True
+                    joined = b"".join(chunks)
+                    nl = joined.rfind(b"\n")
+                    data = joined[: nl + 1] if nl > 0 else joined
+                    total = len(data)
+                    break
+                return {"ok": False, "status": status, "error_kind": "resource_size_restriction", "error": f"Response exceeded max_bytes cap ({max_bytes})", "duration_ms": dur, "pinned_ip": pinned_ip}
             chunks.append(chunk)
-        data = b"".join(chunks)
+        if not partial:
+            data = b"".join(chunks)
         ctype = resp.getheader("Content-Type") or ""
         if status >= 400:
             err_txt = redact_secrets(data[:1024].decode("utf-8", errors="replace"), secret_values)
@@ -112,6 +122,7 @@ def pinned_provider_request(
             "status": status,
             "data": data,
             "bytes_read": total,
+            "partial": partial,
             "content_type": ctype,
             "pinned_ip": pinned_ip,
             "duration_ms": dur,

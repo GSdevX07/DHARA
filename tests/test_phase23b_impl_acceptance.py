@@ -130,7 +130,14 @@ class Phase23BImplAcceptanceTests(unittest.TestCase):
                 conn.execute(
                     """INSERT INTO staged_observations(dedup_key, dataset_id, provider_id, hub_name, parameter, proposed_value_text, normalized_value, unit, observation_period, dataset_version, geographic_boundary, scientific_classification, quality_status, license_status, source_url, review_status, details_json, created_at)
                        VALUES ('k_good','DS-04','nwdp','Hyderabad','Groundwater Depth','12.27',12.27,'m bgl','01-05-2025','v1','groundwater_depth_below_ground_level','newly_discovered_observation','verified','APPROVED_FOR_PUBLIC_DISPLAY','https://nwdp.nwic.gov.in/','pending',?,?)""",
-                    (json.dumps({"normalization_status": "resolved", "coord_flag": "valid", "lat": 19.67, "lon": 78.52, "station": "TSGWD_1001", "state": "Telangana", "district": "Adilabad", "data_origin": "Ground-station (Telangana GW)"}), sat_db.now_utc_iso()),
+                    (json.dumps({
+                        "normalization_status": "resolved", "coord_flag": "valid",
+                        "lat": 19.67, "lon": 78.52, "station": "TSGWD_1001",
+                        "state": "Telangana", "district": "Adilabad",
+                        "data_origin": "Ground-station (Telangana GW)",
+                        "package_id": "pkg-ts-gw", "resource_id": "res-ts-gw-1",
+                        "resource_license_id": "other-open",
+                    }), sat_db.now_utc_iso()),
                 )
                 conn.commit()
                 conn.close()

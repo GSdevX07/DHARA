@@ -354,6 +354,40 @@ def check_dataset_action_allowed(dataset_id: str, action: str) -> tuple[bool, st
     return True, "ok"
 
 
+def check_resource_permission(
+    dataset_id: str,
+    action: str,
+    *,
+    resource_license_id: Optional[str] = None,
+    package_id: Optional[str] = None,
+    resource_id: Optional[str] = None,
+    source_url: Optional[str] = None,
+) -> tuple[bool, str]:
+    """
+    Resource-level licensing gate enforced across retrieval, staging, approval,
+    publication, public API, exports, Gemini tools, and rollback.
+    Does NOT assume every NWDP resource inherits unrestricted redistribution rights!
+    """
+    ok_ds, ds_reason = check_dataset_action_allowed(dataset_id, action)
+    if not ok_ds:
+        return False, ds_reason
+
+    ds_upper = str(dataset_id or "").strip().upper()
+    if action in ("public_display", "export", "raw_redistribution", "derived_redistribution"):
+        if ds_upper == "DS-04":
+            lic_norm = str(resource_license_id or "").strip().lower()
+            approved_open = {"other-open", "godl-india", "cc-by-4.0", "cc0-1.0"}
+            if not lic_norm:
+                return False, "Missing resource-level license_id for DS-04 (cannot assume unrestricted redistribution)."
+            if lic_norm not in approved_open:
+                return False, f"Resource license '{resource_license_id}' is not in approved open-redistribution allowlist."
+            if not (package_id or "").strip() or not (resource_id or "").strip():
+                return False, "Missing resource-level provenance (package_id / resource_id required for DS-04 publication/display)."
+            if source_url is not None and not str(source_url).strip().startswith("https://"):
+                return False, "Missing verified HTTPS resource source_url."
+    return True, "ok"
+
+
 def get_cost_policy_summary() -> Dict[str, Any]:
     """Admin-only ₹0.00 cost-policy indicator (never exposes secrets or invented billing)."""
     confirmed_free = [d["dataset_id"] for d in DATASET_PERMISSION_REGISTER if d["free_access_status"].startswith("CONFIRMED_FREE")]

@@ -89,10 +89,39 @@ def tool_get_regional_terrain_context(args: Dict[str, Any], ctx: Any = None) -> 
     }
 
 
+ALLOWED_WATER_PARAMETERS = {
+    "groundwater depth": "Groundwater Depth",
+    "reservoir water level": "Reservoir Water Level",
+    "reservoir storage": "Reservoir Storage",
+    "daily rainfall": "Daily Rainfall",
+    "river discharge": "River Discharge",
+}
+
+
+def _row_resource_permitted(r: Dict[str, Any], action: str = "public_display") -> bool:
+    import json
+    qf = {}
+    if r.get("quality_flags_json"):
+        try:
+            qf = json.loads(r["quality_flags_json"])
+        except Exception:
+            qf = {}
+    ok, _ = lic.check_resource_permission(
+        r.get("dataset_id", ""),
+        action,
+        resource_license_id=qf.get("resource_license_id"),
+        package_id=qf.get("package_id"),
+        resource_id=qf.get("resource_id"),
+        source_url=r.get("source_url"),
+    )
+    return ok
+
+
 def tool_get_groundwater_monitoring_profile(args: Dict[str, Any], ctx: Any = None) -> Dict[str, Any]:
     """
-    Strictly returns ONLY explicitly PUBLISHED & LICENSED DS-04 observations from
-    `regional_environmental_observations`. NEVER reads `staged_observations`!
+    Strictly returns ONLY explicitly PUBLISHED, RESOURCE-LICENSE-VERIFIED **GROUNDWATER**
+    observations (`lower(parameter) LIKE '%groundwater%'`).
+    NEVER returns reservoir elevation, reservoir storage, rainfall, river discharge, or staged rows!
     """
     hub = str(args.get("hub") or args.get("query") or "Hyderabad").strip()
     ok_lic, reason = lic.check_dataset_action_allowed("DS-04", "public_display")
@@ -106,43 +135,88 @@ def tool_get_groundwater_monitoring_profile(args: Dict[str, Any], ctx: Any = Non
         }
     conn = sat_db.get_sat_conn()
     try:
-        rows = [dict(r) for r in conn.execute(
+        raw_rows = [dict(r) for r in conn.execute(
             """
-            SELECT hub_name, state_ut, district, station_or_cell, parameter,
+            SELECT dataset_id, hub_name, state_ut, district, station_or_cell, parameter,
                    normalized_value, unit, observation_period, dataset_version,
-                   data_origin, measurement_boundary, source_url
+                   data_origin, measurement_boundary, source_url, quality_flags_json
             FROM regional_environmental_observations
             WHERE dataset_id='DS-04' AND publication_status='published'
+              AND lower(parameter) LIKE '%groundwater%'
               AND lower(hub_name) LIKE lower(?)
-            ORDER BY id DESC LIMIT 8
+            ORDER BY id DESC LIMIT 20
             """,
             (f"%{hub}%",),
         )]
-        total_pub = conn.execute(
-            "SELECT COUNT(*) FROM regional_environmental_observations WHERE dataset_id='DS-04' AND publication_status='published'"
-        ).fetchone()[0]
+        rows = [r for r in raw_rows if _row_resource_permitted(r, "public_display")][:8]
+        total_raw = [dict(r) for r in conn.execute(
+            "SELECT dataset_id, source_url, quality_flags_json FROM regional_environmental_observations WHERE dataset_id='DS-04' AND publication_status='published' AND lower(parameter) LIKE '%groundwater%'"
+        )]
+        total_pub = sum(1 for r in total_raw if _row_resource_permitted(r, "public_display"))
     finally:
         conn.close()
+    for r in rows:
+        r.pop("quality_flags_json", None)
     if not rows:
         return {
             "available": False,
-            "source": "NWIC National Water Data Portal (DS-04, license_id='other-open')",
+            "parameter_filter": "groundwater_only",
+            "source": "NWIC National Water Data Portal (DS-04, resource-level license verified)",
             "data_tier": "no_published_observations",
-            "total_published_observations": total_pub,
+            "total_published_groundwater_observations": total_pub,
             "hub_observations": [],
             "note": (
-                f"No explicitly approved and published DS-04 groundwater observations are currently available for '{hub}'. "
-                "Unpublished staged research records are strictly withheld from public AI responses until administrator approval and publication."
+                f"No explicitly approved, published, resource-license-verified groundwater observations are currently available for '{hub}'. "
+                "Reservoir levels, storage, rainfall, river discharge, and staged records are excluded."
             ),
             "scientific_boundary": "Ground-station groundwater depth (m bgl) is strictly distinct from CGWB extraction-stage classifications and reservoir surface elevation (m MSL). Never implies facility pumping.",
         }
     return {
         "available": True,
-        "source": "NWIC National Water Data Portal (DS-04, license_id='other-open')",
+        "parameter_filter": "groundwater_only",
+        "source": "NWIC National Water Data Portal (DS-04, resource-level license verified)",
         "data_tier": "published_public_observation",
-        "total_published_observations": total_pub,
+        "total_published_groundwater_observations": total_pub,
         "hub_observations": rows,
         "scientific_boundary": "Ground-station groundwater depth (m bgl) is strictly distinct from CGWB extraction-stage classifications and reservoir surface elevation (m MSL). Never implies facility pumping.",
+    }
+
+
+def tool_get_water_resource_observations(args: Dict[str, Any], ctx: Any = None) -> Dict[str, Any]:
+    """Parameter-validated public tool for published, resource-license-verified DS-04 water observations."""
+    param_in = str(args.get("parameter") or "").strip().lower()
+    canonical = ALLOWED_WATER_PARAMETERS.get(param_in)
+    if not canonical:
+        return {
+            "available": False,
+            "error": f"Invalid parameter '{args.get('parameter')}'. Allowed: {list(ALLOWED_WATER_PARAMETERS.values())}",
+        }
+    hub = str(args.get("hub") or "").strip()
+    conn = sat_db.get_sat_conn()
+    try:
+        sql = """
+            SELECT dataset_id, hub_name, state_ut, district, station_or_cell, parameter,
+                   normalized_value, unit, observation_period, dataset_version,
+                   data_origin, measurement_boundary, source_url, quality_flags_json
+            FROM regional_environmental_observations
+            WHERE dataset_id='DS-04' AND publication_status='published'
+              AND lower(parameter)=lower(?)
+        """
+        params = [canonical]
+        if hub:
+            sql += " AND lower(hub_name) LIKE lower(?)"
+            params.append(f"%{hub}%")
+        sql += " ORDER BY id DESC LIMIT 20"
+        rows = [r for r in (dict(x) for x in conn.execute(sql, params)) if _row_resource_permitted(r, "public_display")][:8]
+    finally:
+        conn.close()
+    for r in rows:
+        r.pop("quality_flags_json", None)
+    return {
+        "available": len(rows) > 0,
+        "parameter": canonical,
+        "data_tier": "published_public_observation" if rows else "no_published_observations",
+        "observations": rows,
     }
 
 
@@ -204,21 +278,46 @@ def tool_compare_environmental_context(args: Dict[str, Any], ctx: Any = None) ->
         ob = [dict(r) for r in conn.execute("SELECT * FROM regional_environmental_observations WHERE lower(hub_name)=lower(?) AND publication_status='published'", (hub_b,))]
     finally:
         conn.close()
-    oa = [x for x in oa if lic.check_dataset_action_allowed(x["dataset_id"], "public_display")[0]]
-    ob = [x for x in ob if lic.check_dataset_action_allowed(x["dataset_id"], "public_display")[0]]
+    oa = [x for x in oa if _row_resource_permitted(x, "public_display")]
+    ob = [x for x in ob if _row_resource_permitted(x, "public_display")]
     if not oa or not ob:
         return {
             "hub_a": hub_a, "hub_b": hub_b, "data_tier": "published_public_observation",
-            "compatible_pairs": [],
-            "note": "No published public regional observations currently available for both hubs. Unpublished staged and LOCAL_RESEARCH_ONLY datasets are strictly excluded.",
+            "compatible_comparisons": [],
+            "incompatible_observations": [],
+            "note": "No published, resource-license-verified public regional observations currently available for both hubs. Unpublished staged and LOCAL_RESEARCH_ONLY datasets are strictly excluded.",
         }
-    pairs = []
+    compatible_pairs = []
+    incompatible_pairs = []
     for a in oa:
         for b in ob:
-            if a["parameter"] == b["parameter"]:
-                comp = eq.check_comparison_compatibility(a, b)
-                pairs.append({"parameter": a["parameter"], "compatible": comp["compatible"], "mismatches": comp["mismatches"], "a": a["normalized_value"], "b": b["normalized_value"], "unit": a["unit"]})
-    return {"hub_a": hub_a, "hub_b": hub_b, "data_tier": "published_public_observation", "compatible_pairs": pairs}
+            comp = eq.check_comparison_compatibility(a, b)
+            if comp["compatible"]:
+                compatible_pairs.append({
+                    "parameter": a["parameter"],
+                    "unit": a["unit"],
+                    "observation_period": a["observation_period"],
+                    "measurement_boundary": a["measurement_boundary"],
+                    "dataset_version": a["dataset_version"],
+                    "data_origin": a["data_origin"],
+                    "hub_a_value": a["normalized_value"],
+                    "hub_b_value": b["normalized_value"],
+                })
+            else:
+                incompatible_pairs.append({
+                    "parameter_a": a["parameter"],
+                    "parameter_b": b["parameter"],
+                    "compatible": False,
+                    "mismatches": comp["mismatches"],
+                    "note": "Numerical values withheld — incompatible observations cannot be directly compared.",
+                })
+    return {
+        "hub_a": hub_a,
+        "hub_b": hub_b,
+        "data_tier": "published_public_observation",
+        "compatible_comparisons": compatible_pairs,
+        "incompatible_observations": incompatible_pairs,
+    }
 
 
 def tool_get_environmental_data_limitations(args: Dict[str, Any], ctx: Any = None) -> Dict[str, Any]:

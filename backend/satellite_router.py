@@ -75,7 +75,36 @@ def _validate_observation_scientific_gate(st_row: Dict[str, Any]) -> tuple[bool,
     data_origin = (details.get("data_origin") or "").strip()
     if not data_origin:
         failures.append("Missing scientific data_origin (cannot substitute provider_id)")
+    if str(st_row.get("dataset_id") or "").upper() == "DS-04":
+        ok_rl, rl_msg = lic.check_resource_permission(
+            "DS-04",
+            "public_display",
+            resource_license_id=details.get("resource_license_id"),
+            package_id=details.get("package_id"),
+            resource_id=details.get("resource_id"),
+            source_url=st_row.get("source_url"),
+        )
+        if not ok_rl:
+            failures.append(f"Resource-level licensing gate failed: {rl_msg}")
     return (len(failures) == 0, failures)
+
+
+def _pub_row_resource_permitted(r: Dict[str, Any], action: str = "public_display") -> bool:
+    qf = {}
+    if r.get("quality_flags_json"):
+        try:
+            qf = json.loads(r["quality_flags_json"])
+        except Exception:
+            qf = {}
+    ok, _ = lic.check_resource_permission(
+        r.get("dataset_id", ""),
+        action,
+        resource_license_id=qf.get("resource_license_id"),
+        package_id=qf.get("package_id"),
+        resource_id=qf.get("resource_id"),
+        source_url=r.get("source_url"),
+    )
+    return ok
 
 
 class ReviewActionIn(BaseModel):
@@ -161,16 +190,21 @@ def export_dataset_gated(dataset_id: str):
     conn = sat_db.get_sat_conn()
     try:
         rows = _rows(conn.execute(
-            "SELECT dataset_id, hub_name, parameter, normalized_value, unit, observation_period, data_origin, measurement_boundary, source_url FROM regional_environmental_observations WHERE dataset_id=? AND publication_status='published'",
+            "SELECT dataset_id, hub_name, parameter, normalized_value, unit, observation_period, data_origin, measurement_boundary, source_url, quality_flags_json FROM regional_environmental_observations WHERE dataset_id=? AND publication_status='published'",
             (dataset_id,),
         ))
+        permitted = []
+        for r in rows:
+            if _pub_row_resource_permitted(r, "export"):
+                r.pop("quality_flags_json", None)
+                permitted.append(r)
         ds = lic.get_dataset_permission(dataset_id)
         return {
             "dataset_id": dataset_id,
             "license": ds["license"] if ds else "",
             "attribution": ds["supporting_evidence"] if ds else "",
-            "count": len(rows),
-            "records": rows,
+            "count": len(permitted),
+            "records": permitted,
         }
     finally:
         conn.close()
@@ -225,7 +259,7 @@ def public_nwdp_numerical_samples(
                    station_or_cell AS station, parameter, original_value_text AS proposed_value_text,
                    normalized_value, unit, observation_period, dataset_version,
                    measurement_boundary AS geographic_boundary, data_origin,
-                   lat, lon, source_url, publication_status, retrieved_at
+                   lat, lon, source_url, publication_status, quality_flags_json, retrieved_at
             FROM regional_environmental_observations
             WHERE dataset_id='DS-04' AND publication_status='published'
         """
@@ -235,7 +269,11 @@ def public_nwdp_numerical_samples(
             args.append(f"%{parameter.strip()}%")
         sql += " ORDER BY id DESC LIMIT ?"
         args.append(limit)
-        out = _rows(conn.execute(sql, args))
+        out = []
+        for r in _rows(conn.execute(sql, args)):
+            if _pub_row_resource_permitted(r, "public_display"):
+                r.pop("quality_flags_json", None)
+                out.append(r)
         return {
             "dataset_id": "DS-04",
             "license": "other-open (NWIC FAIR Open & Shared)",
@@ -280,7 +318,7 @@ def public_published_observations(
 ):
     conn = sat_db.get_sat_conn()
     try:
-        sql = "SELECT dataset_id, hub_name, state_ut, district, station_or_cell, parameter, normalized_value, unit, observation_period, dataset_version, data_origin, measurement_boundary, lat, lon, source_url, retrieved_at FROM regional_environmental_observations WHERE publication_status='published'"
+        sql = "SELECT dataset_id, hub_name, state_ut, district, station_or_cell, parameter, normalized_value, unit, observation_period, dataset_version, data_origin, measurement_boundary, lat, lon, source_url, quality_flags_json, retrieved_at FROM regional_environmental_observations WHERE publication_status='published'"
         args: List[Any] = []
         if hub:
             sql += " AND lower(hub_name)=lower(?)"
@@ -290,7 +328,11 @@ def public_published_observations(
             args.append(f"%{parameter.strip()}%")
         sql += " ORDER BY id DESC LIMIT 100"
         rows = _rows(conn.execute(sql, args))
-        permitted = [r for r in rows if lic.check_dataset_action_allowed(r["dataset_id"], "public_display")[0]]
+        permitted = []
+        for r in rows:
+            if _pub_row_resource_permitted(r, "public_display"):
+                r.pop("quality_flags_json", None)
+                permitted.append(r)
         return {"count": len(permitted), "observations": permitted}
     finally:
         conn.close()
@@ -336,23 +378,40 @@ def compare_regional_environment(hub_a: str = Query(...), hub_b: str = Query(...
     try:
         oa = _rows(conn.execute("SELECT * FROM regional_environmental_observations WHERE lower(hub_name)=lower(?) AND publication_status='published'", (hub_a.strip(),)))
         ob = _rows(conn.execute("SELECT * FROM regional_environmental_observations WHERE lower(hub_name)=lower(?) AND publication_status='published'", (hub_b.strip(),)))
-        oa = [x for x in oa if lic.check_dataset_action_allowed(x["dataset_id"], "public_display")[0]]
-        ob = [x for x in ob if lic.check_dataset_action_allowed(x["dataset_id"], "public_display")[0]]
-        pairs = []
+        oa = [x for x in oa if _pub_row_resource_permitted(x, "public_display")]
+        ob = [x for x in ob if _pub_row_resource_permitted(x, "public_display")]
+        compatible_pairs = []
+        incompatible_pairs = []
         for a in oa:
             for b in ob:
-                if a["parameter"] == b["parameter"]:
-                    compat = eq.check_comparison_compatibility(a, b)
-                    pairs.append({
+                compat = eq.check_comparison_compatibility(a, b)
+                if compat["compatible"]:
+                    compatible_pairs.append({
                         "parameter": a["parameter"],
-                        "compatible": compat["compatible"],
-                        "mismatches": compat["mismatches"],
-                        "hub_a_value": a["normalized_value"] if compat["compatible"] else None,
-                        "hub_b_value": b["normalized_value"] if compat["compatible"] else None,
+                        "compatible": True,
+                        "hub_a_value": a["normalized_value"],
+                        "hub_b_value": b["normalized_value"],
                         "unit": a["unit"],
                         "observation_period": a["observation_period"],
+                        "measurement_boundary": a["measurement_boundary"],
+                        "dataset_version": a["dataset_version"],
+                        "data_origin": a["data_origin"],
                     })
-        return {"hub_a": hub_a, "hub_b": hub_b, "comparisons": pairs}
+                else:
+                    incompatible_pairs.append({
+                        "parameter_a": a["parameter"],
+                        "parameter_b": b["parameter"],
+                        "compatible": False,
+                        "mismatches": compat["mismatches"],
+                        "note": "Numerical values withheld — incompatible observations cannot be directly compared.",
+                    })
+        return {
+            "hub_a": hub_a,
+            "hub_b": hub_b,
+            "compatible_comparisons": compatible_pairs,
+            "incompatible_observations": incompatible_pairs,
+            "comparisons": compatible_pairs,
+        }
     finally:
         conn.close()
 
@@ -514,7 +573,14 @@ def admin_publish_approved_observation(approved_id: int, req: PublishActionIn, _
                 details["data_origin"], st["geographic_boundary"] or "regional_context",
                 details.get("lat"), details.get("lon"), int(bool(details.get("coord_corrected"))),
                 details.get("raw_sign_preserved"), st["source_url"] or "",
-                json.dumps({"coord_flag": details.get("coord_flag"), "normalization_status": details.get("normalization_status")}),
+                json.dumps({
+                    "coord_flag": details.get("coord_flag"),
+                    "normalization_status": details.get("normalization_status"),
+                    "package_id": details.get("package_id"),
+                    "resource_id": details.get("resource_id"),
+                    "resource_license_id": details.get("resource_license_id"),
+                    "license_evidence": details.get("license_evidence"),
+                }),
                 sat_db.now_utc_iso(),
             ),
         )
@@ -572,16 +638,26 @@ def internal_run_satellite_workflow(
         return {"workflow": "N", "ok": True, "operational_numerical_retrieval": False, "classification": readiness["classification"], "docs_required": readiness["docs_required"], "checked_at_utc": readiness["checked_at_utc"], "message": readiness["error"], "auto_published": False}
 
     if code == "O":
-        # LIVE CKAN resource monitoring (distinct from historical local sample ingestion!)
-        live_nwdp = nwdp.monitor_live_nwdp_resources(query="Ground Water Level", max_resources=2, max_rows_per_csv=15)
+        # Bounded ROTATING LIVE CKAN resource monitoring across all 5 water categories
+        live_nwdp = nwdp.monitor_live_nwdp_resources(max_resources=2, max_rows_per_csv=15)
         cpcb_res = dg.fetch_cpcb_air_quality(city="Hyderabad", limit=10, use_cache=True)
         return {
             "workflow": "O",
-            "ok": bool(live_nwdp.get("ok") or cpcb_res.get("ok")),
+            "ok": bool(live_nwdp.get("ok") and cpcb_res.get("ok")) if live_nwdp.get("resources_checked", 0) > 0 else bool(cpcb_res.get("ok") and live_nwdp.get("catalogue_retrieval_ok")),
             "source_mode": "live_ckan_resource_monitoring",
+            "catalogue_retrieval_ok": bool(live_nwdp.get("catalogue_retrieval_ok")),
+            "numerical_resource_retrieval_ok": bool(live_nwdp.get("numerical_resource_retrieval_ok")),
+            "retrieval_classification": live_nwdp.get("retrieval_classification"),
+            "category_polled": live_nwdp.get("category_polled"),
+            "rotation_cursor": live_nwdp.get("rotation_cursor"),
+            "next_rotation_cursor": live_nwdp.get("next_rotation_cursor"),
             "live_nwdp_ok": bool(live_nwdp.get("ok")),
             "live_nwdp_error": live_nwdp.get("error"),
             "nwdp_resources_checked": live_nwdp.get("resources_checked", 0),
+            "nwdp_resources_succeeded": live_nwdp.get("resources_succeeded", 0),
+            "nwdp_partial_resources": live_nwdp.get("partial_resources", 0),
+            "nwdp_size_restricted": live_nwdp.get("size_restricted_resources", 0),
+            "nwdp_invalid_numerical": live_nwdp.get("invalid_numerical_resources", 0),
             "nwdp_inserted": live_nwdp.get("inserted", 0),
             "nwdp_deduped": live_nwdp.get("deduped", 0),
             "nwdp_unresolved_conventions": live_nwdp.get("unresolved_conventions", 0),

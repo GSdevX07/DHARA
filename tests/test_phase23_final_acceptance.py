@@ -80,7 +80,16 @@ class Phase23FinalAcceptanceTests(unittest.TestCase):
                     )
                     """,
                     (
-                        json.dumps({"data_origin": "Ground-station (NWIC)", "station": "TEST_GW_1", "normalization_status": "resolved", "coord_flag": "valid"}),
+                        json.dumps({
+                            "data_origin": "Ground-station (NWIC)",
+                            "station": "TEST_GW_1",
+                            "normalization_status": "resolved",
+                            "coord_flag": "valid",
+                            "package_id": "pkg-test-gw",
+                            "resource_id": "res-test-gw-1",
+                            "resource_license_id": "other-open",
+                            "license_evidence": "CKAN package_search license_id='other-open'",
+                        }),
                         sat_db.now_utc_iso(),
                     ),
                 )
@@ -208,8 +217,8 @@ class Phase23FinalAcceptanceTests(unittest.TestCase):
             with patch.dict(os.environ, {"SATELLITE_DB_PATH": str(tmpdir / "sat.db")}):
                 with patch.object(nwdp, "search_open_packages", return_value=fake_pkg), \
                      patch.object(nwdp.shttp, "pinned_provider_request", return_value={"ok": True, "data": fake_csv}):
-                    r1 = nwdp.monitor_live_nwdp_resources(max_resources=1, max_rows_per_csv=5)
-                    r2 = nwdp.monitor_live_nwdp_resources(max_resources=1, max_rows_per_csv=5)
+                    r1 = nwdp.monitor_live_nwdp_resources(max_resources=1, max_rows_per_csv=5, rotation_override=0)
+                    r2 = nwdp.monitor_live_nwdp_resources(max_resources=1, max_rows_per_csv=5, rotation_override=0)
                     self.assertEqual(r1["source_mode"], "live_ckan_resource_monitoring")
                     self.assertEqual(r1["inserted"], 1)
                     self.assertEqual(r2["inserted"], 0)

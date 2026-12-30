@@ -12,13 +12,26 @@ from typing import Any, Dict
 
 
 def check_comparison_compatibility(obs_a: Dict[str, Any], obs_b: Dict[str, Any]) -> Dict[str, Any]:
-    """Compare only compatible parameters, units, periods, dataset versions, and geographic scales."""
+    """
+    Compare ONLY compatible parameters, units, reporting periods, dataset versions,
+    measurement boundaries, and methodologies (data_origin).
+    """
     mismatches = []
-    for key in ("parameter", "unit", "observation_period", "dataset_version", "measurement_boundary"):
+    checks = [
+        ("parameter", "Different parameters"),
+        ("unit", "Incompatible units"),
+        ("observation_period", "Different reporting periods"),
+        ("measurement_boundary", "Different measurement boundaries"),
+        ("dataset_version", "Different dataset versions"),
+        ("data_origin", "Different dataset methodologies"),
+    ]
+    for key, label in checks:
         va = str(obs_a.get(key) or "").strip().lower()
         vb = str(obs_b.get(key) or "").strip().lower()
-        if va != vb:
-            mismatches.append(f"{key}: '{obs_a.get(key)}' vs '{obs_b.get(key)}'")
+        if not va or not vb:
+            mismatches.append(f"{label} ({key}: missing value in one or both observations)")
+        elif va != vb:
+            mismatches.append(f"{label} ({key}: '{obs_a.get(key)}' vs '{obs_b.get(key)}')")
     return {
         "compatible": len(mismatches) == 0,
         "mismatches": mismatches,

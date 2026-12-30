@@ -40,6 +40,29 @@ GWL_CONVENTION_REGISTRY: Dict[str, str] = {
     "haryana_sw_gw": "negative_mbgl",
 }
 
+# Bounded rotating monitoring schedule across all 5 water-resource categories
+NWDP_ROTATION_CATEGORIES: List[Tuple[str, str]] = [
+    ("Ground Water Level", "groundwater_level"),
+    ("Reservoir Water Level", "reservoir_msl"),
+    ("Reservoir Storage", "reservoir_storage"),
+    ("Rainfall", "rainfall_daily"),
+    ("River Discharge", "river_discharge"),
+]
+
+
+def match_documented_convention(package_name: str, title: str = "") -> Optional[str]:
+    """Return a documented convention key ONLY when source identity explicitly matches."""
+    blob = f"{package_name or ''} {title or ''}".lower()
+    if "telangana" in blob and ("6hour" in blob or "6-hour" in blob or "telemetry" in blob):
+        return "telangana_gw_6hourly"
+    if "telangana" in blob and "quarter" in blob:
+        return "telangana_gw_quarterly"
+    if "cgwb" in blob and ("telemetry" in blob or "gwl" in blob):
+        return "cgwb_gwl_telemetry"
+    if "haryana" in blob and ("gw" in blob or "ground" in blob):
+        return "haryana_sw_gw"
+    return None
+
 # Authoritative station coordinate registry (station_id.upper() -> (lat, lon, source_ref))
 # Approximate state bounding boxes are SCREENING ONLY and never authorize auto-swapping!
 AUTHORITATIVE_STATION_COORDS: Dict[str, Tuple[float, float, str]] = {}
@@ -211,6 +234,23 @@ def parse_nwdp_csv_stream(
             unit = "m MSL"
             boundary = "reservoir_surface_elevation_msl"
             param_name = "Reservoir Water Level"
+        elif dataset_kind == "reservoir_storage":
+            if "Storage (MCM)" in row:
+                raw_val = _safe_float(row.get("Storage (MCM)"))
+                unit = "MCM"
+            elif "Storage (BCM)" in row:
+                raw_val = _safe_float(row.get("Storage (BCM)"))
+                unit = "BCM"
+            elif "Current Storage" in row:
+                raw_val = _safe_float(row.get("Current Storage"))
+                unit = "unverified_storage_unit"
+            else:
+                raw_val = _safe_float(row.get("Storage"))
+                unit = "unverified_storage_unit"
+            norm_val = raw_val if unit in ("MCM", "BCM") else None
+            norm_status = "resolved" if unit in ("MCM", "BCM") else "unresolved_convention"
+            boundary = "reservoir_storage_volume"
+            param_name = "Reservoir Storage"
         elif dataset_kind == "rainfall_daily":
             raw_val = _safe_float(row.get("Daily Actual") or row.get("Rainfall (mm)"))
             norm_val = raw_val
@@ -320,98 +360,204 @@ def search_open_packages(query: str = "Ground Water Level", *, org_filter: Optio
     return {"ok": True, "dataset_id": "DS-04", "total_open_count": r.get("count", 0), "packages": pkgs, "duration_ms": res.get("duration_ms", 0)}
 
 
-def _classify_against_existing(conn, dataset_id: str, parameter: str, boundary_key: str, unit: str, obs_period: str, raw_val: float) -> str:
-    """Compare observation against existing staged + published records by scientific identity."""
-    existing = conn.execute(
-        "SELECT proposed_value_text, observation_period FROM staged_observations WHERE dataset_id=? AND parameter=? AND geographic_boundary=? AND observation_period=?",
-        (dataset_id, parameter, boundary_key, obs_period),
+def _classify_against_existing(
+    conn,
+    dataset_id: str,
+    parameter: str,
+    boundary_key: str,
+    unit: str,
+    obs_period: str,
+    raw_val: float,
+    *,
+    station: str = "",
+    resource_id: str = "",
+) -> str:
+    """Compare observation against existing staged + published records using station & resource identity."""
+    rows = conn.execute(
+        "SELECT proposed_value_text, observation_period, details_json FROM staged_observations WHERE dataset_id=? AND parameter=? AND geographic_boundary=?",
+        (dataset_id, parameter, boundary_key),
     ).fetchall()
-    if not existing:
-        any_period = conn.execute(
-            "SELECT 1 FROM staged_observations WHERE dataset_id=? AND parameter=? AND geographic_boundary=? LIMIT 1",
-            (dataset_id, parameter, boundary_key),
-        ).fetchone()
-        return "new_reporting_period" if any_period else "newly_discovered_observation"
-    for r in existing:
+    st_low = (station or "").strip().lower()
+    res_low = (resource_id or "").strip().lower()
+    station_matches = []
+    exact_period_matches = []
+    for prop_val, per, djson in rows:
         try:
-            if abs(float(r[0]) - float(raw_val)) < 1e-6:
+            d = json.loads(djson or "{}")
+        except Exception:
+            d = {}
+        row_st = str(d.get("station") or "").strip().lower()
+        row_res = str(d.get("resource_id") or "").strip().lower()
+        if st_low and row_st != st_low:
+            continue
+        if res_low and row_res and row_res != res_low:
+            continue
+        station_matches.append((prop_val, per))
+        if str(per or "").strip() == str(obs_period or "").strip():
+            exact_period_matches.append(prop_val)
+
+    if not exact_period_matches:
+        return "new_reporting_period" if station_matches else "newly_discovered_observation"
+    for pv in exact_period_matches:
+        try:
+            if abs(float(pv) - float(raw_val)) < 1e-6:
                 return "existing_no_change"
         except (TypeError, ValueError):
-            if str(r[0]).strip() == str(raw_val).strip():
+            if str(pv).strip() == str(raw_val).strip():
                 return "existing_no_change"
     return "revised_observation"
 
 
-def monitor_live_nwdp_resources(*, query: str = "Ground Water Level", max_resources: int = 2, max_rows_per_csv: int = 20) -> Dict[str, Any]:
+def _load_rotation_cursor(conn) -> int:
+    try:
+        row = conn.execute("SELECT last_result_note FROM provider_registry WHERE provider_id='nwdp'").fetchone()
+        if row and row[0]:
+            meta = json.loads(row[0])
+            if isinstance(meta, dict) and isinstance(meta.get("rotation_cursor"), int):
+                return int(meta["rotation_cursor"])
+    except Exception:
+        pass
+    return 0
+
+
+def _save_rotation_cursor(conn, cursor: int, summary: str) -> None:
+    conn.execute(
+        "UPDATE provider_registry SET last_checked_at=?, last_result_note=? WHERE provider_id='nwdp'",
+        (sat_db.now_utc_iso(), json.dumps({"rotation_cursor": int(cursor), "summary": summary[:200]})),
+    )
+
+
+def monitor_live_nwdp_resources(*, query: Optional[str] = None, max_resources: int = 2, max_rows_per_csv: int = 15, rotation_override: Optional[int] = None) -> Dict[str, Any]:
     """
-    LIVE NWDP CKAN resource-level monitoring (DISTINCT from historical local sample ingestion!).
-    Verifies license_id == 'other-open', downloads bounded CSV resources over DNS-pinned TLS,
-    validates station metadata & sign convention (never blindly applying abs() or auto-swap),
-    classifies against existing staged/published observations, and stages valid new items.
+    Bounded ROTATING LIVE NWDP CKAN resource-level monitoring across all 5 water categories:
+      groundwater_level, reservoir_msl, reservoir_storage, rainfall_daily, river_discharge.
+    Strictly distinguishes:
+      catalogue_retrieval_ok | numerical_resource_retrieval_ok | partial_retrieval |
+      resource_size_restriction | invalid_numerical_data | no_new_observations |
+      external_retrieval_failure.
+    NEVER reports ok=True when all selected numerical resource downloads fail!
     """
     allowed, reason = lic.check_dataset_action_allowed("DS-04", "numerical_analysis")
     if not allowed:
-        return {"ok": False, "source_mode": "live_ckan_resource_monitoring", "error": reason}
-
-    pkg_res = search_open_packages(query=query, rows=6)
-    if not pkg_res.get("ok"):
-        return {
-            "ok": False,
-            "source_mode": "live_ckan_resource_monitoring",
-            "error": pkg_res.get("error") or "NWDP package_search failed",
-            "resources_checked": 0,
-            "inserted": 0,
-            "deduped": 0,
-        }
+        return {"ok": False, "source_mode": "live_ckan_resource_monitoring", "retrieval_classification": "license_blocked", "error": reason}
 
     conn = sat_db.get_sat_conn()
-    checked = 0
-    inserted = 0
-    deduped = 0
-    unresolved = 0
-    suspected_coords = 0
-    classifications: Dict[str, int] = {}
-    resource_logs: List[Dict[str, Any]] = []
     try:
-        for pkg in (pkg_res.get("packages") or []):
+        cursor = _load_rotation_cursor(conn) if rotation_override is None else int(rotation_override)
+        cat_idx = cursor % len(NWDP_ROTATION_CATEGORIES)
+        cat_query, ds_kind = NWDP_ROTATION_CATEGORIES[cat_idx]
+        if query:
+            cat_query = query
+        pkg_offset = (cursor // len(NWDP_ROTATION_CATEGORIES)) % 3
+
+        pkg_res = search_open_packages(query=cat_query, rows=12)
+        catalogue_ok = bool(pkg_res.get("ok"))
+        if not catalogue_ok:
+            _save_rotation_cursor(conn, cursor + 1, f"catalogue_fail:{cat_query}")
+            conn.execute(
+                "INSERT INTO retrieval_history(provider_id, dataset_id, operation, http_status, ok, items_count, error_message, retrieved_at) VALUES ('nwdp','DS-04','live_resource_monitor',NULL,0,0,?,?)",
+                (f"external_retrieval_failure: {pkg_res.get('error')}", sat_db.now_utc_iso()),
+            )
+            conn.commit()
+            return {
+                "ok": False,
+                "source_mode": "live_ckan_resource_monitoring",
+                "catalogue_retrieval_ok": False,
+                "numerical_resource_retrieval_ok": False,
+                "retrieval_classification": "external_retrieval_failure",
+                "category_polled": ds_kind,
+                "rotation_cursor": cursor,
+                "error": pkg_res.get("error") or "NWDP package_search failed",
+                "resources_checked": 0,
+                "resources_succeeded": 0,
+                "inserted": 0,
+                "deduped": 0,
+            }
+
+        pkgs = pkg_res.get("packages") or []
+        if pkgs:
+            start = (pkg_offset * max_resources) % len(pkgs)
+            pkgs_slice = pkgs[start:] + pkgs[:start]
+        else:
+            pkgs_slice = []
+
+        checked = 0
+        succeeded = 0
+        partial_count = 0
+        size_restricted = 0
+        invalid_num = 0
+        inserted = 0
+        deduped = 0
+        unresolved = 0
+        suspected_coords = 0
+        classifications: Dict[str, int] = {}
+        resource_logs: List[Dict[str, Any]] = []
+
+        for pkg in pkgs_slice:
             if checked >= max_resources:
                 break
-            if pkg.get("license_id") != "other-open":
-                continue
+            res_lic = pkg.get("license_id")
             for csv_r in (pkg.get("csv_resources") or [])[:1]:
                 if checked >= max_resources:
                     break
                 url = str(csv_r.get("url") or "")
+                res_id = str(csv_r.get("id") or "")
+                pkg_id = str(pkg.get("package_id") or "")
+                ok_rl, rl_reason = lic.check_resource_permission(
+                    "DS-04", "numerical_analysis",
+                    resource_license_id=res_lic, package_id=pkg_id, resource_id=res_id, source_url=url,
+                )
+                if not ok_rl:
+                    resource_logs.append({"resource_id": res_id, "package": pkg.get("name"), "ok": False, "outcome": "license_blocked", "reason": rl_reason})
+                    continue
                 parsed_u = urllib.parse.urlparse(url)
                 if parsed_u.scheme != "https" or parsed_u.hostname not in NWDP_ALLOWED_HOSTS:
-                    resource_logs.append({"resource_id": csv_r.get("id"), "ok": False, "reason": "host_not_allowlisted"})
+                    resource_logs.append({"resource_id": res_id, "ok": False, "outcome": "host_not_allowlisted"})
                     continue
+
                 checked += 1
                 dl = shttp.pinned_provider_request(
                     "GET", url, allowed_hosts=NWDP_ALLOWED_HOSTS,
                     timeout_s=15.0, max_bytes=MAX_LIVE_CSV_BYTES,
+                    allow_partial_on_cap=True,
                 )
                 if not dl.get("ok"):
-                    resource_logs.append({"resource_id": csv_r.get("id"), "package": pkg.get("name"), "ok": False, "error": dl.get("error")})
+                    ek = dl.get("error_kind") or "external_retrieval_failure"
+                    if ek == "resource_size_restriction":
+                        size_restricted += 1
+                    resource_logs.append({"resource_id": res_id, "package": pkg.get("name"), "ok": False, "outcome": ek, "error": dl.get("error")})
                     continue
 
+                is_partial = bool(dl.get("partial"))
+                if is_partial:
+                    partial_count += 1
+                conv_key = match_documented_convention(pkg.get("name", ""), pkg.get("title", "")) if ds_kind == "groundwater_level" else None
                 parsed = parse_nwdp_csv_stream(
-                    dl["data"], dataset_kind="groundwater_level", convention_key=None, max_rows=max_rows_per_csv
+                    dl["data"], dataset_kind=ds_kind, convention_key=conv_key, max_rows=max_rows_per_csv
                 )
+                valid_raw = [r for r in parsed["records"] if r["raw_value"] is not None]
+                if not valid_raw:
+                    invalid_num += 1
+                    resource_logs.append({"resource_id": res_id, "package": pkg.get("name"), "ok": False, "outcome": "invalid_numerical_data", "bytes": len(dl["data"]), "partial": is_partial})
+                    continue
+
+                succeeded += 1
                 unresolved += parsed["unresolved_conventions"]
                 suspected_coords += parsed["suspected_coordinate_errors"]
                 res_ins = 0
                 res_dup = 0
-                for rec in parsed["records"]:
-                    if rec["raw_value"] is None:
-                        continue
-                    cls = _classify_against_existing(conn, "DS-04", rec["parameter"], rec["measurement_boundary"], rec["unit"], rec["acquisition_time"], rec["raw_value"])
+                for rec in valid_raw:
+                    cls = _classify_against_existing(
+                        conn, "DS-04", rec["parameter"], rec["measurement_boundary"], rec["unit"],
+                        rec["acquisition_time"], rec["raw_value"],
+                        station=rec["station"], resource_id=res_id,
+                    )
                     classifications[cls] = classifications.get(cls, 0) + 1
                     is_valid = (rec["normalization_status"] == "resolved") and (rec["coord_flag"] == "valid")
                     q_status = "verified" if is_valid else "unresolved_needs_review"
                     dk = sat_db.build_scientific_identity_key(
-                        "DS-04", rec["parameter"], f"{pkg.get('name')}|{csv_r.get('id')}|{rec['station']}",
-                        rec["unit"], rec["acquisition_time"], "live_ckan_v1", rec["raw_value"],
+                        "DS-04", rec["parameter"], f"{pkg_id}|{res_id}|{rec['station']}",
+                        rec["unit"], rec["acquisition_time"], "live_ckan_v2", rec["raw_value"],
                     )
                     cur = conn.execute(
                         """
@@ -421,21 +567,25 @@ def monitor_live_nwdp_resources(*, query: str = "Ground Water Level", max_resour
                             dataset_version, geographic_boundary, scientific_classification,
                             quality_status, license_status, reason_proposed, source_url,
                             review_status, details_json, created_at
-                        ) VALUES (?, 'DS-04', 'nwdp', ?, ?, ?, ?, ?, ?, 'live_ckan_v1', ?, ?, ?, 'APPROVED_FOR_PUBLIC_DISPLAY', ?, ?, 'pending', ?, ?)
+                        ) VALUES (?, 'DS-04', 'nwdp', ?, ?, ?, ?, ?, ?, 'live_ckan_v2', ?, ?, ?, 'APPROVED_FOR_PUBLIC_DISPLAY', ?, ?, 'pending', ?, ?)
                         """,
                         (
                             dk, rec["state"] or "Regional", rec["parameter"], str(rec["raw_value"]),
                             rec["normalized_value"], rec["unit"], rec["acquisition_time"],
                             rec["measurement_boundary"], cls, q_status,
-                            f"Live NWDP CKAN resource ({pkg.get('name')} / {csv_r.get('id')})",
+                            f"Live NWDP CKAN resource ({pkg.get('name')} / {res_id})",
                             url,
                             json.dumps({
                                 **rec,
                                 "source_mode": "live_ckan_resource_monitoring",
-                                "package_id": pkg.get("package_id"),
+                                "package_id": pkg_id,
                                 "package_name": pkg.get("name"),
-                                "resource_id": csv_r.get("id"),
+                                "resource_id": res_id,
+                                "resource_license_id": res_lic,
+                                "license_evidence": f"CKAN package_search license_id='{res_lic}' on {sat_db.now_utc_iso()}",
                                 "resource_last_modified": csv_r.get("last_modified"),
+                                "convention_key_used": conv_key,
+                                "partial_stream": is_partial,
                                 "data_origin": "Ground-station / Telemetry / Manual Gauge (NWIC CKAN live resource)",
                             }, ensure_ascii=False),
                             sat_db.now_utc_iso(),
@@ -447,18 +597,52 @@ def monitor_live_nwdp_resources(*, query: str = "Ground Water Level", max_resour
                     else:
                         deduped += 1
                         res_dup += 1
-                resource_logs.append({"resource_id": csv_r.get("id"), "package": pkg.get("name"), "ok": True, "inserted": res_ins, "deduped": res_dup, "bytes": len(dl["data"])})
+                resource_logs.append({
+                    "resource_id": res_id, "package_id": pkg_id, "package": pkg.get("name"),
+                    "license_id": res_lic, "convention_key": conv_key, "ok": True,
+                    "outcome": "partial_retrieval" if is_partial else "numerical_resource_retrieval_ok",
+                    "inserted": res_ins, "deduped": res_dup, "bytes": len(dl["data"]), "partial": is_partial,
+                })
 
+        if checked == 0:
+            r_class = "no_new_observations"
+            overall_ok = True
+        elif succeeded == 0:
+            if size_restricted > 0 and invalid_num == 0:
+                r_class = "resource_size_restriction"
+            elif invalid_num > 0:
+                r_class = "invalid_numerical_data"
+            else:
+                r_class = "external_retrieval_failure"
+            overall_ok = False
+        elif inserted == 0:
+            r_class = "no_new_observations" if partial_count == 0 else "partial_retrieval"
+            overall_ok = True
+        else:
+            r_class = "partial_retrieval" if partial_count > 0 else "numerical_resource_retrieval_ok"
+            overall_ok = True
+
+        _save_rotation_cursor(conn, cursor + 1, f"{ds_kind}:{r_class}:ins={inserted}")
         conn.execute(
-            "INSERT INTO retrieval_history(provider_id, dataset_id, operation, http_status, ok, items_count, retrieved_at) VALUES ('nwdp','DS-04','live_resource_monitor',200,1,?,?)",
-            (inserted + deduped, sat_db.now_utc_iso()),
+            "INSERT INTO retrieval_history(provider_id, dataset_id, operation, http_status, ok, items_count, error_message, retrieved_at) VALUES ('nwdp','DS-04','live_resource_monitor',200,?,?,?,?)",
+            (int(overall_ok), inserted + deduped, None if overall_ok else r_class, sat_db.now_utc_iso()),
         )
         conn.commit()
         return {
-            "ok": True,
+            "ok": overall_ok,
             "source_mode": "live_ckan_resource_monitoring",
+            "catalogue_retrieval_ok": catalogue_ok,
+            "numerical_resource_retrieval_ok": succeeded > 0,
+            "retrieval_classification": r_class,
+            "category_polled": ds_kind,
+            "rotation_cursor": cursor,
+            "next_rotation_cursor": cursor + 1,
             "total_open_packages_found": pkg_res.get("total_open_count", 0),
             "resources_checked": checked,
+            "resources_succeeded": succeeded,
+            "partial_resources": partial_count,
+            "size_restricted_resources": size_restricted,
+            "invalid_numerical_resources": invalid_num,
             "inserted": inserted,
             "deduped": deduped,
             "unresolved_conventions": unresolved,
