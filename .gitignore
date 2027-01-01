@@ -1,27 +1,65 @@
-﻿.env
+﻿# Environment files & secrets (keep .env.example template only)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+*service_account*.json
+*credentials*.json
+
+# Databases (do not commit runtime or full research DBs)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite*
+
+# Restricted geospatial / climate rasters
+*.nc
+*.nc4
+*.hdf
+*.h5
+*.grib
+*.grib2
+*.tif
+*.tiff
+*.img
+*.jp2
+
+# Dependencies, virtualenvs, caches & build outputs
 node_modules/
 .venv/
 __pycache__/
 *.pyc
 frontend/dist/
+dist/
+build/
+
+# Installers & audio files
+*.msi
+*.exe
+*.dmg
+*.pkg
+*.ogg
+*.mp3
+*.wav
+*.m4a
+*.flac
+
+# Existing local data / staging / archive exclusions
 data/backups/
 data/staging_phase13c/
 data/phase6_manual_downloads/
 data/*.db
-
 data/candidate_dev/
-frontend/dist/
-
-
 # Phase 16C private local research sidecar DB and overlays (do not commit)
 data/private_research/
-
-
 data/automation/
-
 data/contributions/
-
 data/candidate_rc/
-
 # Phase 23 private satellite rasters, archives, and sidecar DB (do not commit)
 data/satellite/
